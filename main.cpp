@@ -14,19 +14,25 @@
 // known rational vector); the residual is evaluated in GMP integers with outward-rounded square
 // roots.  Completeness: n disjoint sets each containing an eigenvalue of an n x n matrix.
 // Single-root mode (-k) certifies one zero and proves its index: for a = 0 by Bruns' isolation
-// inequality (2k+1)pi/(2n+1) < theta_k < (2k+2)pi/(2n+1) with directed rounding, otherwise by Sturm
-// counts in outward-rounded interval arithmetic at two points just outside the enclosure.
+// inequality (2k+1)pi/(2n+1) < theta_k < (2k+2)pi/(2n+1) (inner bounds, directed rounding), otherwise
+// (or if Bruns fails) by Sturm counts in outward-rounded interval arithmetic just outside the enclosure.
 // Digits: a root is certified only if its whole enclosure rounds to the same d-digit decimal, so the
-// printed value is the correctly rounded zero; otherwise the precision is raised (at most 3 times,
-// not with a fixed -B).  The printed radius bounds |printed value - zero|.
+// printed value is the correctly rounded (half-up) zero; an enclosure containing one rounding tie is
+// decided by a Sturm count at the tie (exact integer arithmetic if need be).  Roots failing a check
+// are recomputed with more precision (at most 3 times, not with a fixed -B).  The printed radius
+// bounds |printed value - zero|.
 //
 // Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
+//         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
+//         unless linked with -static-libgcc -static-libstdc++ next to a copy of libwinpthread-1.dll, as the
+//         CMake build does)
 // Usage:  JacobiRoots -n N [-a P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]
 //   -n  polynomial order            -a  parameter a > -1: integer, fraction P/Q or decimal (default 0)
 //   -d  target decimal digits (100)  -B  fixed-point bits of the certificate (default: target bits + 64)
 //   -k  certify only the root with index k (0 = largest)      -q  summary only     -o  write roots to file
-// Exit status: 0 certified, 1 not certified, 2 invalid arguments or output file error.
+// Exit status: 0 certified, 1 not certified, 2 invalid arguments, output error or out of memory.
 
+#include <cstdarg>                      // before gmp.h/mpfr.h: declares mpfr_vasprintf
 #include <gmp.h>
 #include <mpfr.h>
 #include <cstdio>
@@ -36,6 +42,7 @@
 #include <cerrno>
 #include <cfloat>
 #include <climits>
+#include <cwchar>
 #include <vector>
 #include <string>
 #include <chrono>
@@ -43,9 +50,23 @@
 #include <memory>
 #include <new>
 #include <numbers>
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <io.h>
+#include <fcntl.h>
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #ifdef __MINGW32__
-extern "C" { int _dowildcard = 0; }   // MinGW: pass arguments verbatim (no wildcard expansion of e.g. -o names)
+extern "C" { int _dowildcard = 0; }   // MinGW: no wildcard expansion of the arguments
 #endif
 
 typedef std::chrono::steady_clock Clock;
@@ -68,8 +89,12 @@ static void nu_frac(long i, const mpz_t p, const mpz_t q, mpz_t num, mpz_t den) 
     }
     mpz_clears(t1, t2, NULL);
 }
-static void nu_q(long i, const mpz_t p, const mpz_t q, mpq_t r) {
-    nu_frac(i, p, q, mpq_numref(r), mpq_denref(r)); mpq_canonicalize(r);
+
+// nu_i = m 2^e as a double mantissa and exponent (no overflow or underflow for any a)
+static double nu_mant(long i, const mpz_t p, const mpz_t q, mpz_t num, mpz_t den, long* e) {
+    nu_frac(i, p, q, num, den);
+    long en, ed; double mn = mpz_get_d_2exp(&en, num), md = mpz_get_d_2exp(&ed, den);
+    *e = en - ed; return mn / md;
 }
 
 // ---------------------------------------------------------------- start values (Sturm-safeguarded Newton, double)
@@ -82,17 +107,20 @@ struct StartValues {
     double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sqrt(nu_2)
     mpq_t nu2;
     StartValues(long n_, const mpz_t p, const mpz_t q) : n(n_), m(n_ / 2), nu(n_ + 2, 0.0) {
-        mpq_t r; mpq_inits(r, nu2, NULL);
-        nu_q(2, p, q, nu2);
-        double numax = 0;
-        for (long i = 2; i <= n; i++) { nu_q(i, p, q, r); mpq_div(r, r, nu2); nu[i] = mpq_get_d(r); numax = std::max(numax, nu[i]); }
-        mpq_clear(r);
+        mpz_t num, den; mpz_inits(num, den, NULL); mpq_init(nu2);
+        long e2, e; double m2 = nu_mant(2, p, q, num, den, &e2), numax = 0;
+        mpz_set(mpq_numref(nu2), num); mpz_set(mpq_denref(nu2), den); mpq_canonicalize(nu2);
+        for (long i = 2; i <= n; i++) {
+            double mi = nu_mant(i, p, q, num, den, &e);
+            nu[i] = std::ldexp(mi / m2, (int)(e - e2)); numax = std::max(numax, nu[i]);
+        }
+        mpz_clears(num, den, NULL);
         pivmin = DBL_MIN * std::max(1.0, numax);
         H = 0;                                                   // Gershgorin: |lambda| <= max_i (b_{i-1} + b_i)
         for (long i = 1; i <= n; i++) H = std::max(H, std::sqrt(nu[i]) + std::sqrt(nu[i + 1]));
         H = H * (1 + 1e-12) + DBL_MIN;
         while (count(H, nullptr) > 0) H *= 2;                    // guard against rounding in the bound
-        inv_scale = 1 / std::sqrt(mpq_get_d(nu2));
+        inv_scale = 1 / std::sqrt(std::ldexp(m2, (int)std::max(e2, (long)INT_MIN)));
     }
     ~StartValues() { mpq_clear(nu2); }
     StartValues(const StartValues&) = delete; StartValues& operator=(const StartValues&) = delete;
@@ -279,60 +307,100 @@ static void certify(long n, const mpz_t p, const mpz_t q, const mpfr_t mu, unsig
     mpfr_clears(muc, pp, pc, pn, bp, bi, t, tmp, (mpfr_ptr)0);
 }
 
-// Bruns' inequality for Legendre zeros (a = 0), rigorous bounds with directed rounding:
-// x_k in ( cos((2k+2)pi/(2n+1)), cos((2k+1)pi/(2n+1)) ), k = 0 largest.
+// Bruns' inequality for Legendre zeros (a = 0): x_k in ( cos((2k+2)pi/(2n+1)), cos((2k+1)pi/(2n+1)) ), k = 0 largest.
+// These intervals are disjoint, so an enclosure inside the k-th one isolates x_k: inner bounds with directed rounding.
 static void bruns_bounds(long n, long k, mpfr_prec_t T, mpq_t lo, mpq_t hi) {
     mpfr_t ang, c; mpfr_init2(ang, T); mpfr_init2(c, T);
-    mpfr_const_pi(ang, MPFR_RNDU); mpfr_mul_ui(ang, ang, 2 * k + 2, MPFR_RNDU); mpfr_div_ui(ang, ang, 2 * n + 1, MPFR_RNDU);
-    mpfr_cos(c, ang, MPFR_RNDD); mpfr_get_q(lo, c);           // upper angle bound -> lower cos bound
-    mpfr_const_pi(ang, MPFR_RNDD); mpfr_mul_ui(ang, ang, 2 * k + 1, MPFR_RNDD); mpfr_div_ui(ang, ang, 2 * n + 1, MPFR_RNDD);
-    mpfr_cos(c, ang, MPFR_RNDU); mpfr_get_q(hi, c);           // lower angle bound -> upper cos bound
+    mpfr_const_pi(ang, MPFR_RNDD); mpfr_mul_ui(ang, ang, 2 * k + 2, MPFR_RNDD); mpfr_div_ui(ang, ang, 2 * n + 1, MPFR_RNDD);
+    mpfr_cos(c, ang, MPFR_RNDU); mpfr_get_q(lo, c);           // lower angle bound -> lo >= true lower end
+    mpfr_const_pi(ang, MPFR_RNDU); mpfr_mul_ui(ang, ang, 2 * k + 1, MPFR_RNDU); mpfr_div_ui(ang, ang, 2 * n + 1, MPFR_RNDU);
+    mpfr_cos(c, ang, MPFR_RNDD); mpfr_get_q(hi, c);           // upper angle bound -> hi <= true upper end
     mpfr_clears(ang, c, (mpfr_ptr)0);
 }
 
-// Rigorous number of eigenvalues of J_n above the rational s: the pivots of s I - J_n in outward-rounded
-// interval arithmetic at precision P.  Returns -1 if a pivot interval contains 0 (undecided at this precision).
-static long sturm_count(long n, const mpz_t p, const mpz_t q, const mpq_t s, mpfr_prec_t P) {
-    mpfr_t sl, sh, dl, dh, nl, nh, tl, th; mpfr_inits2(P, sl, sh, dl, dh, nl, nh, tl, th, (mpfr_ptr)0);
-    mpq_t r; mpq_init(r);
-    mpfr_set_q(sl, s, MPFR_RNDD); mpfr_set_q(sh, s, MPFR_RNDU);
-    mpfr_set(dl, sl, MPFR_RNDD); mpfr_set(dh, sh, MPFR_RNDU);                 // d_1 = s
-    long neg = 0;
-    for (long i = 1; ; i++) {
-        if (mpfr_sgn(dl) <= 0 && mpfr_sgn(dh) >= 0) { neg = -1; break; }
-        if (mpfr_sgn(dh) < 0) neg++;
-        if (i == n) break;
-        nu_q(i + 1, p, q, r); mpfr_set_q(nl, r, MPFR_RNDD); mpfr_set_q(nh, r, MPFR_RNDU);
-        if (mpfr_sgn(dl) > 0) { mpfr_div(tl, nl, dh, MPFR_RNDD); mpfr_div(th, nh, dl, MPFR_RNDU); }   // nu / d, d > 0
-        else                  { mpfr_div(tl, nh, dh, MPFR_RNDD); mpfr_div(th, nl, dl, MPFR_RNDU); }   // nu / d, d < 0
-        mpfr_sub(dl, sl, th, MPFR_RNDD); mpfr_sub(dh, sh, tl, MPFR_RNDU);    // d_{i+1} = s - nu_{i+1} / d_i
+// Rigorous numbers of eigenvalues of J_n above the rationals s[j]: the pivots of s I - J_n in outward-rounded interval
+// arithmetic at precision P, all points in one pass.  out[j] = -1 if a pivot interval contains 0 (undecided).
+static void sturm_counts(long n, const mpz_t p, const mpz_t q, const std::vector<mpq_srcptr>& s, mpfr_prec_t P, long* out) {
+    size_t m = s.size();
+    mpfr_t nl, nh, tl, th; mpfr_inits2(P, nl, nh, tl, th, (mpfr_ptr)0);
+    std::unique_ptr<mpfr_t[]> sl(new mpfr_t[m]), sh(new mpfr_t[m]), dl(new mpfr_t[m]), dh(new mpfr_t[m]);
+    mpz_t num, den; mpz_inits(num, den, NULL);
+    for (size_t j = 0; j < m; j++) {
+        mpfr_inits2(P, sl[j], sh[j], dl[j], dh[j], (mpfr_ptr)0);
+        mpfr_set_q(sl[j], s[j], MPFR_RNDD); mpfr_set_q(sh[j], s[j], MPFR_RNDU);
+        mpfr_set(dl[j], sl[j], MPFR_RNDD); mpfr_set(dh[j], sh[j], MPFR_RNDU);         // d_1 = s
+        out[j] = 0;
     }
-    mpq_clear(r); mpfr_clears(sl, sh, dl, dh, nl, nh, tl, th, (mpfr_ptr)0);
-    return neg;
+    for (long i = 1; ; i++) {
+        for (size_t j = 0; j < m; j++) {
+            if (out[j] < 0) continue;
+            if (mpfr_sgn(dl[j]) <= 0 && mpfr_sgn(dh[j]) >= 0) out[j] = -1;
+            else if (mpfr_sgn(dh[j]) < 0) out[j]++;
+        }
+        if (i == n) break;
+        nu_frac(i + 1, p, q, num, den);                                             // nu_{i+1} in [nl, nh]
+        mpfr_set_z(nl, num, MPFR_RNDD); mpfr_div_z(nl, nl, den, MPFR_RNDD);
+        mpfr_set_z(nh, num, MPFR_RNDU); mpfr_div_z(nh, nh, den, MPFR_RNDU);
+        for (size_t j = 0; j < m; j++) {
+            if (out[j] < 0) continue;
+            if (mpfr_sgn(dl[j]) > 0) { mpfr_div(tl, nl, dh[j], MPFR_RNDD); mpfr_div(th, nh, dl[j], MPFR_RNDU); }   // d > 0
+            else                     { mpfr_div(tl, nh, dh[j], MPFR_RNDD); mpfr_div(th, nl, dl[j], MPFR_RNDU); }   // d < 0
+            mpfr_sub(dl[j], sl[j], th, MPFR_RNDD); mpfr_sub(dh[j], sh[j], tl, MPFR_RNDU);   // d_{i+1} = s - nu_{i+1}/d_i
+        }
+    }
+    for (size_t j = 0; j < m; j++) mpfr_clears(sl[j], sh[j], dl[j], dh[j], (mpfr_ptr)0);
+    mpz_clears(num, den, NULL); mpfr_clears(nl, nh, tl, th, (mpfr_ptr)0);
+}
+
+// working precision for interval Sturm counts at points about rho away from a zero
+static mpfr_prec_t sturm_prec(long n, const mpq_t rho) {
+    long bits = (long)mpz_sizeinbase(mpq_denref(rho), 2) - (long)mpz_sizeinbase(mpq_numref(rho), 2);
+    return (mpfr_prec_t)(std::max(bits, 0L) + 64 + 4 * bitlen(n));
 }
 
 // Index check: exactly one eigenvalue, the l-th largest, lies in (c - w, c + w], w = 2 rho (retry: 3 rho, 2P).
 // With the residual certificate (an eigenvalue within rho of c) this proves |lambda_l - c| <= rho.
 static bool sturm_isolates(long n, const mpz_t p, const mpz_t q, long l, const mpq_t c, const mpq_t rho) {
-    long bits = (long)mpz_sizeinbase(mpq_denref(rho), 2) - (long)mpz_sizeinbase(mpq_numref(rho), 2);
-    mpq_t w, s; mpq_inits(w, s, NULL);
+    mpq_t w, s_hi, s_lo; mpq_inits(w, s_hi, s_lo, NULL);
     bool ok = false;
     for (int attempt = 0; attempt < 2; attempt++) {
-        mpfr_prec_t P = (mpfr_prec_t)(std::max(bits, 0L) + 64 + 4 * bitlen(n)) << attempt;
-        mpq_set_ui(w, 2 + attempt, 1); mpq_mul(w, w, rho);
-        mpq_add(s, c, w); long above_hi = sturm_count(n, p, q, s, P);
-        mpq_sub(s, c, w); long above_lo = sturm_count(n, p, q, s, P);
-        if (above_hi >= 0 && above_lo >= 0) { ok = (above_hi == l && above_lo == l + 1); break; }
+        long long P = (long long)sturm_prec(n, rho) << attempt; if (P > MPFR_PREC_MAX) break;
+        mpq_set_ui(w, 2 + attempt, 1); mpq_mul(w, w, rho); mpq_add(s_hi, c, w); mpq_sub(s_lo, c, w);
+        long above[2]; sturm_counts(n, p, q, {s_hi, s_lo}, (mpfr_prec_t)P, above);
+        if (above[0] >= 0 && above[1] >= 0) { ok = (above[0] == l && above[1] == l + 1); break; }
     }
-    mpq_clears(w, s, NULL);
+    mpq_clears(w, s_hi, s_lo, NULL);
     return ok;
 }
 
+// Exact number of eigenvalues above the rational t = u/v, and whether t is one (*zero):  Q_i(t) = N_i / (v^i b_2..b_i) with
+// N_0 = 1, N_1 = u, N_i = u b_i N_{i-1} - a_i v^2 b_{i-1} N_{i-2}  (nu_i = a_i/b_i, b_1 = 1); the count is the number of
+// sign changes of N_0..N_n, zeros skipped.  Returns -1 if the integers would get too large (about 2^24 bits).
+static long exact_count(long n, const mpz_t p, const mpz_t q, const mpq_t t, bool* zero) {
+    double per = (double)mpz_sizeinbase(mpq_numref(t), 2) + 2.0 * (double)mpz_sizeinbase(mpq_denref(t), 2)
+               + 2.0 * (double)(mpz_sizeinbase(p, 2) + mpz_sizeinbase(q, 2)) + 4.0 * (double)bitlen(n) + 8;
+    if (n * per > 16777216.0) return -1;
+    mpz_t N0, N1, N2, a, b, bp, v2, w; mpz_inits(N0, N1, N2, a, b, bp, v2, w, NULL);
+    mpz_set_ui(N0, 1); mpz_set(N1, mpq_numref(t)); mpz_set_ui(bp, 1); mpz_mul(v2, mpq_denref(t), mpq_denref(t));
+    long changes = 0; int prev = 1;
+    auto see = [&](mpz_srcptr z) { int sg = mpz_sgn(z); if (sg != 0) { if (sg != prev) changes++; prev = sg; } };
+    see(N1);
+    for (long i = 2; i <= n; i++) {
+        nu_frac(i, p, q, a, b);
+        mpz_mul(N2, mpq_numref(t), b); mpz_mul(N2, N2, N1);                           // u b_i N_{i-1}
+        mpz_mul(w, a, v2); mpz_mul(w, w, bp); mpz_mul(w, w, N0); mpz_sub(N2, N2, w);   // - a_i v^2 b_{i-1} N_{i-2}
+        see(N2); mpz_swap(N0, N1); mpz_swap(N1, N2); mpz_swap(bp, b);
+    }
+    *zero = mpz_sgn(N1) == 0;
+    mpz_clears(N0, N1, N2, a, b, bp, v2, w, NULL);
+    return changes;
+}
+
 // ---------------------------------------------------------------- roots and their decimal output
-struct Root {                           // one positive zero: candidate x, certified center c and radius rho
-    mpfr_t x; mpq_t c, rho;
-    Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); }
-    ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); }
+struct Root {                           // one positive zero: candidate x, certified center c, radius rho, printed X
+    mpfr_t x; mpq_t c, rho; mpz_t X;    // X / 10^d is the printed value
+    Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); mpz_init(X); }
+    ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); mpz_clear(X); }
     Root(const Root&) = delete; Root& operator=(const Root&) = delete;
 };
 
@@ -351,14 +419,35 @@ static void round_scaled(mpz_t out, const mpq_t x, const mpz_t pw) {
     mpz_clears(t, d2, NULL);
 }
 
-// the whole enclosure [c - rho, c + rho] rounds to one decimal with D digits after the point
-static bool digits_certified(const Root& r, const mpz_t pw) {
-    mpq_t x; mpz_t lo, hi; mpq_init(x); mpz_inits(lo, hi, NULL);
+// Does the whole enclosure [c - rho, c + rho] round to one decimal with D digits after the point?  Sets r.X to that
+// decimal, or else to c rounded.  With *tie: the enclosure contains exactly one rounding tie, (lo + 1/2) / 10^D.
+static bool digits_certified(Root& r, const mpz_t pw, mpz_t lo, bool* tie) {
+    mpq_t x; mpq_init(x);
     mpq_sub(x, r.c, r.rho); round_scaled(lo, x, pw);
-    mpq_add(x, r.c, r.rho); round_scaled(hi, x, pw);
-    bool ok = mpz_cmp(lo, hi) == 0;
-    mpq_clear(x); mpz_clears(lo, hi, NULL);
+    mpq_add(x, r.c, r.rho); round_scaled(r.X, x, pw);
+    bool ok = mpz_cmp(lo, r.X) == 0;
+    mpz_sub(r.X, r.X, lo); *tie = mpz_cmp_ui(r.X, 1) == 0;
+    round_scaled(r.X, r.c, pw);
+    mpq_clear(x);
     return ok;
+}
+
+// Decides a rounding tie t = (lo + 1/2) / 10^D inside the enclosure of root l (whose index is proven): Sturm counts at t
+// in interval arithmetic, then exact integer counts.  Sets r.X to the correctly rounded (half-up) value if decided.
+static bool resolve_tie(long n, const mpz_t p, const mpz_t q, long l, Root& r, const mpz_t pw, const mpz_t lo) {
+    mpq_t t; mpq_init(t);
+    mpz_mul_2exp(mpq_numref(t), lo, 1); mpz_add_ui(mpq_numref(t), mpq_numref(t), 1);
+    mpz_mul_2exp(mpq_denref(t), pw, 1); mpq_canonicalize(t);
+    long above = -1; bool zero = false;
+    for (int attempt = 0; attempt < 4 && above < 0; attempt++) {
+        long long P = (long long)sturm_prec(n, r.rho) << attempt; if (P > MPFR_PREC_MAX) break;
+        sturm_counts(n, p, q, {t}, (mpfr_prec_t)P, &above);
+    }
+    if (above < 0) above = exact_count(n, p, q, t, &zero);     // undecided: t may be the zero itself
+    bool decided = above >= 0;
+    if (decided) { mpz_set(r.X, lo); if (zero || above > l) mpz_add_ui(r.X, r.X, 1); }   // lambda_l >= t rounds up
+    mpq_clear(t);
+    return decided;
 }
 
 // X / 10^D in fixed-point notation
@@ -371,29 +460,165 @@ static std::string fixed_string(const mpz_t X, long D) {
     return sign + s;
 }
 
-// c rounded to D decimals (pw = 10^D) and a radius about that printed value: rho + |value - c|
-static void printed(const Root& r, const mpz_t pw, long D, std::string& text, mpq_t radius) {
-    mpz_t X; mpz_init(X); round_scaled(X, r.c, pw);
+// the value X / 10^D (pw = 10^D) as text and a radius about it: rho + |X / 10^D - c|
+static void printed(const Root& r, const mpz_t X, const mpz_t pw, long D, std::string& text, mpq_t radius) {
     text = fixed_string(X, D);
     mpq_set_z(radius, X); mpz_set(mpq_denref(radius), pw); mpq_canonicalize(radius);
     mpq_sub(radius, radius, r.c); mpq_abs(radius, radius); mpq_add(radius, radius, r.rho);
-    mpz_clear(X);
 }
 
-// ---------------------------------------------------------------- command line
+// ---------------------------------------------------------------- files, messages, memory, command line
+#ifdef _WIN32                           // arguments and file names are UTF-8; Windows APIs get UTF-16
+static std::wstring wide(const char* s, UINT cp = CP_UTF8) {
+    int len = MultiByteToWideChar(cp, 0, s, -1, NULL, 0);
+    std::wstring w(len > 0 ? (size_t)len : 1, L'\0');
+    if (len > 0) MultiByteToWideChar(cp, 0, s, -1, &w[0], len);
+    w.resize(wcslen(w.c_str())); return w;
+}
+static bool utf8(const wchar_t* w, std::string& s, bool strict) {   // strict: false for text that is not valid UTF-16
+    DWORD flags = strict ? WC_ERR_INVALID_CHARS : 0;
+    int len = WideCharToMultiByte(CP_UTF8, flags, w, -1, NULL, 0, NULL, NULL);
+    if (len <= 0) return false;
+    s.assign((size_t)len, '\0'); WideCharToMultiByte(CP_UTF8, flags, w, -1, &s[0], len, NULL, NULL);
+    s.resize(strlen(s.c_str())); return true;
+}
+static bool device_path(const std::wstring& w) {               // \\.\NAME, //./NAME: devices and pipes, but not
+    auto sep = [](wchar_t ch) { return ch == L'\\' || ch == L'/'; };   // file paths like \\.\C:\..., \\.\UNC\...
+    if (!(w.size() >= 4 && sep(w[0]) && sep(w[1]) && w[2] == L'.' && sep(w[3]))) return false;
+    size_t end = w.find_first_of(L"\\/", 4);
+    if (end == std::wstring::npos) return true;                                   // \\.\NUL, \\.\CON, \\.\C:
+    std::wstring root = w.substr(4, end - 4);
+    bool drive = root.size() == 2 && root[1] == L':';
+    return !(drive || _wcsicmp(root.c_str(), L"UNC") == 0 || _wcsnicmp(root.c_str(), L"Volume{", 7) == 0);
+}
+static std::wstring wpath(const char* name) {                  // paths whose full form is long get the \\?\ prefix
+    std::wstring w = wide(name);
+    if (device_path(w) || w.rfind(L"\\\\?\\", 0) == 0 || w.rfind(L"//?/", 0) == 0) return w;
+    DWORD len = GetFullPathNameW(w.c_str(), 0, NULL, NULL); if (len == 0) return w;
+    std::wstring full(len, L'\0'); len = GetFullPathNameW(w.c_str(), len, &full[0], NULL); full.resize(len);
+    if (full.size() < MAX_PATH - 12 || device_path(full) || full.rfind(L"\\\\?\\", 0) == 0) return w;
+    if (full.rfind(L"\\\\.\\", 0) == 0) return L"\\\\?\\" + full.substr(4);         // \\.\C:\... -> \\?\C:\...
+    return full.rfind(L"\\\\", 0) == 0 ? L"\\\\?\\UNC\\" + full.substr(2) : L"\\\\?\\" + full;
+}
+static void write_err(const char* s) {                         // console: as UTF-16 text, otherwise the UTF-8 bytes
+    HANDLE h = GetStdHandle(STD_ERROR_HANDLE); DWORD mode, done;
+    if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) { std::wstring w = wide(s); WriteConsoleW(h, w.c_str(), (DWORD)w.size(), &done, NULL); }
+    else fputs(s, stderr);
+}
+static FILE* open_utf8(const char* name, const char* mode) { return _wfopen(wpath(name).c_str(), wide(mode).c_str()); }
+static bool exists_utf8(const char* name) { return _waccess(wpath(name).c_str(), 0) == 0; }
+static bool is_dir_utf8(const char* name) { DWORD at = GetFileAttributesW(wpath(name).c_str()); return at != INVALID_FILE_ATTRIBUTES && (at & FILE_ATTRIBUTE_DIRECTORY); }
+static bool special_file(const char* name) {                   // devices and pipes (\\.\..., CON, NUL, ...)
+    std::wstring w = wide(name);
+    if (device_path(w)) return true;
+    if ((w.rfind(L"\\\\?\\", 0) == 0 || w.rfind(L"//?/", 0) == 0) &&
+        (w.find_first_of(L"\\/:", 4) == std::wstring::npos || _wcsnicmp(w.c_str() + 4, L"GLOBALROOT", 10) == 0))
+        return true;                                                                  // \\?\NUL, \\?\GLOBALROOT\Device\Null
+    DWORD len = GetFullPathNameW(w.c_str(), 0, NULL, NULL); if (len == 0) return false;
+    std::wstring full(len, L'\0'); len = GetFullPathNameW(w.c_str(), len, &full[0], NULL); full.resize(len);
+    return device_path(full);
+}
+static int remove_utf8(const char* name) { return _wremove(wpath(name).c_str()); }
+static bool regular_file(FILE* f) { return GetFileType((HANDLE)_get_osfhandle(_fileno(f))) == FILE_TYPE_DISK; }
+static bool lock_file(FILE* f) {                               // false while another process locks part of the file
+    OVERLAPPED ov = {};                                        // (file systems without byte-range locks: true)
+    if (LockFileEx((HANDLE)_get_osfhandle(_fileno(f)), LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, MAXDWORD, MAXDWORD, &ov)) return true;
+    DWORD e = GetLastError();
+    return e != ERROR_LOCK_VIOLATION && e != ERROR_SHARING_VIOLATION;
+}
+static int truncate_file(FILE* f) { return _chsize(_fileno(f), 0); }
+static void text_mode(FILE* f) { _setmode(_fileno(f), _O_TEXT); }
+static void clear_io_error() { errno = 0; _doserrno = 0; }
+static const char* io_error() {
+    unsigned long e = _doserrno;
+    if (e == ERROR_SHARING_VIOLATION || e == ERROR_LOCK_VIOLATION || e == ERROR_USER_MAPPED_FILE) return "in use by another process";
+    if (e == ERROR_PIPE_BUSY) return "the pipe is busy";
+    if (e == ERROR_NO_DATA || e == ERROR_BROKEN_PIPE) return "the reader closed the pipe";
+    return errno ? strerror(errno) : "input/output error";
+}
+#else
+static void write_err(const char* s) { fputs(s, stderr); }
+static FILE* open_utf8(const char* name, const char* mode) { return fopen(name, mode); }
+static bool exists_utf8(const char* name) { struct stat st; return stat(name, &st) == 0; }
+static bool is_dir_utf8(const char* name) { struct stat st; return stat(name, &st) == 0 && S_ISDIR(st.st_mode); }
+static bool special_file(const char* name) {                   // FIFOs, devices: not probed at the start
+    struct stat st; return stat(name, &st) == 0 && !S_ISREG(st.st_mode) && !S_ISDIR(st.st_mode);
+}
+static int remove_utf8(const char* name) { return remove(name); }
+static bool regular_file(FILE* f) { struct stat st; return fstat(fileno(f), &st) == 0 && S_ISREG(st.st_mode); }
+static bool lock_file(FILE*) { return true; }
+static int truncate_file(FILE* f) { return ftruncate(fileno(f), 0); }
+static void text_mode(FILE*) {}
+static void clear_io_error() { errno = 0; }
+static const char* io_error() { return errno ? strerror(errno) : "input/output error"; }
+#endif
+
+// message on stderr (printf conversions plus MPFR's %R...)
+static void errorf(const char* fmt, ...) {
+    va_list ap; va_start(ap, fmt); char* s = NULL;
+    if (mpfr_vasprintf(&s, fmt, ap) >= 0) { write_err(s); mpfr_free_str(s); }
+    va_end(ap);
+}
+
+// directory that a new file of this name would be created in, and whether the name itself can be a file name
+static size_t name_start(const std::string& s) {
+#ifdef _WIN32
+    size_t k = s.find_last_of("/\\");
+    if (k == std::string::npos) return s.size() >= 2 && s[1] == ':' ? 2 : 0;       // C:name
+#else
+    size_t k = s.find_last_of('/');
+#endif
+    return k == std::string::npos ? 0 : k + 1;
+}
+static std::string parent_dir(const char* name) {
+    std::string s(name); size_t k = name_start(s);
+    return k == 0 ? std::string(".") : (s[k - 1] == ':' ? s.substr(0, k) + "." : s.substr(0, k));
+}
+static bool valid_file_name(const char* name) {
+    std::string base = std::string(name).substr(name_start(name));
+    if (base.find_first_not_of(". ") == std::string::npos) return false;           // empty, ".", "..", blanks
+#ifdef _WIN32
+    for (unsigned char ch : base) if (ch < 32 || strchr("<>:\"|?*", ch)) return false;
+    return wide(base.c_str()).size() <= 255;                                       // component length limit
+#else
+    return base.size() <= 255;
+#endif
+}
+
+// -o: an existing file is opened for appending (binary: nothing in it changes before the result is known; write-only
+// files work).  When the result is written, a regular file is locked (another process's lock is detected before
+// anything is lost) and emptied; a new file, a device or a pipe is opened only then, as "w".  Sets *why on failure.
+static FILE* open_output(const char* name, bool existed, bool truncate, const char** why) {
+    clear_io_error();
+    FILE* f = open_utf8(name, existed ? "ab" : "w");
+    if (!f) { *why = io_error(); return NULL; }
+    if (existed && regular_file(f)) {
+        if (!lock_file(f)) { *why = "in use by another process"; fclose(f); return NULL; }
+        if (truncate && truncate_file(f) != 0) { *why = io_error(); fclose(f); return NULL; }
+    }
+    if (existed) text_mode(f);
+    return f;
+}
+
+[[noreturn]] static void out_of_memory() { fputs("out of memory\n", stderr); exit(2); }
+static void* xmalloc(size_t size) { void* ptr = malloc(size); if (!ptr) out_of_memory(); return ptr; }
+static void* xrealloc(void* ptr, size_t, size_t size) { ptr = realloc(ptr, size); if (!ptr) out_of_memory(); return ptr; }
+static void xfree(void* ptr, size_t) { free(ptr); }
+
 static bool get_long(const char* opt, const char* s, long lo, long hi, long* out) {
     errno = 0; char* end; long v = strtol(s, &end, 10);
-    if (end != s && *end == 0 && errno == 0 && v >= lo && v <= hi) { *out = v; return true; }
-    fprintf(stderr, "%s expects an integer in [%ld, %ld], got '%s'\n", opt, lo, hi, s);
+    bool start_ok = (s[0] >= '0' && s[0] <= '9') || s[0] == '-' || s[0] == '+';          // no leading blanks
+    if (start_ok && end != s && *end == 0 && errno == 0 && v >= lo && v <= hi) { *out = v; return true; }
+    errorf("%s expects an integer in [%ld, %ld], got '%s'\n", opt, lo, hi, s);
     return false;
 }
 
-// a as an exact rational: integer, fraction P/Q or decimal (3, -1/2, 1.5, -.75); false if malformed or Q = 0
+// a as an exact rational: integer, fraction P/Q or decimal (3, -1/2, 1.5, -.75, 2.); false if malformed or Q = 0
 static bool parse_rational(const char* str, mpq_t a) {
-    auto integer = [](std::string t, mpz_t z) {          // optional sign, then digits only
-        if (!t.empty() && t[0] == '+') t.erase(0, 1);
-        size_t i = (!t.empty() && t[0] == '-') ? 1 : 0;
+    auto integer = [](std::string t, mpz_ptr z) {        // one optional sign, then digits only
+        size_t i = (!t.empty() && (t[0] == '+' || t[0] == '-')) ? 1 : 0;
         if (i >= t.size() || t.find_first_not_of("0123456789", i) != std::string::npos) return false;
+        if (t[0] == '+') t.erase(0, 1);
         return mpz_set_str(z, t.c_str(), 10) == 0;
     };
     std::string s(str);
@@ -403,8 +628,9 @@ static bool parse_rational(const char* str, mpq_t a) {
         if (mpz_sgn(mpq_denref(a)) == 0) return false;
     } else if (dot != std::string::npos) {
         std::string ip = s.substr(0, dot), fp = s.substr(dot + 1);
-        if (fp.empty() || fp.find_first_not_of("0123456789") != std::string::npos) return false;
-        if (ip.empty() || ip == "-" || ip == "+") ip += "0";
+        bool no_int = ip.empty() || ip == "-" || ip == "+";
+        if ((no_int && fp.empty()) || fp.find_first_not_of("0123456789") != std::string::npos) return false;
+        if (no_int) ip += "0";
         if (!integer(ip + fp, mpq_numref(a))) return false;
         mpz_ui_pow_ui(mpq_denref(a), 10, (unsigned long)fp.size());
     } else {
@@ -416,7 +642,7 @@ static bool parse_rational(const char* str, mpq_t a) {
 }
 
 static int usage(const char* prog) {
-    fprintf(stderr, "usage: %s -n N [-a P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n", prog);
+    errorf("usage: %s -n N [-a P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n", prog);
     return 2;
 }
 
@@ -439,18 +665,25 @@ static int run(int argc, char** argv) {
         else return usage(argv[0]);
     }
     long m = n / 2;
-    if (k >= m) { fprintf(stderr, "-k must be in [0, %ld)\n", m); return 2; }
+    if (k >= m) { errorf("-k must be in [0, %ld)\n", m); return 2; }
     mpq_t aq; mpq_init(aq);
-    if (!parse_rational(astr, aq) || mpq_cmp_si(aq, -1, 1) <= 0) {
-        fprintf(stderr, "-a expects a number > -1 (integer, fraction P/Q or decimal), got '%s'\n", astr);
+    bool parsed = parse_rational(astr, aq);
+    if (!parsed || mpq_cmp_si(aq, -1, 1) <= 0) {
+        if (!parsed) errorf("-a: cannot read '%s' (use an integer, a fraction P/Q or a decimal)\n", astr);
+        else         errorf("-a must be > -1, got '%s'\n", astr);
         mpq_clear(aq); return 2;
     }
-    bool out_existed = false;
+    bool out_existed = false, out_special = false;
     if (outfile) {                                                   // fail now, not after the computation
-        FILE* f = fopen(outfile, "r"); if (f) { out_existed = true; fclose(f); }
-        f = fopen(outfile, "a");
-        if (!f) { fprintf(stderr, "cannot write %s: %s\n", outfile, strerror(errno)); mpq_clear(aq); return 2; }
-        fclose(f);
+        const char* why = NULL;
+        if ((out_special = special_file(outfile))) {}                // device or pipe: opened only at the end
+        else if ((out_existed = exists_utf8(outfile))) {
+            if (is_dir_utf8(outfile)) why = "it is a directory";
+            else { FILE* f = open_output(outfile, true, false, &why); if (f) fclose(f); }
+        }
+        else if (!valid_file_name(outfile)) why = "invalid file name";
+        else if (!is_dir_utf8(parent_dir(outfile).c_str())) why = "no such directory";
+        if (why) { errorf("cannot write %s: %s\n", outfile, why); mpq_clear(aq); return 2; }
     }
     mpz_t p, q; mpz_init_set(p, mpq_numref(aq)); mpz_init_set(q, mpq_denref(aq));   // canonical, q > 0
     std::string acanon(mpz_sizeinbase(p, 10) + mpz_sizeinbase(q, 10) + 3, '\0');
@@ -461,7 +694,8 @@ static int run(int argc, char** argv) {
     if (mpz_cmp_ui(q, 2) == 0 && mpz_cmp_si(p, -1) == 0) cheb = -1;
     if (mpz_cmp_ui(q, 2) == 0 && mpz_cmp_si(p, 1) == 0) cheb = +1;
 
-    mpfr_prec_t T = (mpfr_prec_t)std::ceil(digits * 3.3219280948873626) + 32;
+    // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart
+    mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil(digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n));
     unsigned long B = Bopt > 0 ? (unsigned long)Bopt : (unsigned long)(T + 64);
     std::vector<long> idx;
     if (k >= 0) idx.push_back(k);
@@ -479,87 +713,155 @@ static int run(int argc, char** argv) {
 
     auto t1 = Clock::now();
     for (size_t j = 0; j < cnt; j++) certify_root(n, p, q, roots[j], B);
+
+    // checks: completeness (all-roots mode) or index (single-root mode); digits of every root
+    mpz_t pw, pw5, X5; mpz_inits(pw, pw5, X5, NULL); mpz_ui_pow_ui(pw, 10, digits); mpz_ui_pow_ui(pw5, 10, digits + 5);
+    std::unique_ptr<mpz_t[]> tie_lo(new mpz_t[cnt]); for (size_t j = 0; j < cnt; j++) mpz_init(tie_lo[j]);
+    std::vector<char> digit_ok(cnt), tie(cnt), tie_tried(cnt, 0), tie_done(cnt, 0), raised(cnt, 0);
+    bool complete = false, index_ok = false, bruns = k >= 0 && cheb == 0 && mpz_sgn(p) == 0;
+    const char* index_how = "";
+    mpq_t x, y; mpq_inits(x, y, NULL);
+    std::vector<size_t> bad;
+    auto assess = [&]() {
+        std::vector<char> mark(cnt, 0);
+        if (k < 0) {
+            complete = true;   // candidates are in decreasing order of the root (index 0 largest)
+            for (size_t j = 0; j < cnt; j++) {
+                mpq_sub(x, roots[j].c, roots[j].rho);                                  // center - rho
+                if (mpq_sgn(x) <= 0) { complete = false; mark[j] = 1; }
+                if (j + 1 < cnt) {                                                     // next (smaller) root
+                    mpq_add(y, roots[j + 1].c, roots[j + 1].rho);                      // center' + rho'
+                    if (mpq_cmp(y, x) >= 0) { complete = false; mark[j] = mark[j + 1] = 1; }
+                }
+            }
+        } else {
+            index_ok = false;
+            if (bruns) {                                                               // a = 0: Bruns isolation
+                mpq_t lo, hi; mpq_inits(lo, hi, NULL); bruns_bounds(n, k, mpfr_get_prec(roots[0].x) + 64, lo, hi);
+                mpq_sub(x, roots[0].c, roots[0].rho); mpq_add(y, roots[0].c, roots[0].rho);
+                if (mpq_cmp(x, lo) > 0 && mpq_cmp(y, hi) < 0) { index_ok = true; index_how = "ISOLATED_BY_BRUNS"; }
+                mpq_clears(lo, hi, NULL);
+            }
+            if (!index_ok && sturm_isolates(n, p, q, k, roots[0].c, roots[0].rho)) { index_ok = true; index_how = "ISOLATED_BY_STURM"; }
+            if (!index_ok) mark[0] = 1;
+        }
+        bool proven = k < 0 ? complete : index_ok;                  // then a rounding tie in an enclosure can be decided
+        for (size_t j = 0; j < cnt; j++) {
+            if (tie_done[j]) { digit_ok[j] = 1; continue; }         // decided earlier, enclosure unchanged since
+            bool t; digit_ok[j] = digits_certified(roots[j], pw, tie_lo[j], &t); tie[j] = t;
+            if (!digit_ok[j] && t && proven) {
+                tie_tried[j] = 1;
+                if (resolve_tie(n, p, q, idx[j], roots[j], pw, tie_lo[j])) digit_ok[j] = tie_done[j] = 1;
+            }
+            if (!digit_ok[j]) mark[j] = 1;
+        }
+        bad.clear();
+        for (size_t j = 0; j < cnt; j++) if (mark[j]) bad.push_back(j);
+    };
+    assess();
     double t_cert = secs(t1);
 
-    // digits: raise the precision of roots whose enclosure does not fix the d-th decimal (not with a fixed -B)
-    mpz_t pw, pw5; mpz_inits(pw, pw5, NULL); mpz_ui_pow_ui(pw, 10, digits); mpz_ui_pow_ui(pw5, 10, digits + 5);
-    std::vector<size_t> bad;
-    for (size_t j = 0; j < cnt; j++) if (!digits_certified(roots[j], pw)) bad.push_back(j);
-    size_t raised = Bopt > 0 ? 0 : bad.size(); mpfr_prec_t Tr = T;
+    // recompute the failing roots with more precision (not with a fixed -B)
+    mpfr_prec_t Tused = T; unsigned long Bused = B;
     for (int r = 0; r < 3 && Bopt == 0 && !bad.empty(); r++) {
-        Tr += (mpfr_prec_t)64 << r;
+        Tused += (mpfr_prec_t)64 << r; Bused = (unsigned long)(Tused + 64);
         auto t2 = Clock::now();
         {
-            Newton N(n, Tr, p, q);
-            for (size_t j : bad) { mpfr_prec_round(roots[j].x, Tr, MPFR_RNDN); steps[j] += N.refine(roots[j].x); }
-        }
-        t_newton += secs(t2); t2 = Clock::now();
-        std::vector<size_t> still;
-        for (size_t j : bad) { certify_root(n, p, q, roots[j], (unsigned long)(Tr + 64)); if (!digits_certified(roots[j], pw)) still.push_back(j); }
-        t_cert += secs(t2);
-        bad.swap(still);
-    }
-
-    // completeness (all-roots mode): centers ascending, positive, disjoint; index (single-root mode)
-    bool complete = false, index_ok = false, bruns = k >= 0 && cheb == 0 && mpz_sgn(p) == 0;
-    mpq_t x, y; mpq_inits(x, y, NULL);
-    if (k < 0) {
-        complete = true;   // candidates are in decreasing order of the root (index 0 largest)
-        for (size_t j = 0; j < cnt; j++) {
-            mpq_sub(x, roots[j].c, roots[j].rho);                                      // center - rho
-            if (mpq_sgn(x) <= 0) complete = false;
-            if (j + 1 < cnt) {                                                         // next (smaller) root
-                mpq_add(y, roots[j + 1].c, roots[j + 1].rho);                          // center' + rho'
-                if (mpq_cmp(y, x) >= 0) complete = false;
+            Newton N(n, Tused, p, q);
+            for (size_t j : bad) {
+                mpfr_prec_round(roots[j].x, Tused, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
+                raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
             }
         }
-    } else if (bruns) {                                                                // a = 0: Bruns isolation
-        mpq_t lo, hi; mpq_inits(lo, hi, NULL); bruns_bounds(n, k, T, lo, hi);
-        mpq_sub(x, roots[0].c, roots[0].rho); mpq_add(y, roots[0].c, roots[0].rho);
-        index_ok = (mpq_cmp(x, lo) > 0) && (mpq_cmp(y, hi) < 0);
-        mpq_clears(lo, hi, NULL);
-    } else index_ok = sturm_isolates(n, p, q, k, roots[0].c, roots[0].rho);          // other a: Sturm counts
-    bool digits_ok = bad.empty();
+        t_newton += secs(t2); t2 = Clock::now();
+        for (size_t j : bad) certify_root(n, p, q, roots[j], Bused);
+        assess();
+        t_cert += secs(t2);
+    }
+
+    bool digits_ok = std::all_of(digit_ok.begin(), digit_ok.end(), [](char c) { return c != 0; });
     bool ok = (k < 0 ? complete : index_ok) && digits_ok;
     const char* status = k < 0 ? (!complete ? "NOT_CERTIFIED" : !digits_ok ? "DIGITS_NOT_CERTIFIED" : "COMPLETE_ENCLOSURE")
-                               : (!index_ok ? (bruns ? "BRUNS_FAILED" : "STURM_FAILED")
-                                            : !digits_ok ? "DIGITS_NOT_CERTIFIED" : bruns ? "ISOLATED_BY_BRUNS" : "ISOLATED_BY_STURM");
+                               : (!index_ok ? (bruns ? "BRUNS_AND_STURM_FAILED" : "STURM_FAILED")
+                                            : !digits_ok ? "DIGITS_NOT_CERTIFIED" : index_how);
     int rc = ok ? 0 : 1;
 
-    // output: the printed value is c rounded to d decimals, the radius is about the printed value
-    FILE* fo = NULL;
-    if (outfile && ok && !(fo = fopen(outfile, "w"))) { fprintf(stderr, "cannot write %s: %s\n", outfile, strerror(errno)); rc = 2; }
-    mpfr_t rf; mpfr_init2(rf, 64); mpq_t rad, rmax; mpq_inits(rad, rmax, NULL); std::string text;
+    // output: the printed value X / 10^d, the radius is about the printed value; the -o text is prepared first,
+    // so that an existing file is emptied only right before it is written
+    mpfr_t rf; mpfr_init2(rf, 64); mpq_t rad, rmax; mpq_inits(rad, rmax, NULL); std::string text, ftext;
     for (size_t j = 0; j < cnt; j++) {
-        printed(roots[j], pw, digits, text, rad); if (mpq_cmp(rad, rmax) > 0) mpq_set(rmax, rad);
+        printed(roots[j], roots[j].X, pw, digits, text, rad); if (mpq_cmp(rad, rmax) > 0) mpq_set(rmax, rad);
         mpfr_set_q(rf, rad, MPFR_RNDU);
         if (!quiet) mpfr_printf("root[%ld] = %s  radius <= %.2RUe\n", idx[j], text.c_str(), rf);
-        if (fo) {
-            printed(roots[j], pw5, digits + 5, text, rad); mpfr_set_q(rf, rad, MPFR_RNDU);
-            mpfr_fprintf(fo, "%ld %s %.2RUe\n", idx[j], text.c_str(), rf);
+        if (outfile && ok) {
+            round_scaled(X5, roots[j].c, pw5); printed(roots[j], X5, pw5, digits + 5, text, rad); mpfr_set_q(rf, rad, MPFR_RNDU);
+            char* line = NULL; if (mpfr_asprintf(&line, "%ld %s %.2RUe\n", idx[j], text.c_str(), rf) >= 0) { ftext += line; mpfr_free_str(line); }
         }
     }
-    fflush(stdout);                                                  // keep diagnostics after the root lines
-    if (fo) { bool err = ferror(fo) != 0; if (fclose(fo) != 0 || err) { fprintf(stderr, "error writing %s\n", outfile); rc = 2; } }
-    else if (outfile && !ok) {
-        if (!out_existed) remove(outfile);
-        fprintf(stderr, "%s not written: the result is not certified\n", outfile);
+    fflush(stdout);                                                  // diagnostics after the root lines
+    if (outfile && ok) {
+        const char* why = NULL; FILE* fo = open_output(outfile, out_existed, true, &why);
+        if (!fo) { errorf("cannot write %s: %s\n", outfile, why); rc = 2; }
+        else {
+            clear_io_error();
+            bool err = fwrite(ftext.data(), 1, ftext.size(), fo) != ftext.size();
+            if (err) why = io_error();
+            if (fclose(fo) != 0 && !err) { err = true; why = io_error(); }
+            if (err) {
+                bool left = !out_special && (out_existed || remove_utf8(outfile) != 0);   // never delete a device
+                errorf("error writing %s: %s%s\n", outfile, why, left ? " (the file may be incomplete)" : "");
+                rc = 2;
+            }
+        }
+    } else if (outfile) errorf("%s not written: the result is not certified\n", outfile);
+    size_t shown = 0, undecided = 0;
+    for (size_t j = 0; j < cnt; j++) {
+        if (digit_ok[j]) continue;
+        undecided++; if (++shown > 5) continue;
+        mpfr_set_q(rf, roots[j].rho, MPFR_RNDU);
+        errorf("root[%ld]: the certified enclosure (radius %.2RUe about its exact center) does not fix decimal %ld%s\n",
+               idx[j], rf, digits, !tie[j] ? "" : tie_tried[j] ? "; it contains a rounding tie that could not be decided"
+                                                            : "; it contains a rounding tie (not decided: index not proven)");
     }
-    for (size_t i = 0; i < bad.size() && i < 5; i++) {
-        mpfr_set_q(rf, roots[bad[i]].rho, MPFR_RNDU);
-        mpfr_fprintf(stderr, "root[%ld]: enclosure radius %.2RUe does not fix decimal %ld\n", idx[bad[i]], rf, digits);
-    }
-    if (bad.size() > 5) fprintf(stderr, "... and %lu more\n", (unsigned long)(bad.size() - 5));
-    if (raised > 0 && !quiet) fprintf(stderr, "note: %lu root(s) needed more than %ld bits\n", (unsigned long)raised, (long)T);
+    if (undecided > 5) errorf("... and %lu more\n", (unsigned long)(undecided - 5));
+    size_t n_raised = (size_t)std::count(raised.begin(), raised.end(), 1);
+    if (n_raised > 0 && !quiet) errorf("note: %lu root(s) recomputed with up to %ld bits\n", (unsigned long)n_raised, (long)Tused);
     mpfr_set_q(rf, rmax, MPFR_RNDU);
     mpfr_printf("n=%ld a=%s digits=%ld bits=%ld B=%lu roots=%lu max_newton_steps=%d max_radius<=%.2RUe "
-                "newton=%.2fs certificate=%.2fs %s\n", n, acanon.c_str(), digits, (long)T, B, (unsigned long)cnt,
+                "newton=%.2fs certificate=%.2fs %s\n", n, acanon.c_str(), digits, (long)Tused, Bused, (unsigned long)cnt,
                 *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert, status);
-    mpq_clears(x, y, rad, rmax, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, p, q, NULL);
+    if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
+    for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
+    mpq_clears(x, y, rad, rmax, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, p, q, NULL);
     return rc;
 }
 
-int main(int argc, char** argv) {
+static int start(int argc, char** argv) {
+    mp_set_memory_functions(xmalloc, xrealloc, xfree);               // GMP/MPFR out of memory: exit 2, not abort
     try { return run(argc, argv); }
-    catch (const std::bad_alloc&) { fprintf(stderr, "out of memory\n"); return 2; }
+    catch (const std::bad_alloc&) { out_of_memory(); }
 }
+
+#ifdef _WIN32
+// arguments as UTF-8: from UTF-16 through wmain (MinGW -municode, as in the CMake build), otherwise from the ANSI
+// code page through main.  MinGW links whichever entry point its -municode setting asks for.
+static int start_windows(int argc, const wchar_t* const* wargv) {
+    std::vector<std::string> args((size_t)argc); std::vector<char*> ptrs;
+    for (int i = 0; i < argc; i++)
+        if (!utf8(wargv[i], args[(size_t)i], i > 0)) { errorf("argument %d is not valid Unicode text\n", i); return 2; }
+    for (std::string& a : args) ptrs.push_back(&a[0]);
+    ptrs.push_back(NULL);
+    return start(argc, ptrs.data());
+}
+int wmain(int argc, wchar_t** wargv) { return start_windows(argc, wargv); }
+#if !defined(_MSC_VER) || !defined(UNICODE)
+int main(int argc, char** argv) {
+    std::vector<std::wstring> w; std::vector<const wchar_t*> wp;
+    for (int i = 0; i < argc; i++) w.push_back(wide(argv[i], CP_ACP));
+    for (const std::wstring& a : w) wp.push_back(a.c_str());
+    return start_windows(argc, wp.data());
+}
+#endif
+#else
+int main(int argc, char** argv) { return start(argc, argv); }
+#endif

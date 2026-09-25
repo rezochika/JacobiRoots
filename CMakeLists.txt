@@ -28,28 +28,58 @@ add_executable(JacobiRoots main.cpp)
 target_include_directories(JacobiRoots PRIVATE ${MPFR_INCLUDE_DIR} ${GMP_INCLUDE_DIR})
 target_link_libraries(JacobiRoots PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY})   # mpfr before gmp
 
+# MinGW: wmain with UTF-16 arguments (-municode); bake the GCC runtimes into the exe and keep the one remaining
+# runtime DLL next to it, so the program also runs outside CLion (plain terminal, Explorer).  The DLL is restored
+# by every build of the target in the default and CMAKE_RUNTIME_OUTPUT_DIRECTORY[_<CONFIG>] layouts (single- and
+# multi-config generators); with a per-target output directory it is copied when the exe is linked.
 if(MINGW)
-    # Manifest: UTF-8 process code page, so arguments such as -o file names reach the program intact.
-    enable_language(RC)
-    target_sources(JacobiRoots PRIVATE JacobiRoots.rc)
-
-    # Bake the GCC runtimes into the exe and keep the one remaining runtime DLL next to it (restored by
-    # every build), so the program also runs outside CLion (plain terminal, Explorer).
-    target_link_options(JacobiRoots PRIVATE -static-libgcc -static-libstdc++)
+    target_compile_options(JacobiRoots PRIVATE -municode)
+    target_link_options(JacobiRoots PRIVATE -municode -static-libgcc -static-libstdc++)
     set(WINPTHREAD_DLL "${COMPILER_BIN_DIR}/libwinpthread-1.dll")
     if(EXISTS "${WINPTHREAD_DLL}")
+        # the exe's directory as CMake chooses it (a generator expression for multi-config generators)
+        function(output_dir var out)                     # value of var if set: genex-first as is, else absolute
+            set(dir "")
+            if(DEFINED ${var})
+                if(${var} MATCHES [[^\$<]])
+                    set(dir "${${var}}")
+                elseif(NOT "${${var}}" STREQUAL "")
+                    get_filename_component(dir "${${var}}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+                endif()
+            endif()
+            set(${out} "${dir}" PARENT_SCOPE)
+        endfunction()
         get_property(MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
-        if(MULTI_CONFIG)
-            set(EXE_DIR "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
-        else()
+        output_dir(CMAKE_RUNTIME_OUTPUT_DIRECTORY EXE_DIR)
+        if(EXE_DIR STREQUAL "")
             set(EXE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+        endif()
+        if(MULTI_CONFIG)
+            if(NOT EXE_DIR MATCHES [[\$<]])              # CMake appends the configuration unless it is a genex
+                string(APPEND EXE_DIR "/$<CONFIG>")
+            endif()
+            foreach(cfg IN LISTS CMAKE_CONFIGURATION_TYPES)   # per-configuration directories take precedence
+                string(TOUPPER "${cfg}" CFG)
+                output_dir(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CFG} CFG_DIR)
+                if(NOT CFG_DIR STREQUAL "")
+                    set(EXE_DIR "$<IF:$<CONFIG:${cfg}>,${CFG_DIR},${EXE_DIR}>")
+                endif()
+            endforeach()
+        else()
+            string(TOUPPER "${CMAKE_BUILD_TYPE}" BUILD_TYPE)
+            output_dir(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${BUILD_TYPE} CFG_DIR)
+            if(NOT CFG_DIR STREQUAL "")
+                set(EXE_DIR "${CFG_DIR}")
+            endif()
         endif()
         add_custom_command(OUTPUT "${EXE_DIR}/libwinpthread-1.dll"
             COMMAND ${CMAKE_COMMAND} -E make_directory "${EXE_DIR}"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WINPTHREAD_DLL}" "${EXE_DIR}/libwinpthread-1.dll"
+            COMMAND ${CMAKE_COMMAND} -E touch_nocreate "${EXE_DIR}/libwinpthread-1.dll"
             DEPENDS "${WINPTHREAD_DLL}")
-        add_custom_target(JacobiRoots_runtime DEPENDS "${EXE_DIR}/libwinpthread-1.dll")
-        add_dependencies(JacobiRoots JacobiRoots_runtime)
+        target_sources(JacobiRoots PRIVATE "${EXE_DIR}/libwinpthread-1.dll")   # generated with the target
+        add_custom_command(TARGET JacobiRoots POST_BUILD                        # other output layouts: next to the exe
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WINPTHREAD_DLL}" "$<TARGET_FILE_DIR:JacobiRoots>")
     else()
         message(WARNING "libwinpthread-1.dll not found next to ${CMAKE_CXX_COMPILER}; "
                         "JacobiRoots.exe may need the compiler's bin directory on PATH to run.")
