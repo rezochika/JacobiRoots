@@ -1,0 +1,158 @@
+# General Jacobi polynomials P_n^(α,β) — design
+
+Date: 2026-09-25. Branch: `general-jacobi` (off `fix-certification-and-io`).
+
+## Goal
+
+Extend JacobiRoots so that it computes certified zeros of the general Jacobi polynomial
+P_n^(α,β) with α ≠ β, α, β > −1 rational. The symmetric case α = β keeps its current
+behaviour and output exactly.
+
+## Decisions
+
+- **Command line:** new option `-b P/Q` for β, same syntax as `-a` (integer, fraction P/Q
+  or decimal), β > −1. `-a` still defaults to 0; `-b` defaults to the value of α.
+- **Mode:** α = β (as reduced fractions) selects the existing symmetric path (positive
+  zeros only, n/2 roots). α ≠ β selects the general path (all n zeros).
+- **Rounding of printed values:** half away from zero. For positive zeros this is the
+  current rule, so symmetric output does not change.
+- **Structure:** one code path through a coefficient interface (approach A). `main.cpp`
+  stays a single file so the one-line `g++` build keeps working.
+
+## Mathematics
+
+Write α = A/Q, β = B/Q over a common denominator Q > 0 (A, B integers). The zeros of
+P_n^(α,β) are the eigenvalues of the symmetric tridiagonal Jacobi matrix J_n with diagonal
+a_0 … a_{n−1} and off-diagonal b_1 … b_{n−1}, where (monic recurrence
+p_{k+1} = (x − a_k) p_k − b_k² p_{k−1}):
+
+- a_0 = (β − α) / (α + β + 2) = (B − A) / (A + B + 2Q)
+- a_k = (β² − α²) / ((2k+α+β)(2k+α+β+2))
+      = (B² − A²) / ((2kQ+A+B)(2kQ+A+B+2Q))                          for k ≥ 1
+- b_1² = 4(1+α)(1+β) / ((α+β+2)²(α+β+3))
+       = 4Q(Q+A)(Q+B) / ((A+B+2Q)²(A+B+3Q))
+- b_k² = 4k(k+α)(k+β)(k+α+β) / ((2k+α+β)²(2k+α+β+1)(2k+α+β−1))
+       = 4kQ(kQ+A)(kQ+B)(kQ+A+B) / ((2kQ+A+B)²(2kQ+A+B+Q)(2kQ+A+B−Q))   for k ≥ 2
+
+The separate closed forms for a_0 and b_1² avoid the 0/0 cases α+β = 0 and α+β = −1 of
+the general formulas. All other denominators are positive because α, β > −1. For α = β
+these reduce exactly to the current ν_i (ν_i = b_{i−1}²), and a_k = 0.
+
+Reflection identity used for testing: P_n^(α,β)(−x) = (−1)^n P_n^(β,α)(x), so the zeros
+for (β, α) are the negatives of those for (α, β).
+
+## Components
+
+### Coefficients
+
+A `Coefficients` object built from (A, B, Q, n) provides, in exact integers/rationals:
+- `diag(k)`: a_k as a canonical rational (num, den), k = 0 … n−1;
+- `offdiag2(k)`: b_k² as a canonical rational, k = 1 … n−1;
+- helpers used by the other components: values at working precision T (2a_k, 4b_k²),
+  double mantissa/exponent forms for the start values, and outward fixed-point enclosures
+  ⌊x·2^B⌋, ⌈x·2^B⌉ for the certificate.
+
+The symmetric case is the special case A = B; nothing else in the program tests for it
+except the mode choice below.
+
+### Root finding (Algorithm 2)
+
+- Newton on Q_n(s) = det(sI − J_n) with the rescaled recurrence
+  R_k = (2s − 2a_{k−1}) R_{k−1} − 4b_{k−1}² R_{k−2}, R_0 = 1, R_1 = 2s − 2a_0, and its
+  derivative; precision doubling and the current stopping rule are unchanged.
+- Start values: the Sturm-safeguarded double-precision Newton iteration, with pivots
+  d_1 = s − a_0, d_i = s − a_{i−1} − b_{i−1}²/d_{i−1} and count = number of eigenvalues
+  above s.
+  - General case: bracket (−1, 1) in unscaled coordinates (all zeros lie there), with
+    counts n at −1 and 0 at 1; roots l = 0 … n−1, l = 0 the largest.
+  - Symmetric case: as now (bracket (0, H) in coordinates scaled by 1/√b_1², counts n/2
+    and 0; roots l = 0 … n/2 − 1).
+  - Initial guess x_l = cos((l + ¾ + α/2)π / (n + (α+β+1)/2)); for α = β this is the
+    current formula.
+  - The exact Chebyshev starts stay for α = β = ±½ only.
+- Known limitation: for |α| or |β| beyond about 10^300 the double-precision start may be
+  poor; the run then ends NOT_CERTIFIED (exit 1), never with a false certificate.
+
+### Certificate (Algorithm 3)
+
+Row i of J_n v − μ v is b_{i−1} v_{i−1} + (a_i − μ) v_i + b_i v_{i+1}. As now, v and μ are
+fixed-point integers (scale 2^B) and b_i·2^B is enclosed outward by integer square roots.
+The diagonal is enclosed outward too, a_i·2^B ∈ [⌊a_i 2^B⌋, ⌈a_i 2^B⌉], and the term
+(a_i − μ) v_i is bounded with the same sign-aware interval rule as the off-diagonal terms.
+The row bound, Sr, Sv and ρ = (√Sr + 1)/(2^B √Sv) are unchanged, and so is the theorem:
+every enclosure [c − ρ, c + ρ] contains an eigenvalue. The floating-point eigenvector
+recurrence becomes p_{i+1} = ((μ − a_i) p_i − b_{i−1} p_{i−1}) / b_i. Negative centres need
+no change (truncation toward zero, signed integer arithmetic).
+
+### Checks
+
+- Completeness (all-roots mode), general case: the n enclosures, in decreasing order of
+  their centres, are pairwise disjoint: c_j − ρ_j > c_{j+1} + ρ_{j+1}. Then the n disjoint
+  intervals hold n distinct eigenvalues of the n × n matrix, which proves both completeness
+  and every label. Symmetric case: positivity plus disjointness, as now.
+- Index (single-root mode): Bruns only for α = β = 0 (with the existing Sturm fallback);
+  otherwise the interval-arithmetic Sturm proof at c ± 2ρ, with the diagonal in the pivots.
+- Retries: roots failing any check are recomputed with more precision, as now.
+- Digits: a root is certified when its whole enclosure rounds to one d-digit decimal under
+  round(x) = sign(x)·⌊|x|·10^d + ½⌋. An enclosure containing exactly one tie point
+  t = (2X+1)/(2·10^d) (X = the rounded lower end) is decided by Sturm counts at t; if those
+  stay undecided, by the exact integer Sturm sequence below. A zero exactly at t rounds away
+  from zero. A value that rounds to 0 prints as 0.000… without a sign.
+- Exact integer Sturm sequence at t = u/v with a_{i−1} = c/e and b_{i−1}² = f/g:
+  N_0 = 1, N_1 = u e_0 − c_0 v,
+  N_i = (u e_{i−1} − c_{i−1} v) g_{i−1} N_{i−1} − f_{i−1} v² e_{i−1} e_{i−2} g_{i−2} N_{i−2}
+  (with g_0 := 1), i = 2 … n. Each N_i is Q_i(t) times a positive integer, so the sign
+  changes of N_0 … N_n (zeros skipped) count the eigenvalues above t and N_n = 0 means t is
+  a zero. For c = 0, e = 1 this is the current recurrence. The size cap stays.
+
+### Command line and output
+
+- `-b` is parsed and validated like `-a` (β > −1; errors exit 2 with a message).
+- General case: prints all n zeros as `root[l] = value  radius <= r`, l = 0 (largest) …
+  n−1 (smallest); `-k` accepts [0, n). Negative values carry a sign. The `-o` file keeps
+  its format (index, value with d+5 digits, radius).
+- Symmetric case: unchanged (positive zeros, `-k` in [0, n/2)).
+- Summary line: a field `b=<reduced fraction>` follows `a=` only when α ≠ β, so symmetric
+  summaries are byte-for-byte unchanged. Statuses and exit codes are unchanged.
+- Header comment and usage text mention `-b`.
+
+### Errors
+
+Unchanged: exit 0 certified, 1 not certified, 2 invalid arguments, output error or out of
+memory. A non-certified general run reports NOT_CERTIFIED / STURM_FAILED /
+DIGITS_NOT_CERTIFIED exactly as the symmetric one.
+
+### Cost
+
+The general case computes n roots instead of n/2, so about twice the symmetric time at
+the same n and digits; the per-root cost is unchanged (O(n) per Newton step and per
+certificate).
+
+## Testing
+
+1. Symmetric regression: the 210-case digit comparison against the original program, and
+   byte-for-byte stdout comparison with the current build on a sample of symmetric runs
+   (including `-k`, `-o` and tie cases).
+2. Independent exact checker for P_n^(α,β): the classical non-monic recurrence
+   2n(n+α+β)(2n+α+β−2) P_n = (2n+α+β−1)[(2n+α+β)(2n+α+β−2) x + α² − β²] P_{n−1}
+   − 2(n+α−1)(n+β−1)(2n+α+β) P_{n−2} in exact integers, with sign changes for Sturm
+   counts; shares no code with the program. For every certified output it verifies the
+   rounding (half away from zero), the radius and the index. Grid: α+β = 0, α+β = −1,
+   parameters near −1, large and mixed-sign α, β; n = 2 … 2000; d = 1 … 100; all-roots
+   and `-k`.
+3. Reflection: the output for (β, α) is the exact string mirror of the output for (α, β),
+   all roots and digits, including ties.
+4. Closed forms: Chebyshev 3rd kind (α = −½, β = ½) zeros cos((k−½)π/(n+½)) and 4th kind
+   (α = ½, β = −½) zeros cos(kπ/(n+½)), k = 1 … n.
+5. Command line: `-b` parsing and range, `-k` range per mode, `b=` only when α ≠ β, exit
+   codes, `-o` with negative values.
+6. Adversarial verification workflow (independent checkers plus skeptics) before merging,
+   as in the earlier rounds.
+
+## Non-goals
+
+- No exact-start special cases for the Chebyshev 3rd/4th kinds in the program (they are
+  test references only).
+- No Bruns-type index bounds for α ≠ β; the Sturm proof covers it.
+- No file split; no changes to the symmetric algorithm, output or statuses.
+- No guarantee for |α|, |β| beyond about 10^300 (honest failure only).
