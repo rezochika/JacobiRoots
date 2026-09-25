@@ -63,10 +63,10 @@ except the mode choice below.
 - Start values: the Sturm-safeguarded double-precision Newton iteration, with pivots
   d_1 = s − a_0, d_i = s − a_{i−1} − b_{i−1}²/d_{i−1} and count = number of eigenvalues
   above s.
-  - General case: bracket (−1, 1) in unscaled coordinates (all zeros lie there), with
-    counts n at −1 and 0 at 1; roots l = 0 … n−1, l = 0 the largest.
-  - Symmetric case: as now (bracket (0, H) in coordinates scaled by 1/√b_1², counts n/2
-    and 0; roots l = 0 … n/2 − 1).
+  - General case: bracket (−H, H) in coordinates scaled by 1/√b_1², where H is a Gershgorin
+    bound of the scaled matrix (|a_i| + b_{i−1} + b_i), doubled until the counts at −H and H
+    are n and 0; roots l = 0 … n−1, l = 0 the largest.
+  - Symmetric case: as now (bracket (0, H), counts n/2 and 0; roots l = 0 … n/2 − 1).
   - Initial guess x_l = cos((l + ¾ + α/2)π / (n + (α+β+1)/2)); for α = β this is the
     current formula.
   - The exact Chebyshev starts stay for α = β = ±½ only.
