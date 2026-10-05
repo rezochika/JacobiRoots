@@ -84,7 +84,8 @@ static long bitlen(long x) { long b = 0; for (; x > 0; x >>= 1) b++; return b; }
 //   b_1^2 = 4Q(Q+A)(Q+B) / ((A+B+2Q)^2 (A+B+3Q)),
 //   b_k^2 = 4kQ(kQ+A)(kQ+B)(kQ+A+B) / ((2kQ+A+B)^2 (2kQ+A+B+Q)(2kQ+A+B-Q)),                            k >= 2
 // The separate a_0 and b_1^2 avoid 0/0 at alpha+beta = 0, -1; all other denominators are positive for alpha, beta > -1.
-// For alpha = beta every a_k is 0 (returned as 0/1) and b_k^2 is the nu_{k+1} of the 2009 program.
+// For alpha = beta every a_k is 0 (returned as 0/1) and b_k^2 is the nu_{k+1} of the 2009 program, returned in its
+// shorter form Q / (2A + 3Q), k (kQ + 2A) Q / (((2k-1)Q + 2A) ((2k+1)Q + 2A)) (the certificate recomputes it per root).
 struct Coeffs {
     long n; bool symmetric; mpz_t A, B, Q;
     Coeffs(long n_, const mpq_t alpha, const mpq_t beta) : n(n_), symmetric(mpq_equal(alpha, beta) != 0) {
@@ -111,7 +112,17 @@ struct Coeffs {
     }
     void offdiag2(long k, mpz_t num, mpz_t den) const {      // b_k^2 = num/den, num > 0, den > 0 (not canonical)
         mpz_t t1, t2; mpz_inits(t1, t2, NULL);
-        if (k == 1) {
+        if (symmetric) {                                                           // A = B: the 2009 form
+            if (k == 1) {
+                mpz_set(num, Q); mpz_mul_ui(den, Q, 3); mpz_addmul_ui(den, A, 2);       // Q / (2A + 3Q)
+            } else {
+                mpz_mul_ui(t1, Q, k); mpz_addmul_ui(t1, A, 2);                         // kQ + 2A
+                mpz_mul_ui(num, t1, k); mpz_mul(num, num, Q);                           // k (kQ + 2A) Q
+                mpz_mul_ui(t1, Q, 2 * k - 1); mpz_addmul_ui(t1, A, 2);                 // (2k-1)Q + 2A
+                mpz_mul_ui(t2, Q, 2 * k + 1); mpz_addmul_ui(t2, A, 2);                 // (2k+1)Q + 2A
+                mpz_mul(den, t1, t2);
+            }
+        } else if (k == 1) {
             mpz_add(t1, Q, A); mpz_add(t2, Q, B); mpz_mul(num, t1, t2);
             mpz_mul(num, num, Q); mpz_mul_ui(num, num, 4);                         // 4Q(Q+A)(Q+B)
             mpz_add(t1, A, B); mpz_addmul_ui(t1, Q, 2);                            // A + B + 2Q
