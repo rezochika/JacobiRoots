@@ -49,7 +49,7 @@ Spec: `docs/superpowers/specs/2026-09-25-general-jacobi-design.md`. Branch: `gen
 - Create: `tests/jacobi_check.py`
 - Create: `tests/test_checker.py`
 
-- [ ] **Step 1: Create `tests/harness.py`**
+- [x] **Step 1: Create `tests/harness.py`**
 
 ```python
 """Run the JacobiRoots executable and parse its output."""
@@ -103,7 +103,7 @@ def normalize(text):
     return re.sub(r'newton=\d+\.\d+s certificate=\d+\.\d+s', 'newton=Ts certificate=Ts', text)
 ```
 
-- [ ] **Step 2: Create `tests/jacobi_check.py`**
+- [x] **Step 2: Create `tests/jacobi_check.py`**
 
 ```python
 """Independent exact checker for zeros of Jacobi polynomials P_n^(alpha,beta), alpha, beta > -1.
@@ -215,7 +215,7 @@ def check_output(n, alpha, beta, roots, d):
     return fails
 ```
 
-- [ ] **Step 3: Create `tests/test_checker.py` (self-tests of the checker)**
+- [x] **Step 3: Create `tests/test_checker.py` (self-tests of the checker)**
 
 ```python
 import unittest
@@ -284,12 +284,12 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
-- [ ] **Step 4: Run the self-tests**
+- [x] **Step 4: Run the self-tests**
 
 Run: `python -m unittest tests.test_checker -v`
 Expected: 9 tests, `OK`. (Run from the project root. `tests` is a namespace package, so `tests.harness` imports work without an `__init__.py`; `discover` needs `-t .` so that the project root is the top-level directory.)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tests/harness.py tests/jacobi_check.py tests/test_checker.py
@@ -307,12 +307,12 @@ Do this BEFORE touching `main.cpp`: the golden files are generated from the curr
 - Create: `tests/golden/*.txt` (generated)
 - Create: `tests/test_symmetric.py`
 
-- [ ] **Step 1: Rebuild the current source so that the exe matches the committed `main.cpp`**
+- [x] **Step 1: Rebuild the current source so that the exe matches the committed `main.cpp`**
 
 Run: `"/c/Program Files/JetBrains/CLion 2026.2.3/bin/cmake/win/x64/bin/cmake.exe" --build cmake-build-release`
 Expected: ends with `Linking CXX executable JacobiRoots.exe` or `ninja: no work to do.`
 
-- [ ] **Step 2: Create `tests/make_golden.py`**
+- [x] **Step 2: Create `tests/make_golden.py`**
 
 ```python
 """Regenerates tests/golden/*.txt from the current build. Run only when the symmetric output is meant to change."""
@@ -361,7 +361,7 @@ if __name__ == '__main__':
         print('wrote', name)
 ```
 
-- [ ] **Step 3: Generate the golden files and inspect one**
+- [x] **Step 3: Generate the golden files and inspect one**
 
 Run: `python -m tests.make_golden`
 Expected: 17 lines `wrote <name>`.
@@ -369,7 +369,7 @@ Expected: 17 lines `wrote <name>`.
 Run: `cat tests/golden/legendre_n10_d30.txt`
 Expected: `rc=0`, five `root[...]` lines starting with `root[0] = 0.973906528517171720077964012084`, a summary line ending `COMPLETE_ENCLOSURE` with `newton=Ts certificate=Ts`, an empty stderr section, and a `--- file ---` section with five lines like `0 0.97390652851717172007796401208452 1.29e-33`.
 
-- [ ] **Step 4: Create `tests/test_symmetric.py`**
+- [x] **Step 4: Create `tests/test_symmetric.py`**
 
 ```python
 """The symmetric case (alpha = beta) must keep its output byte for byte."""
@@ -400,12 +400,12 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
-- [ ] **Step 5: Run the symmetric tests**
+- [x] **Step 5: Run the symmetric tests**
 
 Run: `python -m unittest tests.test_symmetric -v`
 Expected: `test_golden_outputs` passes; `test_b_equal_to_a_is_the_symmetric_case` FAILS (the exe prints the usage message for the unknown option `-b`, exit 2). That failure is expected until Task 9.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add tests/make_golden.py tests/golden tests/test_symmetric.py
@@ -420,7 +420,7 @@ git commit -m "Add golden outputs and regression test for the symmetric case" -m
 - Create: `tests/test_general.py`
 - Create: `tests/test_cli.py`
 
-- [ ] **Step 1: Create `tests/test_general.py`**
+- [x] **Step 1: Create `tests/test_general.py`**
 
 ```python
 """alpha != beta: certified output checked by the independent exact checker, reflection and closed forms."""
@@ -508,7 +508,7 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
-- [ ] **Step 2: Create `tests/test_cli.py`**
+- [x] **Step 2: Create `tests/test_cli.py`**
 
 ```python
 """Command-line behaviour of -b and of the general (alpha != beta) mode."""
@@ -584,12 +584,12 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
-- [ ] **Step 3: Run them to verify they fail for the right reason**
+- [x] **Step 3: Run them to verify they fail for the right reason**
 
 Run: `python -m unittest tests.test_general tests.test_cli -v 2>&1 | tail -5`
 Expected: all tests FAIL or ERROR; the failing assertions mention exit code 2 / missing `b` / usage. (The exe does not know `-b` yet.)
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add tests/test_general.py tests/test_cli.py
@@ -605,7 +605,7 @@ After this task the program behaves exactly as before; the tests of Task 2 verif
 **Files:**
 - Modify: `main.cpp` (the coefficient section, `StartValues`, `Newton`, `certify`, `sturm_counts`, `sturm_isolates`, `exact_count`, `certify_root`, `resolve_tie`, `run`)
 
-- [ ] **Step 1: Replace the coefficient section**
+- [x] **Step 1: Replace the coefficient section**
 
 Replace everything from the line `// ---------------------------------------------------------------- recurrence coefficients (exact)` up to (not including) `// ---------------------------------------------------------------- start values` — i.e. `nu_frac` and `nu_mant` — with:
 
@@ -670,7 +670,7 @@ struct Coeffs {
 
 ```
 
-- [ ] **Step 2: Switch `StartValues` to `Coeffs` (no diagonal yet)**
+- [x] **Step 2: Switch `StartValues` to `Coeffs` (no diagonal yet)**
 
 Replace the `StartValues` constructor signature and body up to `pivmin = ...` (the lines from `StartValues(long n_, const mpz_t p, const mpz_t q)` through `mpz_clears(num, den, NULL);`) with:
 
@@ -688,7 +688,7 @@ Replace the `StartValues` constructor signature and body up to `pivmin = ...` (t
         mpz_clears(num, den, NULL);
 ```
 
-- [ ] **Step 3: Switch `Newton` to `Coeffs`**
+- [x] **Step 3: Switch `Newton` to `Coeffs`**
 
 Replace the `Newton` constructor (from `Newton(long n_, mpfr_prec_t T_, const mpz_t p, const mpz_t q)` through its closing `}` before `~Newton()`) with:
 
@@ -705,7 +705,7 @@ Replace the `Newton` constructor (from `Newton(long n_, mpfr_prec_t T_, const mp
     }
 ```
 
-- [ ] **Step 4: Switch `certify` to `Coeffs`**
+- [x] **Step 4: Switch `certify` to `Coeffs`**
 
 Change the signature `static void certify(long n, const mpz_t p, const mpz_t q, const mpfr_t mu, unsigned long B,` / `mpz_t M, mpq_t rho) {` to:
 
@@ -716,7 +716,7 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
 
 and inside the loop replace `nu_frac(i + 2, p, q, num, den);` with `co.offdiag2(i + 1, num, den);`.
 
-- [ ] **Step 5: Switch `sturm_counts`, `sturm_isolates`, `exact_count` to `Coeffs`**
+- [x] **Step 5: Switch `sturm_counts`, `sturm_isolates`, `exact_count` to `Coeffs`**
 
 `sturm_counts`: change the signature to
 `static void sturm_counts(const Coeffs& co, const std::vector<mpq_srcptr>& s, mpfr_prec_t P, long* out) {` and add `long n = co.n;` as its first line; replace `nu_frac(i + 1, p, q, num, den);` with `co.offdiag2(i, num, den);`.
@@ -725,7 +725,7 @@ and inside the loop replace `nu_frac(i + 2, p, q, num, den);` with `co.offdiag2(
 
 `exact_count`: signature `static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {`, first line `long n = co.n;`; in the size estimate replace `(mpz_sizeinbase(p, 2) + mpz_sizeinbase(q, 2))` with `(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.B, 2) + mpz_sizeinbase(co.Q, 2))`; replace `nu_frac(i, p, q, a, b);` with `co.offdiag2(i - 1, a, b);`.
 
-- [ ] **Step 6: Switch `certify_root` and `resolve_tie`**
+- [x] **Step 6: Switch `certify_root` and `resolve_tie`**
 
 ```cpp
 static void certify_root(const Coeffs& co, Root& r, unsigned long B) {
@@ -738,7 +738,7 @@ static void certify_root(const Coeffs& co, Root& r, unsigned long B) {
 
 In `resolve_tie`: signature `static bool resolve_tie(const Coeffs& co, long l, Root& r, const mpz_t pw, const mpz_t lo) {`, add `long n = co.n;` as first line, and the two calls become `sturm_counts(co, {t}, (mpfr_prec_t)P, &above);` and `above = exact_count(co, t, &zero);`.
 
-- [ ] **Step 7: Build a `Coeffs` in `run()` and use it everywhere**
+- [x] **Step 7: Build a `Coeffs` in `run()` and use it everywhere**
 
 Replace the block from `mpz_t p, q; mpz_init_set(p, mpq_numref(aq)); ...` through `if (mpz_cmp_ui(q, 2) == 0 && mpz_cmp_si(p, 1) == 0) cheb = +1;` with:
 
@@ -764,7 +764,7 @@ Then update the remaining uses in `run()`:
 - `resolve_tie(n, p, q, idx[j], roots[j], pw, tie_lo[j])` → `resolve_tie(co, idx[j], roots[j], pw, tie_lo[j])`
 - the final cleanup `mpz_clears(pw, pw5, X5, p, q, NULL);` → `mpz_clears(pw, pw5, X5, NULL);`
 
-- [ ] **Step 8: Compile strictly, build, run the symmetric regression**
+- [x] **Step 8: Compile strictly, build, run the symmetric regression**
 
 Run the strict compile command (Conventions). Expected: no output (zero warnings; in particular no "unused" warnings — if `nu_frac`/`nu_mant` still exist, delete them).
 
@@ -773,7 +773,7 @@ Run the build command. Expected: `Linking CXX executable JacobiRoots.exe`.
 Run: `python -m unittest tests.test_symmetric.SymmetricRegression.test_golden_outputs -v`
 Expected: `OK` (17 sub-cases identical to the golden files).
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add main.cpp
@@ -789,7 +789,7 @@ Still no observable change for α = β (all diagonal terms are exactly 0 and are
 **Files:**
 - Modify: `main.cpp` (`StartValues`, `Newton::step`, `Newton::candidate`, and the call in `run()`)
 
-- [ ] **Step 1: Replace the whole `StartValues` struct**
+- [x] **Step 1: Replace the whole `StartValues` struct**
 
 ```cpp
 // ---------------------------------------------------------------- start values (Sturm-safeguarded Newton, double)
@@ -869,7 +869,7 @@ struct StartValues {
 
 Notes for the symmetric case: `dg[i]` is 0.0, so `s - dg[i]` is exactly `s` and `count`/`root` compute the same doubles as before; `m2`, `e2` are only re-scaled by exact powers of two, so `nu[i]` and `inv_scale` are unchanged too.
 
-- [ ] **Step 2: Add the diagonal to `Newton`**
+- [x] **Step 2: Add the diagonal to `Newton`**
 
 Replace the members and constructor of `Newton` (from `long n; mpfr_prec_t T;` through the end of the constructor) with:
 
@@ -926,7 +926,7 @@ Replace the members and constructor of `Newton` (from `long n; mpfr_prec_t T;` t
     }
 ```
 
-- [ ] **Step 3: Generalize the initial guess in `candidate`**
+- [x] **Step 3: Generalize the initial guess in `candidate`**
 
 Change the signature to `int candidate(long l, double alpha, double beta, int cheb, const StartValues* sv, mpfr_t out /* prec T */) {` and the comment above it to `// candidate for the root with zero-based index l (l = 0 is the largest root)`. In the `else` branch replace the `x0` line and the `sw` initialisation with:
 
@@ -940,15 +940,15 @@ Change the signature to `int candidate(long l, double alpha, double beta, int ch
 
 (For α = β, `2.0 * alpha + 2.0 * beta` equals the old `4.0 * a` exactly.)
 
-- [ ] **Step 4: Update the call in `run()`**
+- [x] **Step 4: Update the call in `run()`**
 
 Replace the line `double a = mpq_get_d(aq);` (it follows the `bq` initialisation) with `double alpha = mpq_get_d(aq), beta = mpq_get_d(bq);` and the candidate call with `steps[j] = N.candidate(idx[j], alpha, beta, cheb, sv.get(), roots[j].x);`.
 
-- [ ] **Step 5: Compile strictly, build, run the symmetric regression**
+- [x] **Step 5: Compile strictly, build, run the symmetric regression**
 
 Strict compile: expected no warnings. Build. Run: `python -m unittest tests.test_symmetric.SymmetricRegression.test_golden_outputs -v` — expected `OK`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add main.cpp
@@ -962,7 +962,7 @@ git commit -m "Add the diagonal term to the start values and to Newton's recurre
 **Files:**
 - Modify: `main.cpp` (`certify`)
 
-- [ ] **Step 1: Replace `certify` with the generalized version**
+- [x] **Step 1: Replace `certify` with the generalized version**
 
 ```cpp
 static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M, mpq_t rho) {
@@ -1037,11 +1037,11 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
 
 Also update the comment above `trunc_fixed`/`certify` if it mentions "b_i = sqrt(nu_{i+2})": it now reads `// Returns the certified center M/2^B and a rational upper bound rho of ||J v - mu v||/||v||, row i being` / `// b_{i-1} v_{i-1} + (a_i - mu) v_i + b_i v_{i+1} with every coefficient enclosed outward in fixed point.`
 
-- [ ] **Step 2: Compile strictly, build, run the symmetric regression**
+- [x] **Step 2: Compile strictly, build, run the symmetric regression**
 
 Strict compile: expected no warnings. Build. Run: `python -m unittest tests.test_symmetric.SymmetricRegression.test_golden_outputs -v` — expected `OK`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add main.cpp
@@ -1055,7 +1055,7 @@ git commit -m "Add the diagonal term to the residual certificate" -m "Co-Authore
 **Files:**
 - Modify: `main.cpp` (`sturm_counts`, `exact_count`)
 
-- [ ] **Step 1: Replace `sturm_counts`**
+- [x] **Step 1: Replace `sturm_counts`**
 
 ```cpp
 // Rigorous numbers of eigenvalues of J_n above the rationals s[j]: the pivots d_1 = s - a_0, d_{i+1} = s - a_i - b_i^2/d_i
@@ -1103,7 +1103,7 @@ static void sturm_counts(const Coeffs& co, const std::vector<mpq_srcptr>& s, mpf
 }
 ```
 
-- [ ] **Step 2: Replace `exact_count`**
+- [x] **Step 2: Replace `exact_count`**
 
 ```cpp
 // Exact number of eigenvalues above the rational t = u/v, and whether t is one (*zero).  With a_{i-1} = c/e and
@@ -1139,11 +1139,11 @@ static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
 }
 ```
 
-- [ ] **Step 3: Compile strictly, build, run the symmetric regression**
+- [x] **Step 3: Compile strictly, build, run the symmetric regression**
 
 Strict compile: expected no warnings. Build. Run: `python -m unittest tests.test_symmetric.SymmetricRegression.test_golden_outputs -v` — expected `OK` (the tie cases `tie_n2_a13_2_d1` and `tie_n2_a397_2_d1_k0` exercise `exact_count`).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add main.cpp
@@ -1157,7 +1157,7 @@ git commit -m "Add the diagonal term to the Sturm counts and the exact integer c
 **Files:**
 - Modify: `main.cpp` (`round_scaled`, `resolve_tie`, comments of `Root`/`digits_certified`)
 
-- [ ] **Step 1: Replace `round_scaled`**
+- [x] **Step 1: Replace `round_scaled`**
 
 ```cpp
 // sign(x) floor(|x| 10^D + 1/2): rounding half away from zero; pw = 10^D
@@ -1170,7 +1170,7 @@ static void round_scaled(mpz_t out, const mpq_t x, const mpz_t pw) {
 }
 ```
 
-- [ ] **Step 2: Make `resolve_tie` round a zero exactly on the tie away from zero**
+- [x] **Step 2: Make `resolve_tie` round a zero exactly on the tie away from zero**
 
 Replace the line
 `    if (decided) { mpz_set(r.X, lo); if (zero || above > l) mpz_add_ui(r.X, r.X, 1); }   // lambda_l >= t rounds up`
@@ -1183,11 +1183,11 @@ with
 ```
 (`t = (2 lo + 1) / (2 10^D)` is positive exactly when `lo >= 0`.) Change the comment above `resolve_tie` from "(half-up)" to "(half away from zero)", and the `Root` comment from `one positive zero` to `one zero`.
 
-- [ ] **Step 3: Compile strictly, build, run the symmetric regression**
+- [x] **Step 3: Compile strictly, build, run the symmetric regression**
 
 Strict compile: expected no warnings. Build. Run: `python -m unittest tests.test_symmetric.SymmetricRegression.test_golden_outputs -v` — expected `OK` (positive values round exactly as before).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add main.cpp
@@ -1201,7 +1201,7 @@ git commit -m "Round printed values half away from zero" -m "Co-Authored-By: Cla
 **Files:**
 - Modify: `main.cpp` (header comment, `usage`, `run`)
 
-- [ ] **Step 1: Header comment and usage**
+- [x] **Step 1: Header comment and usage**
 
 In the header comment replace the first line with
 `// main.cpp -- Certified zeros of Jacobi polynomials P_n^{(alpha,beta)}, alpha, beta > -1 rational.`
@@ -1218,7 +1218,7 @@ In the "Method" paragraph replace `the eigenvalues of the tridiagonal recurrence
 In `usage()` change the format string to
 `"usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n"`.
 
-- [ ] **Step 2: Parse `-b` and choose the mode in `run()`**
+- [x] **Step 2: Parse `-b` and choose the mode in `run()`**
 
 Replace the beginning of `run()` from `const char* astr = "0";` through the line `if (k >= m) { errorf("-k must be in [0, %ld)\n", m); return 2; }` and the `aq` parsing block, i.e. everything up to (not including) `bool out_existed = false, out_special = false;`, with:
 
@@ -1273,7 +1273,7 @@ Then replace the block that starts with `std::string acanon(` and ends with `mpq
 
 Also fix the `-o` error return in the probe block: `mpq_clear(aq); return 2;` → the probe now runs after `mpq_clears(aq, bq, NULL)`? No: keep the order of the current code — the `-o` probe block comes BEFORE the `canon`/`Coeffs` usage in the current file. Since `Coeffs co` is now constructed before the probe, change the probe's error return from `mpq_clear(aq); return 2;` to `mpq_clears(aq, bq, NULL); return 2;`.
 
-- [ ] **Step 3: Completeness for the general case, and the summary line**
+- [x] **Step 3: Completeness for the general case, and the summary line**
 
 In `assess`, change
 `                if (mpq_sgn(x) <= 0) { complete = false; mark[j] = 1; }`
@@ -1283,7 +1283,7 @@ and update the comment `// candidates are in decreasing order of the root (index
 
 In the summary `mpfr_printf`, replace `"n=%ld a=%s digits=%ld ..."` and its `acanon.c_str()` argument with `"n=%ld %s digits=%ld ..."` and `params.c_str()`.
 
-- [ ] **Step 4: Compile strictly, build, run everything**
+- [x] **Step 4: Compile strictly, build, run everything**
 
 Strict compile: expected no warnings. Build.
 
@@ -1292,7 +1292,7 @@ Expected: all tests pass (`OK`), including `test_symmetric` (golden files unchan
 
 If `test_reflection` fails on a value pair like `0.5` vs `-0.5` for α+β = 0 at d = 1: that is a tie decided by `resolve_tie`; check Task 8 Step 2 (`mpz_sgn(lo) >= 0`) before anything else.
 
-- [ ] **Step 5: Spot-check by hand**
+- [x] **Step 5: Spot-check by hand**
 
 Run: `cmake-build-release/JacobiRoots.exe -n 5 -a 0 -b 2 -d 20`
 Expected: five lines `root[0]` … `root[4]`, the last two negative, summary `n=5 a=0 b=2 digits=20 ... roots=5 ... COMPLETE_ENCLOSURE`, exit 0.
@@ -1300,7 +1300,7 @@ Expected: five lines `root[0]` … `root[4]`, the last two negative, summary `n=
 Run: `cmake-build-release/JacobiRoots.exe -n 5 -a 2 -b 0 -d 20`
 Expected: the same five values with signs flipped and in reverse order.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add main.cpp
@@ -1314,7 +1314,7 @@ git commit -m "Support general Jacobi polynomials: -b beta, all n zeros, general
 **Files:**
 - Modify: `docs/superpowers/specs/2026-09-25-general-jacobi-design.md` (only if the implementation deviated)
 
-- [ ] **Step 1: Timing check (no regression for the symmetric case, about 2x for the general case)**
+- [x] **Step 1: Timing check (no regression for the symmetric case, about 2x for the general case)**
 
 Run each twice and take the second:
 ```bash
@@ -1324,19 +1324,19 @@ cmake-build-release/JacobiRoots.exe -n 1000000 -k 0 -a 3/2 -d 20 -q
 ```
 Expected: the first about 5 s (as before this work), the second about 2.5 s (1000 roots), the third about 3 s. A symmetric run more than 10% slower than before this work is a defect (look for a missing `co.symmetric` shortcut).
 
-- [ ] **Step 2: Debug build and CLion**
+- [x] **Step 2: Debug build and CLion**
 
 Run: `"/c/Program Files/JetBrains/CLion 2026.2.3/bin/cmake/win/x64/bin/cmake.exe" --build cmake-build-debug`
 Expected: builds without warnings; `cmake-build-debug/JacobiRoots.exe -n 6 -b 1 -d 10` prints six certified roots.
 
-- [ ] **Step 3: Adversarial verification workflow**
+- [x] **Step 3: Adversarial verification workflow**
 
 Run the same kind of workflow as in the earlier rounds (two independent verifiers with skeptics):
 (a) numerics — a separately written exact checker (C++/GMP or Python; `tests/jacobi_check.py` may only be used as a cross-check) over a wide (α, β, n, d) grid, reflection, closed forms, and exact ties: for n = 1 the zero is (β−α)/(α+β+2), so α = 0, β = 2/3 gives the zero 1/4, a tie at d = 1 that must print `0.3`, and α = 2/3, β = 0 gives −1/4, which must print `-0.3`;
 (b) code review of the diff for rigor: rounding directions with the diagonal, sign handling of negative centres, the `-k` range and the summary line.
 Fix anything confirmed, re-run the test suite, commit.
 
-- [ ] **Step 4: Update the spec if anything deviated, then commit and push the branch**
+- [x] **Step 4: Update the spec if anything deviated, then commit and push the branch**
 
 ```bash
 git push -u origin general-jacobi
