@@ -149,42 +149,77 @@ struct Coeffs {
 // ---------------------------------------------------------------- start values (Sturm-safeguarded Newton, double)
 // Pivots of s I - J_n:  d_1 = s - a_0,  d_i = s - a_{i-1} - b_{i-1}^2 / d_{i-1}.  The number of negative pivots is the
 // number of eigenvalues above s (Sylvester), and Q_n'/Q_n = sum d_i'/d_i with d_i' = 1 + b_{i-1}^2 d_{i-1}' / d_{i-1}^2.
-// The matrix is scaled by 1/sigma, sigma = b_1, so that no alpha, beta under- or overflows the double range.
+// The iteration runs on (J_n - c I) / sigma, its entries computed exactly and rounded once, so that no alpha, beta under-
+// or overflows the double range.  alpha = beta: c = 0, sigma = b_1.  Otherwise c = a_0 and sigma = 2^E with every entry
+// of J_n - c I below 2^E in magnitude: the zeros may cluster about 2^E apart near c = +-1 (large alpha or beta), which
+// then needs about log2(|c| / 2^E) more bits (extra) in the start and in the target precision.
+static double ldexp_long(double m, long e) { return std::ldexp(m, (int)std::clamp(e, -100000L, 100000L)); }   // |m| ~ 1
+
 struct StartValues {
-    long n; double lo;                  // bracket start: 0 (symmetric: the positive zeros) or -H (all zeros)
-    std::vector<double> nu, dg;         // b_{i-1}^2 / sigma^2 (i = 2..n; nu[1] = nu[n+1] = 0) and a_{i-1} / sigma (i = 1..n)
-    double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sigma
-    mpq_t sigma2;                       // b_1^2
-    StartValues(const Coeffs& co) : n(co.n), nu(co.n + 2, 0.0), dg(co.n + 2, 0.0) {
-        mpz_t num, den; mpz_inits(num, den, NULL); mpq_init(sigma2);
-        co.offdiag2(1, num, den);
-        mpz_set(mpq_numref(sigma2), num); mpz_set(mpq_denref(sigma2), den); mpq_canonicalize(sigma2);
-        long e2, e; double m2 = Coeffs::mant(num, den, &e2), numax = 0;
-        if (e2 & 1) { m2 *= 2; e2--; }                          // sigma^2 = m2 2^e2 with e2 even, sigma = sqrt(m2) 2^(e2/2)
-        double sq = std::sqrt(m2);
-        for (long i = 2; i <= n; i++) {
-            co.offdiag2(i - 1, num, den);
-            double mi = Coeffs::mant(num, den, &e);
-            nu[i] = std::ldexp(mi / m2, (int)(e - e2)); numax = std::max(numax, nu[i]);
-        }
-        if (!co.symmetric)
-            for (long i = 1; i <= n; i++) {
-                co.diag(i - 1, num, den);
+    long n; bool symmetric; double lo;  // bracket start: 0 (symmetric: the positive zeros) or -H (all zeros)
+    std::vector<double> nu, dg;         // b_{i-1}^2 / sigma^2 (i = 2..n; nu[1] = nu[n+1] = 0), (a_{i-1} - c) / sigma (i = 1..n)
+    double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sigma (symmetric)
+    mpq_t sigma2, shift;                // b_1^2 (symmetric); the shift c = a_0 (otherwise)
+    long E, extra;                      // sigma = 2^E (otherwise); extra bits to resolve the zeros (0 if symmetric)
+    StartValues(const Coeffs& co) : n(co.n), symmetric(co.symmetric), nu(co.n + 2, 0.0), dg(co.n + 2, 0.0), E(0), extra(0) {
+        mpz_t num, den, c0, e0; mpz_inits(num, den, c0, e0, NULL); mpq_inits(sigma2, shift, NULL);
+        long e; double numax = 0;
+        if (symmetric) {
+            co.offdiag2(1, num, den);
+            mpz_set(mpq_numref(sigma2), num); mpz_set(mpq_denref(sigma2), den); mpq_canonicalize(sigma2);
+            long e2; double m2 = Coeffs::mant(num, den, &e2);
+            if (e2 & 1) { m2 *= 2; e2--; }                      // sigma^2 = m2 2^e2 with e2 even, sigma = sqrt(m2) 2^(e2/2)
+            double sq = std::sqrt(m2);
+            for (long i = 2; i <= n; i++) {
+                co.offdiag2(i - 1, num, den);
                 double mi = Coeffs::mant(num, den, &e);
-                dg[i] = std::ldexp(mi / sq, (int)(e - e2 / 2));
+                nu[i] = std::ldexp(mi / m2, (int)(e - e2)); numax = std::max(numax, nu[i]);
             }
-        mpz_clears(num, den, NULL);
+            inv_scale = std::ldexp(1 / sq, (int)(-e2 / 2));
+        } else {                                                 // entries m 2^e (0.5 <= |m| < 2), then sigma = 2^E
+            std::vector<double> mb(n + 1, 0.0), ma(n + 1, 0.0); std::vector<long> eb(n + 1, 0), ea(n + 1, 0);
+            co.diag(0, c0, e0);
+            mpz_set(mpq_numref(shift), c0); mpz_set(mpq_denref(shift), e0); mpq_canonicalize(shift);
+            E = LONG_MIN;
+            for (long i = 2; i <= n; i++) {
+                co.offdiag2(i - 1, num, den);                    // b_{i-1}^2 < 2^(eb+1), b_{i-1} < 2^((eb+2)/2)
+                mb[i] = Coeffs::mant(num, den, &eb[i]); E = std::max(E, (eb[i] + 2) / 2);
+                co.diag(i - 1, num, den);                        // a_{i-1} - a_0 = (num e0 - c0 den) / (den e0)
+                mpz_mul(num, num, e0); mpz_submul(num, c0, den); mpz_mul(den, den, e0);
+                if (mpz_sgn(num) != 0) { ma[i] = Coeffs::mant(num, den, &ea[i]); E = std::max(E, ea[i] + 1); }
+            }
+            for (long i = 2; i <= n; i++) {
+                nu[i] = ldexp_long(mb[i], eb[i] - 2 * E); numax = std::max(numax, nu[i]);
+                dg[i] = ldexp_long(ma[i], ea[i] - E);
+            }
+            long ec; Coeffs::mant(c0, e0, &ec);                  // |c| < 2^(ec+1)
+            extra = std::max(0L, ec + 1 - E);
+            inv_scale = 0;
+        }
+        mpz_clears(num, den, c0, e0, NULL);
         pivmin = DBL_MIN * std::max(1.0, numax);
         H = 0;                                                   // Gershgorin: |lambda| <= max_i (|a_i| + b_{i-1} + b_i)
         for (long i = 1; i <= n; i++) H = std::max(H, std::fabs(dg[i]) + std::sqrt(nu[i]) + std::sqrt(nu[i + 1]));
         H = H * (1 + 1e-12) + DBL_MIN;
-        while (count(H, nullptr) > 0) H *= 2;                    // guard against rounding in the bound
-        if (!co.symmetric) while (count(-H, nullptr) < n) H *= 2;
-        lo = co.symmetric ? 0 : -H;
-        inv_scale = std::ldexp(1 / sq, (int)(-e2 / 2));
+        while (count(H, nullptr) > 0 && std::isfinite(H)) H *= 2;              // guard against rounding in the bound
+        if (!symmetric) while (count(-H, nullptr) < n && std::isfinite(H)) H *= 2;
+        lo = symmetric ? 0 : -H;
     }
-    ~StartValues() { mpq_clear(sigma2); }
+    ~StartValues() { mpq_clears(sigma2, shift, NULL); }
     StartValues(const StartValues&) = delete; StartValues& operator=(const StartValues&) = delete;
+
+    // start value for root l (l = 0 the largest) from the guess x0, at the precision of sw
+    void start(long l, double x0, mpfr_t sw) const {
+        if (symmetric) {
+            double y = root(l, x0 * inv_scale);                  // root l of J_n / b_1
+            mpfr_set_q(sw, sigma2, MPFR_RNDN); mpfr_sqrt(sw, sw, MPFR_RNDN); mpfr_mul_d(sw, sw, y, MPFR_RNDN);
+        } else {
+            double y = root(l, ldexp_long(x0 - mpq_get_d(shift), -E));   // root l of (J_n - c I) / 2^E
+            mpfr_t t; mpfr_init2(t, 64); mpfr_set_d(t, y, MPFR_RNDN); mpfr_mul_2si(t, t, E, MPFR_RNDN);
+            mpfr_set_q(sw, shift, MPFR_RNDN); mpfr_add(sw, sw, t, MPFR_RNDN);
+            mpfr_clear(t);
+        }
+    }
 
     // number of eigenvalues above s; with corr: the Newton correction Q_n(s)/Q_n'(s) (NaN if not finite)
     long count(double s, double* corr) const {
@@ -302,10 +337,9 @@ struct Newton {
         } else {                                            // Sturm-safeguarded double start, then precision doubling
             double x0 = std::cos(std::numbers::pi * (4.0 * (double)l + 2.0 * alpha + 3.0)    // alpha = beta: the
                                  / (4.0 * (double)n + 2.0 * (alpha + beta) + 2.0));        // 2009 guess exactly
-            double y = sv->root(l, x0 * sv->inv_scale);     // root l of J_n / sigma
-            mpfr_prec_t W = 64;
+            mpfr_prec_t W = 64 + (mpfr_prec_t)sv->extra;
             mpfr_t sw, cw; mpfr_init2(sw, W); mpfr_init2(cw, W);
-            mpfr_set_q(sw, sv->sigma2, MPFR_RNDN); mpfr_sqrt(sw, sw, MPFR_RNDN); mpfr_mul_d(sw, sw, y, MPFR_RNDN);
+            sv->start(l, x0, sw);
             while (W < T) {                                  // one step per intermediate precision
                 step(sw, cw); mpfr_sub(sw, sw, cw, MPFR_RNDN); steps++;
                 W = std::min<mpfr_prec_t>(2 * W, T);
@@ -820,8 +854,12 @@ static int run(int argc, char** argv) {
     bool a_is_zero = co.symmetric && mpq_sgn(aq) == 0;              // Legendre: Bruns' isolation available
     mpq_clears(aq, bq, NULL);
 
-    // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart
-    mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil((double)digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n));
+    auto t0 = Clock::now();
+    std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(co));
+    // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart; plus the bits that zeros
+    // clustered near +-1 need (alpha != beta only)
+    mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil((double)digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n))
+                  + (mpfr_prec_t)(sv ? sv->extra : 0);
     unsigned long B = Bopt > 0 ? (unsigned long)Bopt : (unsigned long)(T + 64);
     std::vector<long> idx;
     if (k >= 0) idx.push_back(k);
@@ -829,12 +867,11 @@ static int run(int argc, char** argv) {
     size_t cnt = idx.size();
     std::unique_ptr<Root[]> roots(new Root[cnt]); std::vector<int> steps(cnt, 0);
 
-    auto t0 = Clock::now();
     {
         Newton N(co, T);
-        std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(co));
         for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], alpha, beta, cheb, sv.get(), roots[j].x); }
     }
+    sv.reset();
     double t_newton = secs(t0);
 
     auto t1 = Clock::now();

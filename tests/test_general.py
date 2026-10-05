@@ -51,6 +51,17 @@ class GeneralCase(unittest.TestCase):
         self.check('-99/100', '5', 2000, 5, ['-k', '0'])
         self.check('0', '1000', 2000, 5, ['-k', '1999'])
 
+    def test_extreme_parameters(self):
+        # zeros clustered within about 1/alpha of -1 or +1, and parameters within 10^-700 of -1 (used to hang)
+        big, tiny = 10 ** 20, Fraction(1, 10 ** 700)
+        near = '%d/%d' % ((tiny - 1).numerator, (tiny - 1).denominator)
+        for a, b, n, d in ((str(big), '0', 6, 30), ('0', str(big), 6, 30), (str(10 ** 400), '1', 4, 10),
+                           ('0', near, 4, 10), (near, '5', 9, 12)):
+            with self.subTest(a=a[:12], b=b[:12], n=n):
+                roots, _ = self.check(a, b, n, d)
+                self.assertEqual(len(roots), n)
+        self.check(str(big), '-1/2', 50, 20, ['-k', '7'])
+
     def test_reflection(self):
         # P_n^(a,b)(-x) = (-1)^n P_n^(b,a)(x): the zeros of (b,a) are the negatives of those of (a,b), so the printed
         # texts (rounded half away from zero) must be exact mirrors

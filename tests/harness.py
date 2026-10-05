@@ -18,10 +18,10 @@ def exe():
     raise RuntimeError('JacobiRoots executable not found; build it or set JACOBI_EXE')
 
 
-def run(*args, cwd=None):
-    """Returns (exit code, stdout, stderr)."""
+def run(*args, cwd=None, timeout=1200):
+    """Returns (exit code, stdout, stderr); a run longer than timeout seconds raises subprocess.TimeoutExpired."""
     r = subprocess.run([exe(), *map(str, args)], capture_output=True, text=True,
-                       encoding='utf-8', errors='replace', cwd=cwd)
+                       encoding='utf-8', errors='replace', cwd=cwd, timeout=timeout)
     return r.returncode, r.stdout, r.stderr
 
 
