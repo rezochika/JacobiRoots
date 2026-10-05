@@ -55,6 +55,12 @@ A `Coefficients` object built from (A, B, Q, n) provides, in exact integers/rati
 The symmetric case is the special case A = B; nothing else in the program tests for it
 except the mode choice below.
 
+*As implemented:* `diag` and `offdiag2` return non-canonical (num, den) pairs with den > 0;
+callers canonicalize where needed. For A = B, `diag` returns 0/1 and `offdiag2` returns the
+2009 form Q/(2A+3Q), k(kQ+2A)Q/(((2k−1)Q+2A)((2k+1)Q+2A)) — the same rationals with fewer
+and smaller integers. The certificate recomputes every b_k² per root, and with the general
+closed form the symmetric certificate phase was 12–18 % slower.
+
 ### Root finding (Algorithm 2)
 
 - Newton on Q_n(s) = det(sI − J_n) with the rescaled recurrence
@@ -63,15 +69,27 @@ except the mode choice below.
 - Start values: the Sturm-safeguarded double-precision Newton iteration, with pivots
   d_1 = s − a_0, d_i = s − a_{i−1} − b_{i−1}²/d_{i−1} and count = number of eigenvalues
   above s.
-  - General case: bracket (−H, H) in coordinates scaled by 1/√b_1², where H is a Gershgorin
-    bound of the scaled matrix (|a_i| + b_{i−1} + b_i), doubled until the counts at −H and H
-    are n and 0; roots l = 0 … n−1, l = 0 the largest.
+  - General case: bracket (−H, H) for the shifted and scaled matrix (J_n − a_0 I)/2^E, where
+    H is a Gershgorin bound of it (|a_i − a_0| + b_{i−1} + b_i), doubled until the counts at
+    −H and H are n and 0; roots l = 0 … n−1, l = 0 the largest. The entries a_i − a_0 are
+    computed exactly before they are rounded to double, and 2^E bounds every entry of
+    J_n − a_0 I. The start value is a_0 + 2^E y, at 64 + extra bits, with
+    extra = max(0, log2|a_0| − E) (rounded up). The target precision T gets the same extra bits.
+    *Deviation from the first design:* scaling by 1/√b_1² alone overflowed for 1 + α or 1 + β
+    below about 1e−300 (b_k/b_1 huge) and for α above about 1e308. The bracket search then
+    looped forever on NaN pivots. For |α| or |β| above about 1e15 it could not resolve the
+    zeros, which lie within about 1/α of ±1, so those runs ended NOT_CERTIFIED. With the shift
+    all of these certify (tested: 1 + α, 1 + β down to 1e−700; α, β up to 1e400).
   - Symmetric case: as now (bracket (0, H), counts n/2 and 0; roots l = 0 … n/2 − 1).
   - Initial guess x_l = cos((l + ¾ + α/2)π / (n + (α+β+1)/2)); for α = β this is the
-    current formula.
+    current formula (computed as cos(π(4l + 2α + 3)/(4n + 2(α+β) + 2)), which equals the old
+    double expression bit for bit when α = β).
   - The exact Chebyshev starts stay for α = β = ±½ only.
-- Known limitation: for |α| or |β| beyond about 10^300 the double-precision start may be
-  poor; the run then ends NOT_CERTIFIED (exit 1), never with a false certificate.
+- Known limitation (as for the symmetric program): when the zeros are tiny in magnitude
+  (α and β both huge and nearly equal, e.g. α = 10^400, β = α + 1, zeros about 10^−200), the
+  fixed-point certificate at the default B cannot separate them; the run then ends
+  NOT_CERTIFIED (exit 1), never with a false certificate. All loops terminate for every
+  input (the bracket doubling stops at an infinite bound).
 
 ### Certificate (Algorithm 3)
 
@@ -103,11 +121,16 @@ no change (truncation toward zero, signed integer arithmetic).
   N_i = (u e_{i−1} − c_{i−1} v) g_{i−1} N_{i−1} − f_{i−1} v² e_{i−1} e_{i−2} g_{i−2} N_{i−2}
   (with g_0 := 1), i = 2 … n. Each N_i is Q_i(t) times a positive integer, so the sign
   changes of N_0 … N_n (zeros skipped) count the eigenvalues above t and N_n = 0 means t is
-  a zero. For c = 0, e = 1 this is the current recurrence. The size cap stays.
+  a zero. For c = 0, e = 1 this is the current recurrence. The size cap stays (about 2^24
+  bits); its per-step estimate now counts A, B and Q and allows 8·bitlen(n) + 16 instead of
+  4·bitlen(n) + 8 bits.
 
 ### Command line and output
 
 - `-b` is parsed and validated like `-a` (β > −1; errors exit 2 with a message).
+  *As implemented:* `-a` and `-b` are parsed before the `-k` range is checked, because that
+  range depends on the mode. If both `-a` and `-k` are invalid, the `-a` message is printed
+  where the old program printed the `-k` one; the exit code is 2 either way.
 - General case: prints all n zeros as `root[l] = value  radius <= r`, l = 0 (largest) …
   n−1 (smallest); `-k` accepts [0, n). Negative values carry a sign. The `-o` file keeps
   its format (index, value with d+5 digits, radius).
@@ -155,4 +178,5 @@ certificate).
   test references only).
 - No Bruns-type index bounds for α ≠ β; the Sturm proof covers it.
 - No file split; no changes to the symmetric algorithm, output or statuses.
-- No guarantee for |α|, |β| beyond about 10^300 (honest failure only).
+- No guarantee when the zeros are too small for the fixed-point certificate (α, β both huge
+  and nearly equal; see Known limitation): honest failure only.
