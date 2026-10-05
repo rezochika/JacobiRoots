@@ -394,18 +394,25 @@ static void bruns_bounds(long n, long k, mpfr_prec_t T, mpq_t lo, mpq_t hi) {
     mpfr_clears(ang, c, (mpfr_ptr)0);
 }
 
-// Rigorous numbers of eigenvalues of J_n above the rationals s[j]: the pivots of s I - J_n in outward-rounded interval
-// arithmetic at precision P, all points in one pass.  out[j] = -1 if a pivot interval contains 0 (undecided).
+// Rigorous numbers of eigenvalues of J_n above the rationals s[j]: the pivots d_1 = s - a_0, d_{i+1} = s - a_i - b_i^2/d_i
+// in outward-rounded interval arithmetic at precision P, all points in one pass.  out[j] = -1 if a pivot interval
+// contains 0 (undecided).
 static void sturm_counts(const Coeffs& co, const std::vector<mpq_srcptr>& s, mpfr_prec_t P, long* out) {
-    long n = co.n;
-    size_t m = s.size();
-    mpfr_t nl, nh, tl, th; mpfr_inits2(P, nl, nh, tl, th, (mpfr_ptr)0);
+    long n = co.n; size_t m = s.size();
+    mpfr_t nl, nh, al, ah, tl, th; mpfr_inits2(P, nl, nh, al, ah, tl, th, (mpfr_ptr)0);
     std::unique_ptr<mpfr_t[]> sl(new mpfr_t[m]), sh(new mpfr_t[m]), dl(new mpfr_t[m]), dh(new mpfr_t[m]);
     mpz_t num, den; mpz_inits(num, den, NULL);
+    auto diag_bounds = [&](long k) {                                                // a_k in [al, ah]
+        co.diag(k, num, den);
+        mpfr_set_z(al, num, MPFR_RNDD); mpfr_div_z(al, al, den, MPFR_RNDD);
+        mpfr_set_z(ah, num, MPFR_RNDU); mpfr_div_z(ah, ah, den, MPFR_RNDU);
+    };
+    if (!co.symmetric) diag_bounds(0);
     for (size_t j = 0; j < m; j++) {
         mpfr_inits2(P, sl[j], sh[j], dl[j], dh[j], (mpfr_ptr)0);
         mpfr_set_q(sl[j], s[j], MPFR_RNDD); mpfr_set_q(sh[j], s[j], MPFR_RNDU);
-        mpfr_set(dl[j], sl[j], MPFR_RNDD); mpfr_set(dh[j], sh[j], MPFR_RNDU);         // d_1 = s
+        mpfr_set(dl[j], sl[j], MPFR_RNDD); mpfr_set(dh[j], sh[j], MPFR_RNDU);         // d_1 = s - a_0
+        if (!co.symmetric) { mpfr_sub(dl[j], dl[j], ah, MPFR_RNDD); mpfr_sub(dh[j], dh[j], al, MPFR_RNDU); }
         out[j] = 0;
     }
     for (long i = 1; ; i++) {
@@ -415,18 +422,20 @@ static void sturm_counts(const Coeffs& co, const std::vector<mpq_srcptr>& s, mpf
             else if (mpfr_sgn(dh[j]) < 0) out[j]++;
         }
         if (i == n) break;
-        co.offdiag2(i, num, den);                                                   // nu_{i+1} in [nl, nh]
+        co.offdiag2(i, num, den);                                                   // b_i^2 in [nl, nh]
         mpfr_set_z(nl, num, MPFR_RNDD); mpfr_div_z(nl, nl, den, MPFR_RNDD);
         mpfr_set_z(nh, num, MPFR_RNDU); mpfr_div_z(nh, nh, den, MPFR_RNDU);
+        if (!co.symmetric) diag_bounds(i);                                          // a_i in [al, ah]
         for (size_t j = 0; j < m; j++) {
             if (out[j] < 0) continue;
             if (mpfr_sgn(dl[j]) > 0) { mpfr_div(tl, nl, dh[j], MPFR_RNDD); mpfr_div(th, nh, dl[j], MPFR_RNDU); }   // d > 0
             else                     { mpfr_div(tl, nh, dh[j], MPFR_RNDD); mpfr_div(th, nl, dl[j], MPFR_RNDU); }   // d < 0
-            mpfr_sub(dl[j], sl[j], th, MPFR_RNDD); mpfr_sub(dh[j], sh[j], tl, MPFR_RNDU);   // d_{i+1} = s - nu_{i+1}/d_i
+            mpfr_sub(dl[j], sl[j], th, MPFR_RNDD); mpfr_sub(dh[j], sh[j], tl, MPFR_RNDU);   // d_{i+1} = s - a_i - b_i^2/d_i
+            if (!co.symmetric) { mpfr_sub(dl[j], dl[j], ah, MPFR_RNDD); mpfr_sub(dh[j], dh[j], al, MPFR_RNDU); }
         }
     }
     for (size_t j = 0; j < m; j++) mpfr_clears(sl[j], sh[j], dl[j], dh[j], (mpfr_ptr)0);
-    mpz_clears(num, den, NULL); mpfr_clears(nl, nh, tl, th, (mpfr_ptr)0);
+    mpz_clears(num, den, NULL); mpfr_clears(nl, nh, al, ah, tl, th, (mpfr_ptr)0);
 }
 
 // working precision for interval Sturm counts at points about rho away from a zero
@@ -451,27 +460,35 @@ static bool sturm_isolates(const Coeffs& co, long l, const mpq_t c, const mpq_t 
     return ok;
 }
 
-// Exact number of eigenvalues above the rational t = u/v, and whether t is one (*zero):  Q_i(t) = N_i / (v^i b_2..b_i) with
-// N_0 = 1, N_1 = u, N_i = u b_i N_{i-1} - a_i v^2 b_{i-1} N_{i-2}  (nu_i = a_i/b_i, b_1 = 1); the count is the number of
-// sign changes of N_0..N_n, zeros skipped.  Returns -1 if the integers would get too large (about 2^24 bits).
+// Exact number of eigenvalues above the rational t = u/v, and whether t is one (*zero).  With a_{i-1} = c/e and
+// b_{i-1}^2 = f/g:  N_0 = 1,  N_1 = u e_0 - c_0 v,
+//   N_i = (u e_{i-1} - c_{i-1} v) g_{i-1} N_{i-1} - f_{i-1} v^2 e_{i-1} e_{i-2} g_{i-2} N_{i-2}   (g_0 = 1),
+// each N_i being Q_i(t) times a positive integer; the count is the number of sign changes of N_0..N_n, zeros skipped.
+// Returns -1 if the integers would get too large (about 2^24 bits).
 static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
     long n = co.n;
     double per = (double)mpz_sizeinbase(mpq_numref(t), 2) + 2.0 * (double)mpz_sizeinbase(mpq_denref(t), 2)
-               + 2.0 * (double)(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.B, 2) + mpz_sizeinbase(co.Q, 2)) + 4.0 * (double)bitlen(n) + 8;
-    if (n * per > 16777216.0) return -1;
-    mpz_t N0, N1, N2, a, b, bp, v2, w; mpz_inits(N0, N1, N2, a, b, bp, v2, w, NULL);
-    mpz_set_ui(N0, 1); mpz_set(N1, mpq_numref(t)); mpz_set_ui(bp, 1); mpz_mul(v2, mpq_denref(t), mpq_denref(t));
+               + 2.0 * (double)(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.B, 2) + mpz_sizeinbase(co.Q, 2))
+               + 8.0 * (double)bitlen(n) + 16;
+    if ((double)n * per > 16777216.0) return -1;
+    mpz_t N0, N1, N2, c, e, f, g, ep, gp, v2, w, s; mpz_inits(N0, N1, N2, c, e, f, g, ep, gp, v2, w, s, NULL);
+    mpz_mul(v2, mpq_denref(t), mpq_denref(t));
+    mpz_set_ui(N0, 1);
+    co.diag(0, c, e); mpz_mul(N1, mpq_numref(t), e); mpz_submul(N1, c, mpq_denref(t));   // u e_0 - c_0 v
+    mpz_set(ep, e); mpz_set_ui(gp, 1);
     long changes = 0; int prev = 1;
     auto see = [&](mpz_srcptr z) { int sg = mpz_sgn(z); if (sg != 0) { if (sg != prev) changes++; prev = sg; } };
     see(N1);
     for (long i = 2; i <= n; i++) {
-        co.offdiag2(i - 1, a, b);
-        mpz_mul(N2, mpq_numref(t), b); mpz_mul(N2, N2, N1);                           // u b_i N_{i-1}
-        mpz_mul(w, a, v2); mpz_mul(w, w, bp); mpz_mul(w, w, N0); mpz_sub(N2, N2, w);   // - a_i v^2 b_{i-1} N_{i-2}
-        see(N2); mpz_swap(N0, N1); mpz_swap(N1, N2); mpz_swap(bp, b);
+        co.diag(i - 1, c, e); co.offdiag2(i - 1, f, g);
+        mpz_mul(s, mpq_numref(t), e); mpz_submul(s, c, mpq_denref(t));                 // u e_{i-1} - c_{i-1} v
+        mpz_mul(N2, s, g); mpz_mul(N2, N2, N1);                                        // (...) g_{i-1} N_{i-1}
+        mpz_mul(w, f, v2); mpz_mul(w, w, e); mpz_mul(w, w, ep); mpz_mul(w, w, gp); mpz_mul(w, w, N0);
+        mpz_sub(N2, N2, w);                                                            // - f v^2 e_{i-1} e_{i-2} g_{i-2} N_{i-2}
+        see(N2); mpz_swap(N0, N1); mpz_swap(N1, N2); mpz_set(ep, e); mpz_set(gp, g);
     }
     *zero = mpz_sgn(N1) == 0;
-    mpz_clears(N0, N1, N2, a, b, bp, v2, w, NULL);
+    mpz_clears(N0, N1, N2, c, e, f, g, ep, gp, v2, w, s, NULL);
     return changes;
 }
 
