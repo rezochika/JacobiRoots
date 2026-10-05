@@ -307,7 +307,8 @@ struct Newton {
 };
 
 // ---------------------------------------------------------------- certificate (Algorithm 3)
-// Returns the certified center M/2^B and a rational upper bound rho of ||J v - mu v||/||v||.
+// Returns the certified center M/2^B and a rational upper bound rho of ||J v - mu v||/||v||, row i being
+// b_{i-1} v_{i-1} + (a_i - mu) v_i + b_i v_{i+1} with every coefficient enclosed outward in fixed point.
 static void trunc_fixed(mpz_t out, const mpfr_t x, unsigned long B, mpfr_t tmp) {
     mpfr_mul_2ui(tmp, x, B, MPFR_RNDN);          // exact (power-of-two scaling)
     mpfr_get_z(out, tmp, MPFR_RNDZ);              // truncation toward zero
@@ -316,10 +317,10 @@ static void trunc_fixed(mpz_t out, const mpfr_t x, unsigned long B, mpfr_t tmp) 
 static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M, mpq_t rho) {
     long n = co.n;
     mpfr_prec_t Tc = mpfr_get_prec(mu) + 64;
-    mpfr_t muc, pp, pc, pn, bp, bi, t, tmp; mpfr_inits2(Tc, muc, pp, pc, pn, bp, bi, t, (mpfr_ptr)0);
+    mpfr_t muc, pp, pc, pn, bp, bi, ai, t, tmp; mpfr_inits2(Tc, muc, pp, pc, pn, bp, bi, ai, t, (mpfr_ptr)0);
     mpfr_init2(tmp, Tc + B + 16);
-    mpz_t num, den, qq, Li, Ui, Lp, Up, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2;
-    mpz_inits(num, den, qq, Li, Ui, Lp, Up, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2, NULL);
+    mpz_t num, den, qq, Li, Ui, Lp, Up, Alo, Ahi, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2;
+    mpz_inits(num, den, qq, Li, Ui, Lp, Up, Alo, Ahi, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2, NULL);
     mpq_t r; mpq_init(r);
 
     trunc_fixed(M, mu, B, tmp);
@@ -330,11 +331,20 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
     mpz_set_ui(Sr, 0); mpz_set_ui(Sv, 0); mpz_set_ui(Lp, 0); mpz_set_ui(Up, 0);
 
     for (long i = 0; i < n; i++) {
+        if (!co.symmetric) {                                                        // a_i (floating) and its outward
+            co.diag(i, num, den);                                                   // enclosure [Alo, Ahi] of a_i 2^B
+            mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
+            mpfr_set_q(ai, r, MPFR_RNDN);
+            mpz_mul_2exp(Alo, mpq_numref(r), B); mpz_fdiv_qr(Alo, s1, Alo, mpq_denref(r));
+            if (mpz_sgn(s1) == 0) mpz_set(Ahi, Alo); else mpz_add_ui(Ahi, Alo, 1);
+        }
         if (i <= n - 2) {
             co.offdiag2(i + 1, num, den);
             mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
             mpfr_set_q(bi, r, MPFR_RNDN); mpfr_sqrt(bi, bi, MPFR_RNDN);          // b_i (floating)
-            mpfr_mul(pn, muc, pc, MPFR_RNDN); mpfr_mul(t, bp, pp, MPFR_RNDN);
+            if (co.symmetric) mpfr_mul(pn, muc, pc, MPFR_RNDN);
+            else { mpfr_sub(t, muc, ai, MPFR_RNDN); mpfr_mul(pn, t, pc, MPFR_RNDN); }   // (mu - a_i) p_i
+            mpfr_mul(t, bp, pp, MPFR_RNDN);
             mpfr_sub(pn, pn, t, MPFR_RNDN); mpfr_div(pn, pn, bi, MPFR_RNDN);       // p_{i+1}
             trunc_fixed(Vn, pn, B, tmp);
             mpz_mul_2exp(qq, mpq_numref(r), 2 * B);                                 // outward enclosure of b_i 2^B
@@ -343,6 +353,10 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
             if (mpz_cmp(s2, qq) == 0 && mpz_sgn(s1) == 0) mpz_set(Ui, Li); else mpz_add_ui(Ui, Li, 1);
         }
         mpz_mul(lo, M, Vc); mpz_neg(lo, lo); mpz_set(hi, lo);                      // -mu v_i
+        if (!co.symmetric) {                                                        // + a_i v_i
+            if (mpz_sgn(Vc) >= 0) { mpz_addmul(lo, Alo, Vc); mpz_addmul(hi, Ahi, Vc); }
+            else                  { mpz_addmul(lo, Ahi, Vc); mpz_addmul(hi, Alo, Vc); }
+        }
         if (i >= 1) {
             if (mpz_sgn(Vp) >= 0) { mpz_addmul(lo, Lp, Vp); mpz_addmul(hi, Up, Vp); }
             else                  { mpz_addmul(lo, Up, Vp); mpz_addmul(hi, Lp, Vp); }
@@ -365,8 +379,8 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
     mpz_set(mpq_numref(rho), s1); mpz_set(mpq_denref(rho), s2); mpq_canonicalize(rho);
 
     mpq_clear(r);
-    mpz_clears(num, den, qq, Li, Ui, Lp, Up, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2, NULL);
-    mpfr_clears(muc, pp, pc, pn, bp, bi, t, tmp, (mpfr_ptr)0);
+    mpz_clears(num, den, qq, Li, Ui, Lp, Up, Alo, Ahi, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2, NULL);
+    mpfr_clears(muc, pp, pc, pn, bp, bi, ai, t, tmp, (mpfr_ptr)0);
 }
 
 // Bruns' inequality for Legendre zeros (a = 0): x_k in ( cos((2k+2)pi/(2n+1)), cos((2k+1)pi/(2n+1)) ), k = 0 largest.
