@@ -55,8 +55,9 @@ class GeneralCase(unittest.TestCase):
         # zeros clustered within about 1/alpha of -1 or +1, and parameters within 10^-700 of -1 (used to hang)
         big, tiny = 10 ** 20, Fraction(1, 10 ** 700)
         near = '%d/%d' % ((tiny - 1).numerator, (tiny - 1).denominator)
+        both = ['%d/%d' % (f.numerator, f.denominator) for f in (Fraction(-1) + Fraction(c, 10 ** 400) for c in (1, 3))]
         for a, b, n, d in ((str(big), '0', 6, 30), ('0', str(big), 6, 30), (str(10 ** 400), '1', 4, 10),
-                           ('0', near, 4, 10), (near, '5', 9, 12)):
+                           ('0', near, 4, 10), (near, '5', 9, 12), (both[0], both[1], 4, 10)):   # both: b_2 tiny
             with self.subTest(a=a[:12], b=b[:12], n=n):
                 roots, _ = self.check(a, b, n, d)
                 self.assertEqual(len(roots), n)

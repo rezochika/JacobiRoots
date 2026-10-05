@@ -24,6 +24,7 @@ CASES = [
     ('bad_a', ['-n', '4', '-a', 'abc']),
     ('bad_n', ['-n', '1']),
     ('k_out_of_range', ['-n', '6', '-k', '3']),
+    ('bad_a_and_k', ['-n', '3', '-a', '-96/26', '-k', '1']),       # -k is reported first, as before -b existed
 ]
 
 

@@ -194,6 +194,10 @@ struct StartValues {
             }
             long ec; Coeffs::mant(c0, e0, &ec);                  // |c| < 2^(ec+1)
             extra = std::max(0L, ec + 1 - E);
+            // alpha, beta both near -1 make b_2^2 ~ 2 + alpha + beta tiny: the certificate's eigenvector recurrence then
+            // divides a cancellation by b_2, so b_k (k >= 2) far below 2^E cost log2(2^E / b_k) bits (b_1 does not)
+            long ebmin = LONG_MAX; for (long i = 3; i <= n; i++) ebmin = std::min(ebmin, eb[i]);   // b_k^2 > 2^(eb-1)
+            if (n >= 3) extra = std::max(extra, E - (ebmin - 1) / 2 + 1 - (8 + bitlen(n)));   // slack: spread of b_k
             inv_scale = 0;
         }
         mpz_clears(num, den, c0, e0, NULL);
@@ -516,9 +520,14 @@ static bool sturm_isolates(const Coeffs& co, long l, const mpq_t c, const mpq_t 
 // Returns -1 if the integers would get too large (about 2^24 bits).
 static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
     long n = co.n;
-    double per = (double)mpz_sizeinbase(mpq_numref(t), 2) + 2.0 * (double)mpz_sizeinbase(mpq_denref(t), 2)
-               + 2.0 * (double)(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.B, 2) + mpz_sizeinbase(co.Q, 2))
-               + 8.0 * (double)bitlen(n) + 16;
+    double bu = (double)mpz_sizeinbase(mpq_numref(t), 2), bv = (double)mpz_sizeinbase(mpq_denref(t), 2), per;
+    if (co.symmetric)                                          // growth per step (e = 1, short b_k^2 form)
+        per = bu + 2 * bv + 2.0 * (double)(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.Q, 2)) + 4.0 * (double)bitlen(n) + 8;
+    else {                                                     // every linear factor (2kQ + A + B + 2Q, ...) has < L bits:
+        double L = (double)std::max({mpz_sizeinbase(co.A, 2), mpz_sizeinbase(co.B, 2), mpz_sizeinbase(co.Q, 2)})
+                 + (double)bitlen(n) + 3;                      // e: 2L, g: 4L, f: 5L bits; s g per step, f v^2 e e' g' per
+        per = bu + 2 * bv + 7 * L;                             // two steps
+    }
     if ((double)n * per > 16777216.0) return -1;
     mpz_t N0, N1, N2, c, e, f, g, ep, gp, v2, w, s; mpz_inits(N0, N1, N2, c, e, f, g, ep, gp, v2, w, s, NULL);
     mpz_mul(v2, mpq_denref(t), mpq_denref(t));
@@ -816,6 +825,7 @@ static int run(int argc, char** argv) {
         else if (!strcmp(opt, "-o")) outfile = val;
         else return usage(argv[0]);
     }
+    if (!bstr && k >= n / 2) { errorf("-k must be in [0, %ld)\n", n / 2); return 2; }   // symmetric: checked first, as before
     mpq_t aq, bq; mpq_inits(aq, bq, NULL);
     for (int which = 0; which < 2; which++) {                        // alpha, then beta (beta = alpha if not given)
         const char* opt = which == 0 ? "-a" : "-b"; const char* str = which == 0 ? astr : bstr; mpq_ptr v = which == 0 ? aq : bq;

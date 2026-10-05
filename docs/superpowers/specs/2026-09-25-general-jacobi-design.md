@@ -75,11 +75,17 @@ closed form the symmetric certificate phase was 12–18 % slower.
     computed exactly before they are rounded to double, and 2^E bounds every entry of
     J_n − a_0 I. The start value is a_0 + 2^E y, at 64 + extra bits, with
     extra = max(0, log2|a_0| − E) (rounded up). The target precision T gets the same extra bits.
+    When α and β are both near −1, b_2² ∝ 2 + α + β is tiny. For the zeros of the nearly
+    decoupled top 2×2 block, the certificate's eigenvector recurrence then divides a
+    cancellation by b_2, so extra also covers log2(2^E / b_k) for k ≥ 2, less a slack of
+    8 + bitlen(n) bits so that ordinary parameters get none. b_1 is excluded: it is tiny when
+    only one parameter is near −1, and those cases certify without extra bits.
     *Deviation from the first design:* scaling by 1/√b_1² alone overflowed for 1 + α or 1 + β
     below about 1e−300 (b_k/b_1 huge) and for α above about 1e308. The bracket search then
     looped forever on NaN pivots. For |α| or |β| above about 1e15 it could not resolve the
     zeros, which lie within about 1/α of ±1, so those runs ended NOT_CERTIFIED. With the shift
-    all of these certify (tested: 1 + α, 1 + β down to 1e−700; α, β up to 1e400).
+    all of these certify (tested: 1 + α, 1 + β down to 1e−700, also both together; α, β up to
+    1e400).
   - Symmetric case: as now (bracket (0, H), counts n/2 and 0; roots l = 0 … n/2 − 1).
   - Initial guess x_l = cos((l + ¾ + α/2)π / (n + (α+β+1)/2)); for α = β this is the
     current formula (computed as cos(π(4l + 2α + 3)/(4n + 2(α+β) + 2)), which equals the old
@@ -122,15 +128,15 @@ no change (truncation toward zero, signed integer arithmetic).
   (with g_0 := 1), i = 2 … n. Each N_i is Q_i(t) times a positive integer, so the sign
   changes of N_0 … N_n (zeros skipped) count the eigenvalues above t and N_n = 0 means t is
   a zero. For c = 0, e = 1 this is the current recurrence. The size cap stays (about 2^24
-  bits); its per-step estimate now counts A, B and Q and allows 8·bitlen(n) + 16 instead of
-  4·bitlen(n) + 8 bits.
+  bits). For α = β its estimate is unchanged. For α ≠ β every linear factor has fewer than
+  L = max bits(A, B, Q) + bitlen(n) + 3 bits (e: 2L, g: 4L, f: 5L), and the estimate is
+  bits(u) + 2·bits(v) + 7L per step; measured growth stays below it.
 
 ### Command line and output
 
 - `-b` is parsed and validated like `-a` (β > −1; errors exit 2 with a message).
-  *As implemented:* `-a` and `-b` are parsed before the `-k` range is checked, because that
-  range depends on the mode. If both `-a` and `-k` are invalid, the `-a` message is printed
-  where the old program printed the `-k` one; the exit code is 2 either way.
+  Without `-b` the `-k` range n/2 is checked before `-a` is parsed, as before. With `-b`,
+  `-a` and `-b` are parsed first, because the range depends on the mode.
 - General case: prints all n zeros as `root[l] = value  radius <= r`, l = 0 (largest) …
   n−1 (smallest); `-k` accepts [0, n). Negative values carry a sign. The `-o` file keeps
   its format (index, value with d+5 digits, radius).
@@ -171,6 +177,21 @@ certificate).
    codes, `-o` with negative values.
 6. Adversarial verification workflow (independent checkers plus skeptics) before merging,
    as in the earlier rounds.
+
+*As carried out:*
+- The 2009 program was not available. Symmetric regression is instead 18 golden files and
+  byte-for-byte comparisons with the build of the unchanged source: 915 runs of stdout,
+  stderr and exit code, and 193 runs with the `-o` file.
+- n = 1 cannot be run (`-n` ≥ 2). Exact ties were tested at n = 2 and 3: parameters with a
+  zero exactly on a tie at d = 1 … 100, with positive ties rounding up and negative ties down,
+  in both modes, mirrored.
+- Two independent verifiers ran: a numerics checker using the explicit sum formula and its own
+  Sturm counts (about 42,000 runs, no wrong certified output), and a rigor review of the
+  diff. The review's three low-severity findings were fixed: the `-k` message order, the
+  extra bits for α, β both near −1, and the size estimate above.
+- Observation, unchanged from the symmetric program: the `-o` value is the certified centre
+  rounded to d+5 digits, not a certified correctly rounded zero. Its radius bounds
+  |value − zero|.
 
 ## Non-goals
 
