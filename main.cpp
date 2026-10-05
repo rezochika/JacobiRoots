@@ -74,28 +74,62 @@ static double secs(Clock::time_point t0) { return std::chrono::duration<double>(
 static long bitlen(long x) { long b = 0; for (; x > 0; x >>= 1) b++; return b; }
 
 // ---------------------------------------------------------------- recurrence coefficients (exact)
-// nu_2 = q / (2p + 3q),   nu_i = (i-1) ((i-1)q + 2p) q / ( ((2i-3)q + 2p) ((2i-1)q + 2p) ),  i >= 3
-static void nu_frac(long i, const mpz_t p, const mpz_t q, mpz_t num, mpz_t den) {
-    mpz_t t1, t2; mpz_inits(t1, t2, NULL);
-    if (i == 2) {
-        mpz_set(num, q);
-        mpz_mul_ui(den, q, 3); mpz_addmul_ui(den, p, 2);
-    } else {
-        mpz_mul_ui(t1, q, i - 1); mpz_addmul_ui(t1, p, 2);      // (i-1)q + 2p
-        mpz_mul_ui(num, t1, i - 1); mpz_mul(num, num, q);        // (i-1)((i-1)q+2p) q
-        mpz_mul_ui(t1, q, 2 * i - 3); mpz_addmul_ui(t1, p, 2);  // (2i-3)q + 2p
-        mpz_mul_ui(t2, q, 2 * i - 1); mpz_addmul_ui(t2, p, 2);  // (2i-1)q + 2p
-        mpz_mul(den, t1, t2);
+// alpha = A/Q, beta = B/Q over a common denominator Q > 0.  Jacobi matrix J_n: diagonal a_k (k = 0..n-1),
+// off-diagonal b_k (k = 1..n-1); monic recurrence p_{k+1} = (x - a_k) p_k - b_k^2 p_{k-1}:
+//   a_0 = (B - A) / (A + B + 2Q),        a_k = (B^2 - A^2) / ((2kQ+A+B)(2kQ+A+B+2Q)),                 k >= 1
+//   b_1^2 = 4Q(Q+A)(Q+B) / ((A+B+2Q)^2 (A+B+3Q)),
+//   b_k^2 = 4kQ(kQ+A)(kQ+B)(kQ+A+B) / ((2kQ+A+B)^2 (2kQ+A+B+Q)(2kQ+A+B-Q)),                            k >= 2
+// The separate a_0 and b_1^2 avoid 0/0 at alpha+beta = 0, -1; all other denominators are positive for alpha, beta > -1.
+// For alpha = beta every a_k is 0 (returned as 0/1) and b_k^2 is the nu_{k+1} of the 2009 program.
+struct Coeffs {
+    long n; bool symmetric; mpz_t A, B, Q;
+    Coeffs(long n_, const mpq_t alpha, const mpq_t beta) : n(n_), symmetric(mpq_equal(alpha, beta) != 0) {
+        mpz_inits(A, B, Q, NULL);
+        mpz_lcm(Q, mpq_denref(alpha), mpq_denref(beta));
+        mpz_divexact(A, Q, mpq_denref(alpha)); mpz_mul(A, A, mpq_numref(alpha));
+        mpz_divexact(B, Q, mpq_denref(beta));  mpz_mul(B, B, mpq_numref(beta));
     }
-    mpz_clears(t1, t2, NULL);
-}
+    ~Coeffs() { mpz_clears(A, B, Q, NULL); }
+    Coeffs(const Coeffs&) = delete; Coeffs& operator=(const Coeffs&) = delete;
 
-// nu_i = m 2^e as a double mantissa and exponent (no overflow or underflow for any a)
-static double nu_mant(long i, const mpz_t p, const mpz_t q, mpz_t num, mpz_t den, long* e) {
-    nu_frac(i, p, q, num, den);
-    long en, ed; double mn = mpz_get_d_2exp(&en, num), md = mpz_get_d_2exp(&ed, den);
-    *e = en - ed; return mn / md;
-}
+    void diag(long k, mpz_t num, mpz_t den) const {          // a_k = num/den, den > 0 (not canonical)
+        if (symmetric) { mpz_set_ui(num, 0); mpz_set_ui(den, 1); return; }
+        if (k == 0) {
+            mpz_sub(num, B, A);
+            mpz_add(den, A, B); mpz_addmul_ui(den, Q, 2);                          // A + B + 2Q
+        } else {
+            mpz_t t; mpz_init(t);
+            mpz_mul_ui(t, Q, 2 * k); mpz_add(t, t, A); mpz_add(t, t, B);           // 2kQ + A + B
+            mpz_mul_ui(den, Q, 2); mpz_add(den, den, t); mpz_mul(den, den, t);     // (2kQ+A+B)(2kQ+A+B+2Q)
+            mpz_mul(num, B, B); mpz_submul(num, A, A);                             // B^2 - A^2
+            mpz_clear(t);
+        }
+    }
+    void offdiag2(long k, mpz_t num, mpz_t den) const {      // b_k^2 = num/den, num > 0, den > 0 (not canonical)
+        mpz_t t1, t2; mpz_inits(t1, t2, NULL);
+        if (k == 1) {
+            mpz_add(t1, Q, A); mpz_add(t2, Q, B); mpz_mul(num, t1, t2);
+            mpz_mul(num, num, Q); mpz_mul_ui(num, num, 4);                         // 4Q(Q+A)(Q+B)
+            mpz_add(t1, A, B); mpz_addmul_ui(t1, Q, 2);                            // A + B + 2Q
+            mpz_add(t2, t1, Q);                                                    // A + B + 3Q
+            mpz_mul(den, t1, t1); mpz_mul(den, den, t2);
+        } else {
+            mpz_mul_ui(t1, Q, k);                                                  // kQ
+            mpz_add(num, t1, A); mpz_add(t2, t1, B); mpz_mul(num, num, t2);        // (kQ+A)(kQ+B)
+            mpz_add(t2, t1, A); mpz_add(t2, t2, B); mpz_mul(num, num, t2);         // ... (kQ+A+B)
+            mpz_mul(num, num, Q); mpz_mul_ui(num, num, 4 * k);                     // 4kQ(...)
+            mpz_mul_ui(t1, Q, 2 * k); mpz_add(t1, t1, A); mpz_add(t1, t1, B);     // 2kQ + A + B
+            mpz_add(t2, t1, Q); mpz_mul(den, t1, t1); mpz_mul(den, den, t2);       // (2kQ+A+B)^2 (2kQ+A+B+Q)
+            mpz_sub(t2, t1, Q); mpz_mul(den, den, t2);                             // ... (2kQ+A+B-Q)
+        }
+        mpz_clears(t1, t2, NULL);
+    }
+    // x = num/den as mantissa * 2^exp (no overflow or underflow for any alpha, beta)
+    static double mant(const mpz_t num, const mpz_t den, long* e) {
+        long en, ed; double mn = mpz_get_d_2exp(&en, num), md = mpz_get_d_2exp(&ed, den);
+        *e = en - ed; return mn / md;
+    }
+};
 
 // ---------------------------------------------------------------- start values (Sturm-safeguarded Newton, double)
 // Pivots of s I - J_n:  d_1 = s,  d_i = s - nu_i / d_{i-1}.  The number of negative pivots is the number of
@@ -106,12 +140,14 @@ struct StartValues {
     std::vector<double> nu;             // nu_i / nu_2, i = 2..n  (nu[1] = nu[n+1] = 0)
     double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sqrt(nu_2)
     mpq_t nu2;
-    StartValues(long n_, const mpz_t p, const mpz_t q) : n(n_), m(n_ / 2), nu(n_ + 2, 0.0) {
+    StartValues(const Coeffs& co) : n(co.n), m(co.n / 2), nu(co.n + 2, 0.0) {
         mpz_t num, den; mpz_inits(num, den, NULL); mpq_init(nu2);
-        long e2, e; double m2 = nu_mant(2, p, q, num, den, &e2), numax = 0;
+        co.offdiag2(1, num, den);
         mpz_set(mpq_numref(nu2), num); mpz_set(mpq_denref(nu2), den); mpq_canonicalize(nu2);
+        long e2, e; double m2 = Coeffs::mant(num, den, &e2), numax = 0;
         for (long i = 2; i <= n; i++) {
-            double mi = nu_mant(i, p, q, num, den, &e);
+            co.offdiag2(i - 1, num, den);
+            double mi = Coeffs::mant(num, den, &e);
             nu[i] = std::ldexp(mi / m2, (int)(e - e2)); numax = std::max(numax, nu[i]);
         }
         mpz_clears(num, den, NULL);
@@ -163,11 +199,11 @@ struct StartValues {
 struct Newton {
     long n; mpfr_prec_t T;
     std::unique_ptr<mpfr_t[]> fournu;   // 4 nu_i at target precision, index i = 2..n
-    Newton(long n_, mpfr_prec_t T_, const mpz_t p, const mpz_t q) : n(n_), T(T_), fournu(new mpfr_t[n_ + 1]) {
+    Newton(const Coeffs& co, mpfr_prec_t T_) : n(co.n), T(T_), fournu(new mpfr_t[co.n + 1]) {
         mpz_t num, den; mpz_inits(num, den, NULL); mpq_t r; mpq_init(r);
         for (long i = 2; i <= n; i++) {
             mpfr_init2(fournu[i], T);
-            nu_frac(i, p, q, num, den);
+            co.offdiag2(i - 1, num, den);
             mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
             mpfr_set_q(fournu[i], r, MPFR_RNDN); mpfr_mul_2ui(fournu[i], fournu[i], 2, MPFR_RNDN);
         }
@@ -251,8 +287,8 @@ static void trunc_fixed(mpz_t out, const mpfr_t x, unsigned long B, mpfr_t tmp) 
     mpfr_get_z(out, tmp, MPFR_RNDZ);              // truncation toward zero
 }
 
-static void certify(long n, const mpz_t p, const mpz_t q, const mpfr_t mu, unsigned long B,
-                    mpz_t M, mpq_t rho) {
+static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M, mpq_t rho) {
+    long n = co.n;
     mpfr_prec_t Tc = mpfr_get_prec(mu) + 64;
     mpfr_t muc, pp, pc, pn, bp, bi, t, tmp; mpfr_inits2(Tc, muc, pp, pc, pn, bp, bi, t, (mpfr_ptr)0);
     mpfr_init2(tmp, Tc + B + 16);
@@ -269,7 +305,7 @@ static void certify(long n, const mpz_t p, const mpz_t q, const mpfr_t mu, unsig
 
     for (long i = 0; i < n; i++) {
         if (i <= n - 2) {
-            nu_frac(i + 2, p, q, num, den);
+            co.offdiag2(i + 1, num, den);
             mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
             mpfr_set_q(bi, r, MPFR_RNDN); mpfr_sqrt(bi, bi, MPFR_RNDN);          // b_i (floating)
             mpfr_mul(pn, muc, pc, MPFR_RNDN); mpfr_mul(t, bp, pp, MPFR_RNDN);
@@ -320,7 +356,8 @@ static void bruns_bounds(long n, long k, mpfr_prec_t T, mpq_t lo, mpq_t hi) {
 
 // Rigorous numbers of eigenvalues of J_n above the rationals s[j]: the pivots of s I - J_n in outward-rounded interval
 // arithmetic at precision P, all points in one pass.  out[j] = -1 if a pivot interval contains 0 (undecided).
-static void sturm_counts(long n, const mpz_t p, const mpz_t q, const std::vector<mpq_srcptr>& s, mpfr_prec_t P, long* out) {
+static void sturm_counts(const Coeffs& co, const std::vector<mpq_srcptr>& s, mpfr_prec_t P, long* out) {
+    long n = co.n;
     size_t m = s.size();
     mpfr_t nl, nh, tl, th; mpfr_inits2(P, nl, nh, tl, th, (mpfr_ptr)0);
     std::unique_ptr<mpfr_t[]> sl(new mpfr_t[m]), sh(new mpfr_t[m]), dl(new mpfr_t[m]), dh(new mpfr_t[m]);
@@ -338,7 +375,7 @@ static void sturm_counts(long n, const mpz_t p, const mpz_t q, const std::vector
             else if (mpfr_sgn(dh[j]) < 0) out[j]++;
         }
         if (i == n) break;
-        nu_frac(i + 1, p, q, num, den);                                             // nu_{i+1} in [nl, nh]
+        co.offdiag2(i, num, den);                                                   // nu_{i+1} in [nl, nh]
         mpfr_set_z(nl, num, MPFR_RNDD); mpfr_div_z(nl, nl, den, MPFR_RNDD);
         mpfr_set_z(nh, num, MPFR_RNDU); mpfr_div_z(nh, nh, den, MPFR_RNDU);
         for (size_t j = 0; j < m; j++) {
@@ -360,13 +397,14 @@ static mpfr_prec_t sturm_prec(long n, const mpq_t rho) {
 
 // Index check: exactly one eigenvalue, the l-th largest, lies in (c - w, c + w], w = 2 rho (retry: 3 rho, 2P).
 // With the residual certificate (an eigenvalue within rho of c) this proves |lambda_l - c| <= rho.
-static bool sturm_isolates(long n, const mpz_t p, const mpz_t q, long l, const mpq_t c, const mpq_t rho) {
+static bool sturm_isolates(const Coeffs& co, long l, const mpq_t c, const mpq_t rho) {
+    long n = co.n;
     mpq_t w, s_hi, s_lo; mpq_inits(w, s_hi, s_lo, NULL);
     bool ok = false;
     for (int attempt = 0; attempt < 2; attempt++) {
         long long P = (long long)sturm_prec(n, rho) << attempt; if (P > MPFR_PREC_MAX) break;
         mpq_set_ui(w, 2 + attempt, 1); mpq_mul(w, w, rho); mpq_add(s_hi, c, w); mpq_sub(s_lo, c, w);
-        long above[2]; sturm_counts(n, p, q, {s_hi, s_lo}, (mpfr_prec_t)P, above);
+        long above[2]; sturm_counts(co, {s_hi, s_lo}, (mpfr_prec_t)P, above);
         if (above[0] >= 0 && above[1] >= 0) { ok = (above[0] == l && above[1] == l + 1); break; }
     }
     mpq_clears(w, s_hi, s_lo, NULL);
@@ -376,9 +414,10 @@ static bool sturm_isolates(long n, const mpz_t p, const mpz_t q, long l, const m
 // Exact number of eigenvalues above the rational t = u/v, and whether t is one (*zero):  Q_i(t) = N_i / (v^i b_2..b_i) with
 // N_0 = 1, N_1 = u, N_i = u b_i N_{i-1} - a_i v^2 b_{i-1} N_{i-2}  (nu_i = a_i/b_i, b_1 = 1); the count is the number of
 // sign changes of N_0..N_n, zeros skipped.  Returns -1 if the integers would get too large (about 2^24 bits).
-static long exact_count(long n, const mpz_t p, const mpz_t q, const mpq_t t, bool* zero) {
+static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
+    long n = co.n;
     double per = (double)mpz_sizeinbase(mpq_numref(t), 2) + 2.0 * (double)mpz_sizeinbase(mpq_denref(t), 2)
-               + 2.0 * (double)(mpz_sizeinbase(p, 2) + mpz_sizeinbase(q, 2)) + 4.0 * (double)bitlen(n) + 8;
+               + 2.0 * (double)(mpz_sizeinbase(co.A, 2) + mpz_sizeinbase(co.B, 2) + mpz_sizeinbase(co.Q, 2)) + 4.0 * (double)bitlen(n) + 8;
     if (n * per > 16777216.0) return -1;
     mpz_t N0, N1, N2, a, b, bp, v2, w; mpz_inits(N0, N1, N2, a, b, bp, v2, w, NULL);
     mpz_set_ui(N0, 1); mpz_set(N1, mpq_numref(t)); mpz_set_ui(bp, 1); mpz_mul(v2, mpq_denref(t), mpq_denref(t));
@@ -386,7 +425,7 @@ static long exact_count(long n, const mpz_t p, const mpz_t q, const mpq_t t, boo
     auto see = [&](mpz_srcptr z) { int sg = mpz_sgn(z); if (sg != 0) { if (sg != prev) changes++; prev = sg; } };
     see(N1);
     for (long i = 2; i <= n; i++) {
-        nu_frac(i, p, q, a, b);
+        co.offdiag2(i - 1, a, b);
         mpz_mul(N2, mpq_numref(t), b); mpz_mul(N2, N2, N1);                           // u b_i N_{i-1}
         mpz_mul(w, a, v2); mpz_mul(w, w, bp); mpz_mul(w, w, N0); mpz_sub(N2, N2, w);   // - a_i v^2 b_{i-1} N_{i-2}
         see(N2); mpz_swap(N0, N1); mpz_swap(N1, N2); mpz_swap(bp, b);
@@ -404,9 +443,9 @@ struct Root {                           // one positive zero: candidate x, certi
     Root(const Root&) = delete; Root& operator=(const Root&) = delete;
 };
 
-static void certify_root(long n, const mpz_t p, const mpz_t q, Root& r, unsigned long B) {
+static void certify_root(const Coeffs& co, Root& r, unsigned long B) {
     mpz_t M; mpz_init(M);
-    certify(n, p, q, r.x, B, M, r.rho);
+    certify(co, r.x, B, M, r.rho);
     mpq_set_z(r.c, M); mpq_div_2exp(r.c, r.c, B);
     mpz_clear(M);
 }
@@ -434,16 +473,17 @@ static bool digits_certified(Root& r, const mpz_t pw, mpz_t lo, bool* tie) {
 
 // Decides a rounding tie t = (lo + 1/2) / 10^D inside the enclosure of root l (whose index is proven): Sturm counts at t
 // in interval arithmetic, then exact integer counts.  Sets r.X to the correctly rounded (half-up) value if decided.
-static bool resolve_tie(long n, const mpz_t p, const mpz_t q, long l, Root& r, const mpz_t pw, const mpz_t lo) {
+static bool resolve_tie(const Coeffs& co, long l, Root& r, const mpz_t pw, const mpz_t lo) {
+    long n = co.n;
     mpq_t t; mpq_init(t);
     mpz_mul_2exp(mpq_numref(t), lo, 1); mpz_add_ui(mpq_numref(t), mpq_numref(t), 1);
     mpz_mul_2exp(mpq_denref(t), pw, 1); mpq_canonicalize(t);
     long above = -1; bool zero = false;
     for (int attempt = 0; attempt < 4 && above < 0; attempt++) {
         long long P = (long long)sturm_prec(n, r.rho) << attempt; if (P > MPFR_PREC_MAX) break;
-        sturm_counts(n, p, q, {t}, (mpfr_prec_t)P, &above);
+        sturm_counts(co, {t}, (mpfr_prec_t)P, &above);
     }
-    if (above < 0) above = exact_count(n, p, q, t, &zero);     // undecided: t may be the zero itself
+    if (above < 0) above = exact_count(co, t, &zero);     // undecided: t may be the zero itself
     bool decided = above >= 0;
     if (decided) { mpz_set(r.X, lo); if (zero || above > l) mpz_add_ui(r.X, r.X, 1); }   // lambda_l >= t rounds up
     mpq_clear(t);
@@ -685,14 +725,16 @@ static int run(int argc, char** argv) {
         else if (!is_dir_utf8(parent_dir(outfile).c_str())) why = "no such directory";
         if (why) { errorf("cannot write %s: %s\n", outfile, why); mpq_clear(aq); return 2; }
     }
-    mpz_t p, q; mpz_init_set(p, mpq_numref(aq)); mpz_init_set(q, mpq_denref(aq));   // canonical, q > 0
-    std::string acanon(mpz_sizeinbase(p, 10) + mpz_sizeinbase(q, 10) + 3, '\0');
+    std::string acanon(mpz_sizeinbase(mpq_numref(aq), 10) + mpz_sizeinbase(mpq_denref(aq), 10) + 3, '\0');
     mpq_get_str(&acanon[0], 10, aq); acanon.resize(strlen(acanon.c_str()));
+    mpq_t bq; mpq_init(bq); mpq_set(bq, aq);                          // beta = alpha (symmetric) for now
     double a = mpq_get_d(aq);
-    mpq_clear(aq);
+    Coeffs co(n, aq, bq);
     int cheb = 0;
-    if (mpz_cmp_ui(q, 2) == 0 && mpz_cmp_si(p, -1) == 0) cheb = -1;
-    if (mpz_cmp_ui(q, 2) == 0 && mpz_cmp_si(p, 1) == 0) cheb = +1;
+    if (mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
+    if (mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), 1) == 0) cheb = +1;
+    bool a_is_zero = mpq_sgn(aq) == 0;
+    mpq_clears(aq, bq, NULL);
 
     // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart
     mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil(digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n));
@@ -705,20 +747,20 @@ static int run(int argc, char** argv) {
 
     auto t0 = Clock::now();
     {
-        Newton N(n, T, p, q);
-        std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(n, p, q));
+        Newton N(co, T);
+        std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(co));
         for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], a, cheb, sv.get(), roots[j].x); }
     }
     double t_newton = secs(t0);
 
     auto t1 = Clock::now();
-    for (size_t j = 0; j < cnt; j++) certify_root(n, p, q, roots[j], B);
+    for (size_t j = 0; j < cnt; j++) certify_root(co, roots[j], B);
 
     // checks: completeness (all-roots mode) or index (single-root mode); digits of every root
     mpz_t pw, pw5, X5; mpz_inits(pw, pw5, X5, NULL); mpz_ui_pow_ui(pw, 10, digits); mpz_ui_pow_ui(pw5, 10, digits + 5);
     std::unique_ptr<mpz_t[]> tie_lo(new mpz_t[cnt]); for (size_t j = 0; j < cnt; j++) mpz_init(tie_lo[j]);
     std::vector<char> digit_ok(cnt), tie(cnt), tie_tried(cnt, 0), tie_done(cnt, 0), raised(cnt, 0);
-    bool complete = false, index_ok = false, bruns = k >= 0 && cheb == 0 && mpz_sgn(p) == 0;
+    bool complete = false, index_ok = false, bruns = k >= 0 && cheb == 0 && a_is_zero;
     const char* index_how = "";
     mpq_t x, y; mpq_inits(x, y, NULL);
     std::vector<size_t> bad;
@@ -742,7 +784,7 @@ static int run(int argc, char** argv) {
                 if (mpq_cmp(x, lo) > 0 && mpq_cmp(y, hi) < 0) { index_ok = true; index_how = "ISOLATED_BY_BRUNS"; }
                 mpq_clears(lo, hi, NULL);
             }
-            if (!index_ok && sturm_isolates(n, p, q, k, roots[0].c, roots[0].rho)) { index_ok = true; index_how = "ISOLATED_BY_STURM"; }
+            if (!index_ok && sturm_isolates(co, k, roots[0].c, roots[0].rho)) { index_ok = true; index_how = "ISOLATED_BY_STURM"; }
             if (!index_ok) mark[0] = 1;
         }
         bool proven = k < 0 ? complete : index_ok;                  // then a rounding tie in an enclosure can be decided
@@ -751,7 +793,7 @@ static int run(int argc, char** argv) {
             bool t; digit_ok[j] = digits_certified(roots[j], pw, tie_lo[j], &t); tie[j] = t;
             if (!digit_ok[j] && t && proven) {
                 tie_tried[j] = 1;
-                if (resolve_tie(n, p, q, idx[j], roots[j], pw, tie_lo[j])) digit_ok[j] = tie_done[j] = 1;
+                if (resolve_tie(co, idx[j], roots[j], pw, tie_lo[j])) digit_ok[j] = tie_done[j] = 1;
             }
             if (!digit_ok[j]) mark[j] = 1;
         }
@@ -767,14 +809,14 @@ static int run(int argc, char** argv) {
         Tused += (mpfr_prec_t)64 << r; Bused = (unsigned long)(Tused + 64);
         auto t2 = Clock::now();
         {
-            Newton N(n, Tused, p, q);
+            Newton N(co, Tused);
             for (size_t j : bad) {
                 mpfr_prec_round(roots[j].x, Tused, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
                 raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
             }
         }
         t_newton += secs(t2); t2 = Clock::now();
-        for (size_t j : bad) certify_root(n, p, q, roots[j], Bused);
+        for (size_t j : bad) certify_root(co, roots[j], Bused);
         assess();
         t_cert += secs(t2);
     }
@@ -832,7 +874,7 @@ static int run(int argc, char** argv) {
                 *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert, status);
     if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
     for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
-    mpq_clears(x, y, rad, rmax, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, p, q, NULL);
+    mpq_clears(x, y, rad, rmax, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, NULL);
     return rc;
 }
 
