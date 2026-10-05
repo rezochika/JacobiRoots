@@ -1,0 +1,9 @@
+rc=1
+--- stdout ---
+n=10 a=0 digits=100 bits=365 B=8 roots=5 max_newton_steps=4 max_radius<=1.44e-02 newton=Ts certificate=Ts DIGITS_NOT_CERTIFIED
+--- stderr ---
+root[0]: the certified enclosure (radius 1.43e-02 about its exact center) does not fix decimal 100
+root[1]: the certified enclosure (radius 1.09e-02 about its exact center) does not fix decimal 100
+root[2]: the certified enclosure (radius 1.44e-02 about its exact center) does not fix decimal 100
+root[3]: the certified enclosure (radius 1.17e-02 about its exact center) does not fix decimal 100
+root[4]: the certified enclosure (radius 5.30e-03 about its exact center) does not fix decimal 100

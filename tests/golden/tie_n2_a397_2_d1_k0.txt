@@ -1,0 +1,5 @@
+rc=0
+--- stdout ---
+root[0] = 0.1  radius <= 5.01e-02
+n=2 a=397/2 digits=1 bits=36 B=100 roots=1 max_newton_steps=1 max_radius<=5.01e-02 newton=Ts certificate=Ts ISOLATED_BY_STURM
+--- stderr ---

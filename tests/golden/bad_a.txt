@@ -1,0 +1,4 @@
+rc=2
+--- stdout ---
+--- stderr ---
+-a: cannot read 'abc' (use an integer, a fraction P/Q or a decimal)

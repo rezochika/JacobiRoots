@@ -1,0 +1,10 @@
+rc=0
+--- stdout ---
+root[0] = 0.873563354492065642353692203715  radius <= 4.52e-31
+root[1] = 0.754947793159626983366106225669  radius <= 2.73e-31
+root[2] = 0.613440252234653900502983142051  radius <= 4.14e-31
+root[3] = 0.452648853518548940364280734940  radius <= 2.59e-31
+root[4] = 0.277489598732469072912141208533  radius <= 2.05e-31
+root[5] = 0.093490589012474696146434042062  radius <= 4.06e-31
+n=12 a=5 digits=30 bits=132 B=196 roots=6 max_newton_steps=3 max_radius<=4.52e-31 newton=Ts certificate=Ts COMPLETE_ENCLOSURE
+--- stderr ---

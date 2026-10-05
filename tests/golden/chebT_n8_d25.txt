@@ -1,0 +1,8 @@
+rc=0
+--- stdout ---
+root[0] = 0.9807852804032304491261822  radius <= 3.62e-26
+root[1] = 0.8314696123025452370787884  radius <= 2.24e-26
+root[2] = 0.5555702330196022247428308  radius <= 1.40e-26
+root[3] = 0.1950903220161282678482849  radius <= 3.16e-26
+n=8 a=-1/2 digits=25 bits=116 B=180 roots=4 max_newton_steps=1 max_radius<=3.62e-26 newton=Ts certificate=Ts COMPLETE_ENCLOSURE
+--- stderr ---

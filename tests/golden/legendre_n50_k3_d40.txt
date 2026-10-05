@@ -1,0 +1,5 @@
+rc=0
+--- stdout ---
+root[3] = 0.9728643851066920737133441046062520536692  radius <= 2.66e-41
+n=50 a=0 digits=40 bits=165 B=229 roots=1 max_newton_steps=3 max_radius<=2.66e-41 newton=Ts certificate=Ts ISOLATED_BY_BRUNS
+--- stderr ---
