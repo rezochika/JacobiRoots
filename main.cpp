@@ -132,40 +132,50 @@ struct Coeffs {
 };
 
 // ---------------------------------------------------------------- start values (Sturm-safeguarded Newton, double)
-// Pivots of s I - J_n:  d_1 = s,  d_i = s - nu_i / d_{i-1}.  The number of negative pivots is the number of
-// eigenvalues above s (Sylvester), and Q_n'/Q_n = sum d_i'/d_i with d_i' = 1 + nu_i d_{i-1}' / d_{i-1}^2.
-// The matrix is scaled by 1/sqrt(nu_2), so that no a under- or overflows the double range.
+// Pivots of s I - J_n:  d_1 = s - a_0,  d_i = s - a_{i-1} - b_{i-1}^2 / d_{i-1}.  The number of negative pivots is the
+// number of eigenvalues above s (Sylvester), and Q_n'/Q_n = sum d_i'/d_i with d_i' = 1 + b_{i-1}^2 d_{i-1}' / d_{i-1}^2.
+// The matrix is scaled by 1/sigma, sigma = b_1, so that no alpha, beta under- or overflows the double range.
 struct StartValues {
-    long n, m;
-    std::vector<double> nu;             // nu_i / nu_2, i = 2..n  (nu[1] = nu[n+1] = 0)
-    double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sqrt(nu_2)
-    mpq_t nu2;
-    StartValues(const Coeffs& co) : n(co.n), m(co.n / 2), nu(co.n + 2, 0.0) {
-        mpz_t num, den; mpz_inits(num, den, NULL); mpq_init(nu2);
+    long n; double lo;                  // bracket start: 0 (symmetric: the positive zeros) or -H (all zeros)
+    std::vector<double> nu, dg;         // b_{i-1}^2 / sigma^2 (i = 2..n; nu[1] = nu[n+1] = 0) and a_{i-1} / sigma (i = 1..n)
+    double pivmin, H, inv_scale;        // smallest pivot; bound of the scaled spectrum; 1/sigma
+    mpq_t sigma2;                       // b_1^2
+    StartValues(const Coeffs& co) : n(co.n), nu(co.n + 2, 0.0), dg(co.n + 2, 0.0) {
+        mpz_t num, den; mpz_inits(num, den, NULL); mpq_init(sigma2);
         co.offdiag2(1, num, den);
-        mpz_set(mpq_numref(nu2), num); mpz_set(mpq_denref(nu2), den); mpq_canonicalize(nu2);
+        mpz_set(mpq_numref(sigma2), num); mpz_set(mpq_denref(sigma2), den); mpq_canonicalize(sigma2);
         long e2, e; double m2 = Coeffs::mant(num, den, &e2), numax = 0;
+        if (e2 & 1) { m2 *= 2; e2--; }                          // sigma^2 = m2 2^e2 with e2 even, sigma = sqrt(m2) 2^(e2/2)
+        double sq = std::sqrt(m2);
         for (long i = 2; i <= n; i++) {
             co.offdiag2(i - 1, num, den);
             double mi = Coeffs::mant(num, den, &e);
             nu[i] = std::ldexp(mi / m2, (int)(e - e2)); numax = std::max(numax, nu[i]);
         }
+        if (!co.symmetric)
+            for (long i = 1; i <= n; i++) {
+                co.diag(i - 1, num, den);
+                double mi = Coeffs::mant(num, den, &e);
+                dg[i] = std::ldexp(mi / sq, (int)(e - e2 / 2));
+            }
         mpz_clears(num, den, NULL);
         pivmin = DBL_MIN * std::max(1.0, numax);
-        H = 0;                                                   // Gershgorin: |lambda| <= max_i (b_{i-1} + b_i)
-        for (long i = 1; i <= n; i++) H = std::max(H, std::sqrt(nu[i]) + std::sqrt(nu[i + 1]));
+        H = 0;                                                   // Gershgorin: |lambda| <= max_i (|a_i| + b_{i-1} + b_i)
+        for (long i = 1; i <= n; i++) H = std::max(H, std::fabs(dg[i]) + std::sqrt(nu[i]) + std::sqrt(nu[i + 1]));
         H = H * (1 + 1e-12) + DBL_MIN;
         while (count(H, nullptr) > 0) H *= 2;                    // guard against rounding in the bound
-        inv_scale = 1 / std::sqrt(std::ldexp(m2, (int)std::max(e2, (long)INT_MIN)));
+        if (!co.symmetric) while (count(-H, nullptr) < n) H *= 2;
+        lo = co.symmetric ? 0 : -H;
+        inv_scale = std::ldexp(1 / sq, (int)(-e2 / 2));
     }
-    ~StartValues() { mpq_clear(nu2); }
+    ~StartValues() { mpq_clear(sigma2); }
     StartValues(const StartValues&) = delete; StartValues& operator=(const StartValues&) = delete;
 
     // number of eigenvalues above s; with corr: the Newton correction Q_n(s)/Q_n'(s) (NaN if not finite)
     long count(double s, double* corr) const {
-        double d = s, e = 1, sum = 0; long neg = 0;
+        double d = s - dg[1], e = 1, sum = 0; long neg = 0;
         for (long i = 1; i <= n; i++) {
-            if (i >= 2) { double t = nu[i] / d; if (corr) e = 1 + t * e / d; d = s - t; }
+            if (i >= 2) { double t = nu[i] / d; if (corr) e = 1 + t * e / d; d = (s - dg[i]) - t; }
             if (std::fabs(d) < pivmin) d = -pivmin;
             neg += d < 0;
             if (corr) sum += e / d;
@@ -176,29 +186,29 @@ struct StartValues {
 
     // the l-th largest eigenvalue of the scaled matrix to about 1e-13 H, from the guess x0
     double root(long l, double x0) const {
-        double lo = 0, hi = H;                                   // invariant: count(lo) > l >= count(hi); count(0) = m
+        double lo_ = lo, hi = H;                                 // invariant: count(lo) > l >= count(hi)
         const double tol = 1e-13 * H;
-        double s = (x0 > lo && x0 < hi) ? x0 : 0.5 * (lo + hi);
-        for (int it = 0; it < 300 && hi - lo > 2 * tol; it++) {
+        double s = (x0 > lo_ && x0 < hi) ? x0 : 0.5 * (lo_ + hi);
+        for (int it = 0; it < 300 && hi - lo_ > 2 * tol; it++) {
             double c; long N = count(s, &c);
-            if (N > l) lo = s; else hi = s;
+            if (N > l) lo_ = s; else hi = s;
             double t = s - c;                                    // (comparisons below are false for NaN)
-            if (it < 100 && t >= lo && t <= hi && std::fabs(c) <= 0.25 * tol) {   // converged (t may equal s = lo or hi)
-                if (count(t - tol, nullptr) > l) lo = std::max(lo, t - tol); else hi = std::min(hi, t - tol);
-                if (count(t + tol, nullptr) > l) lo = std::max(lo, t + tol); else hi = std::min(hi, t + tol);
-                if (lo >= t - tol && hi <= t + tol) return t;    // root l is the zero t
-                s = 0.5 * (lo + hi);                             // a neighbouring zero, now outside the bracket
-            } else if (it < 100 && t > lo && t < hi) s = t;      // Newton step inside the bracket
-            else s = 0.5 * (lo + hi);
+            if (it < 100 && t >= lo_ && t <= hi && std::fabs(c) <= 0.25 * tol) {   // converged (t may equal s = lo or hi)
+                if (count(t - tol, nullptr) > l) lo_ = std::max(lo_, t - tol); else hi = std::min(hi, t - tol);
+                if (count(t + tol, nullptr) > l) lo_ = std::max(lo_, t + tol); else hi = std::min(hi, t + tol);
+                if (lo_ >= t - tol && hi <= t + tol) return t;   // root l is the zero t
+                s = 0.5 * (lo_ + hi);                            // a neighbouring zero, now outside the bracket
+            } else if (it < 100 && t > lo_ && t < hi) s = t;     // Newton step inside the bracket
+            else s = 0.5 * (lo_ + hi);
         }
-        return 0.5 * (lo + hi);
+        return 0.5 * (lo_ + hi);
     }
 };
 
 // ---------------------------------------------------------------- candidates (Algorithm 2)
 struct Newton {
     long n; mpfr_prec_t T;
-    std::unique_ptr<mpfr_t[]> fournu;   // 4 nu_i at target precision, index i = 2..n
+    std::unique_ptr<mpfr_t[]> fournu, twoa;   // 4 b_{i-1}^2 (i = 2..n) and, unless symmetric, 2 a_{i-1} (i = 1..n)
     Newton(const Coeffs& co, mpfr_prec_t T_) : n(co.n), T(T_), fournu(new mpfr_t[co.n + 1]) {
         mpz_t num, den; mpz_inits(num, den, NULL); mpq_t r; mpq_init(r);
         for (long i = 2; i <= n; i++) {
@@ -207,27 +217,42 @@ struct Newton {
             mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
             mpfr_set_q(fournu[i], r, MPFR_RNDN); mpfr_mul_2ui(fournu[i], fournu[i], 2, MPFR_RNDN);
         }
+        if (!co.symmetric) {
+            twoa.reset(new mpfr_t[n + 1]);
+            for (long i = 1; i <= n; i++) {
+                mpfr_init2(twoa[i], T);
+                co.diag(i - 1, num, den);
+                mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
+                mpfr_set_q(twoa[i], r, MPFR_RNDN); mpfr_mul_2ui(twoa[i], twoa[i], 1, MPFR_RNDN);
+            }
+        }
         mpq_clear(r); mpz_clears(num, den, NULL);
     }
-    ~Newton() { for (long i = 2; i <= n; i++) mpfr_clear(fournu[i]); }
+    ~Newton() {
+        for (long i = 2; i <= n; i++) mpfr_clear(fournu[i]);
+        if (twoa) for (long i = 1; i <= n; i++) mpfr_clear(twoa[i]);
+    }
     Newton(const Newton&) = delete; Newton& operator=(const Newton&) = delete;
 
     // one Newton correction c = R_n(s)/R_n'(s), computed at the precision of s
     void step(mpfr_t s, mpfr_t c) {
         mpfr_prec_t W = mpfr_get_prec(s);
-        mpfr_t twos, R0, R1, R2, D0, D1, D2, t;
-        mpfr_inits2(W, twos, R0, R1, R2, D0, D1, D2, t, (mpfr_ptr)0);
+        mpfr_t twos, sh, R0, R1, R2, D0, D1, D2, t;
+        mpfr_inits2(W, twos, sh, R0, R1, R2, D0, D1, D2, t, (mpfr_ptr)0);
         mpfr_mul_2ui(twos, s, 1, MPFR_RNDN);
-        mpfr_set_ui(R0, 1, MPFR_RNDN); mpfr_set(R1, twos, MPFR_RNDN);
+        mpfr_set_ui(R0, 1, MPFR_RNDN);
+        if (twoa) mpfr_sub(R1, twos, twoa[1], MPFR_RNDN); else mpfr_set(R1, twos, MPFR_RNDN);   // R_1 = 2s - 2a_0
         mpfr_set_ui(D0, 0, MPFR_RNDN); mpfr_set_ui(D1, 2, MPFR_RNDN);
         for (long i = 2; i <= n; i++) {
-            mpfr_mul(R2, twos, R1, MPFR_RNDN); mpfr_mul(t, fournu[i], R0, MPFR_RNDN); mpfr_sub(R2, R2, t, MPFR_RNDN);
-            mpfr_mul(D2, twos, D1, MPFR_RNDN); mpfr_mul(t, fournu[i], D0, MPFR_RNDN); mpfr_sub(D2, D2, t, MPFR_RNDN);
+            mpfr_srcptr shift = twos;                                                    // 2s - 2a_{i-1}
+            if (twoa) { mpfr_sub(sh, twos, twoa[i], MPFR_RNDN); shift = sh; }
+            mpfr_mul(R2, shift, R1, MPFR_RNDN); mpfr_mul(t, fournu[i], R0, MPFR_RNDN); mpfr_sub(R2, R2, t, MPFR_RNDN);
+            mpfr_mul(D2, shift, D1, MPFR_RNDN); mpfr_mul(t, fournu[i], D0, MPFR_RNDN); mpfr_sub(D2, D2, t, MPFR_RNDN);
             mpfr_mul_2ui(t, R1, 1, MPFR_RNDN); mpfr_add(D2, D2, t, MPFR_RNDN);
             mpfr_swap(R0, R1); mpfr_swap(R1, R2); mpfr_swap(D0, D1); mpfr_swap(D1, D2);
         }
         mpfr_div(c, R1, D1, MPFR_RNDN);
-        mpfr_clears(twos, R0, R1, R2, D0, D1, D2, t, (mpfr_ptr)0);
+        mpfr_clears(twos, sh, R0, R1, R2, D0, D1, D2, t, (mpfr_ptr)0);
     }
 
     // full-precision iteration on s (precision T).  Stops once |c| < 2^-(T/2 + bitlen(n) + 4), after which the
@@ -248,8 +273,8 @@ struct Newton {
         return steps;
     }
 
-    // candidate for the positive root with zero-based index l (l = 0 is the largest root)
-    int candidate(long l, double a, int cheb, const StartValues* sv, mpfr_t out /* prec T */) {
+    // candidate for the root with zero-based index l (l = 0 is the largest root)
+    int candidate(long l, double alpha, double beta, int cheb, const StartValues* sv, mpfr_t out /* prec T */) {
         int steps = 0;
         mpfr_t s, c; mpfr_init2(s, T); mpfr_init2(c, T);
         if (cheb != 0) {                                    // exact start: zeros of T_n (a=-1/2) or U_n (a=1/2)
@@ -260,11 +285,12 @@ struct Newton {
             mpfr_cos(s, ang, MPFR_RNDN); mpfr_clear(ang);
             step(s, c); mpfr_sub(s, s, c, MPFR_RNDN); steps = 1;   // one confirming step
         } else {                                            // Sturm-safeguarded double start, then precision doubling
-            double x0 = std::cos(std::numbers::pi * (4.0 * l + 2.0 * a + 3.0) / (4.0 * n + 4.0 * a + 2.0));
-            double y = sv->root(l, x0 * sv->inv_scale);     // root l of J_n / sqrt(nu_2)
+            double x0 = std::cos(std::numbers::pi * (4.0 * (double)l + 2.0 * alpha + 3.0)    // alpha = beta: the
+                                 / (4.0 * (double)n + 2.0 * (alpha + beta) + 2.0));        // 2009 guess exactly
+            double y = sv->root(l, x0 * sv->inv_scale);     // root l of J_n / sigma
             mpfr_prec_t W = 64;
             mpfr_t sw, cw; mpfr_init2(sw, W); mpfr_init2(cw, W);
-            mpfr_set_q(sw, sv->nu2, MPFR_RNDN); mpfr_sqrt(sw, sw, MPFR_RNDN); mpfr_mul_d(sw, sw, y, MPFR_RNDN);
+            mpfr_set_q(sw, sv->sigma2, MPFR_RNDN); mpfr_sqrt(sw, sw, MPFR_RNDN); mpfr_mul_d(sw, sw, y, MPFR_RNDN);
             while (W < T) {                                  // one step per intermediate precision
                 step(sw, cw); mpfr_sub(sw, sw, cw, MPFR_RNDN); steps++;
                 W = std::min<mpfr_prec_t>(2 * W, T);
@@ -728,7 +754,7 @@ static int run(int argc, char** argv) {
     std::string acanon(mpz_sizeinbase(mpq_numref(aq), 10) + mpz_sizeinbase(mpq_denref(aq), 10) + 3, '\0');
     mpq_get_str(&acanon[0], 10, aq); acanon.resize(strlen(acanon.c_str()));
     mpq_t bq; mpq_init(bq); mpq_set(bq, aq);                          // beta = alpha (symmetric) for now
-    double a = mpq_get_d(aq);
+    double alpha = mpq_get_d(aq), beta = mpq_get_d(bq);
     Coeffs co(n, aq, bq);
     int cheb = 0;
     if (mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
@@ -749,7 +775,7 @@ static int run(int argc, char** argv) {
     {
         Newton N(co, T);
         std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(co));
-        for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], a, cheb, sv.get(), roots[j].x); }
+        for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], alpha, beta, cheb, sv.get(), roots[j].x); }
     }
     double t_newton = secs(t0);
 
