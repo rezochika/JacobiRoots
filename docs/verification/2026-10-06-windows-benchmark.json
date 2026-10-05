@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-10-05T20:07:42.671162+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "executable": {
+    "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots\\cmake-build-release\\JacobiRoots.exe",
+    "sha256": "9314c2d2c6a65a393417bc1cd69ebb0d2345dd29ce286eda6baac2c7808a798c"
+  },
+  "baseline_executable": {
+    "path": "C:\\Users\\rezoc\\AppData\\Local\\Temp\\jacobiroots-audit-baseline-ff8b6sni\\build\\JacobiRoots.exe",
+    "sha256": "de518f7fa8402673b0f4e01b69b74f9f5aa0888491cc512da21c47d763edc337"
+  },
+  "runs_per_case": 2,
+  "selection": "mean wall time of runs 2..N; run 1 is warmup",
+  "symmetric_regression_limit_percent": 10,
+  "cases": [
+    {
+      "name": "symmetric_all",
+      "arguments": [
+        "-n",
+        "2000",
+        "-d",
+        "100",
+        "-q"
+      ],
+      "symmetric": true,
+      "current": {
+        "samples": [
+          {
+            "run": 1,
+            "warmup": true,
+            "wall_seconds": 5.083368999999948,
+            "exit_code": 0,
+            "stdout": "n=2000 a=0 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=1.62s certificate=3.45s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "wall_seconds": 5.160013999999819,
+            "exit_code": 0,
+            "stdout": "n=2000 a=0 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=1.58s certificate=3.57s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          }
+        ],
+        "selected_wall_seconds": 5.160013999999819
+      },
+      "baseline": {
+        "samples": [
+          {
+            "run": 1,
+            "warmup": true,
+            "wall_seconds": 5.357717399999956,
+            "exit_code": 0,
+            "stdout": "n=2000 a=0 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=1.73s certificate=3.62s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "wall_seconds": 5.241302700000006,
+            "exit_code": 0,
+            "stdout": "n=2000 a=0 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=1.54s certificate=3.69s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          }
+        ],
+        "selected_wall_seconds": 5.241302700000006
+      },
+      "regression_percent": -1.5509254979718334
+    },
+    {
+      "name": "general_all",
+      "arguments": [
+        "-n",
+        "1000",
+        "-a",
+        "0",
+        "-b",
+        "1",
+        "-d",
+        "100",
+        "-q"
+      ],
+      "symmetric": false,
+      "current": {
+        "samples": [
+          {
+            "run": 1,
+            "warmup": true,
+            "wall_seconds": 3.064623800000163,
+            "exit_code": 0,
+            "stdout": "n=1000 a=0 b=1 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.88s certificate=2.16s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "wall_seconds": 3.0853687999999693,
+            "exit_code": 0,
+            "stdout": "n=1000 a=0 b=1 digits=100 bits=365 B=429 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.88s certificate=2.19s COMPLETE_ENCLOSURE\n",
+            "stderr": ""
+          }
+        ],
+        "selected_wall_seconds": 3.0853687999999693
+      }
+    },
+    {
+      "name": "symmetric_single_large",
+      "arguments": [
+        "-n",
+        "1000000",
+        "-k",
+        "0",
+        "-a",
+        "3/2",
+        "-d",
+        "20",
+        "-q"
+      ],
+      "symmetric": true,
+      "current": {
+        "samples": [
+          {
+            "run": 1,
+            "warmup": true,
+            "wall_seconds": 2.782187199999953,
+            "exit_code": 0,
+            "stdout": "n=1000000 a=3/2 digits=20 bits=99 B=163 roots=1 max_newton_steps=3 max_radius<=3.18e-21 newton=0.86s certificate=1.91s ISOLATED_BY_STURM\n",
+            "stderr": ""
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "wall_seconds": 2.7547841999999036,
+            "exit_code": 0,
+            "stdout": "n=1000000 a=3/2 digits=20 bits=99 B=163 roots=1 max_newton_steps=3 max_radius<=3.18e-21 newton=0.84s certificate=1.91s ISOLATED_BY_STURM\n",
+            "stderr": ""
+          }
+        ],
+        "selected_wall_seconds": 2.7547841999999036
+      },
+      "baseline": {
+        "samples": [
+          {
+            "run": 1,
+            "warmup": true,
+            "wall_seconds": 2.8209302999998727,
+            "exit_code": 0,
+            "stdout": "n=1000000 a=3/2 digits=20 bits=99 B=163 roots=1 max_newton_steps=3 max_radius<=3.18e-21 newton=0.85s certificate=1.96s ISOLATED_BY_STURM\n",
+            "stderr": ""
+          },
+          {
+            "run": 2,
+            "warmup": false,
+            "wall_seconds": 2.825102499999957,
+            "exit_code": 0,
+            "stdout": "n=1000000 a=3/2 digits=20 bits=99 B=163 roots=1 max_newton_steps=3 max_radius<=3.18e-21 newton=0.85s certificate=1.97s ISOLATED_BY_STURM\n",
+            "stderr": ""
+          }
+        ],
+        "selected_wall_seconds": 2.825102499999957
+      },
+      "regression_percent": -2.4890530520593424
+    }
+  ],
+  "failures": [],
+  "passed": true
+}

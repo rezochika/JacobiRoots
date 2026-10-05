@@ -1,7 +1,7 @@
 import unittest
 from fractions import Fraction
 
-from tests.jacobi_check import parse_rational, common, count_above, is_zero, round_away, check_root
+from tests.jacobi_check import parse_rational, common, count_above, is_zero, round_away, check_root, check_output
 
 
 class CheckerSelfTest(unittest.TestCase):
@@ -58,6 +58,32 @@ class CheckerSelfTest(unittest.TestCase):
         # the smallest zero of Legendre P_3 is -0.7745966692...
         self.assertEqual(check_root(3, Fraction(0), Fraction(0), 2, '-0.7745966692', '5e-11', 10), [])
         self.assertTrue(check_root(3, Fraction(0), Fraction(0), 2, '-0.7745966691', '5e-11', 10))
+
+    def test_check_root_requires_stdout_decimal_format(self):
+        # The largest P_2^(0,1) zero is (1 + sqrt(6))/5: at d=1 its text must be 0.7.
+        self.assertEqual(check_root(2, Fraction(0), Fraction(1), 0, '0.7', '0.02', 1), [])
+        self.assertTrue(check_root(2, Fraction(0), Fraction(1), 0, '0.69', '0.001', 1))
+        for value in ('0.69', '0.70', '0', '.7', '0.', '+0.7', '00.7', '7e-1', ' 0.7', '0.7 ', 'bad'):
+            with self.subTest(value=value):
+                self.assertTrue(check_root(2, Fraction(0), Fraction(1), 0, value, '0.02', 1))
+        self.assertEqual(check_root(3, Fraction(0), Fraction(0), 1, '0.0', '0.01', 1), [])
+        self.assertTrue(check_root(3, Fraction(0), Fraction(0), 1, '-0.0', '0.01', 1))
+
+    def test_check_output_requires_all_indices_in_order(self):
+        # P_2^(7/10,-1/2) has exact roots 1/4 and -23/28.
+        roots = [(0, '0.3', '0.05'), (1, '-0.8', '0.03')]
+        self.assertEqual(check_output(2, Fraction(7, 10), Fraction(-1, 2), roots, 1), [])
+        for invalid in ([], roots[:1], roots[1:], roots[::-1], [roots[0], roots[0]]):
+            with self.subTest(roots=invalid):
+                self.assertTrue(check_output(2, Fraction(7, 10), Fraction(-1, 2), invalid, 1))
+
+    def test_check_output_preserves_symmetric_and_single_root_modes(self):
+        self.assertEqual(check_output(2, Fraction(13, 2), Fraction(13, 2), [(0, '0.3', '0.05')], 1), [])
+        single = [(1, '-0.8', '0.03')]
+        self.assertEqual(check_output(2, Fraction(7, 10), Fraction(-1, 2), single, 1, expected_indices=[1]), [])
+        for invalid in ([], [(0, '0.3', '0.05')], single + single, [(2, '-0.8', '0.03')]):
+            with self.subTest(roots=invalid):
+                self.assertTrue(check_output(2, Fraction(7, 10), Fraction(-1, 2), invalid, 1, expected_indices=[1]))
 
 
 if __name__ == '__main__':

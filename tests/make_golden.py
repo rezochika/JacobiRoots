@@ -32,7 +32,7 @@ def record(name, args):
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / 'roots.txt'
         rc, so, se = run(*args, '-o', str(out)) if name == 'legendre_n10_d30' else run(*args)
-        text = 'rc=%d\n--- stdout ---\n%s--- stderr ---\n%s' % (rc, normalize(so), se)
+        text = 'rc=%d\n--- stdout ---\n%s--- stderr ---\n%s' % (rc, normalize(so), normalize(se))
         if out.exists():
             text += '--- file ---\n' + out.read_text(encoding='utf-8')
     return text

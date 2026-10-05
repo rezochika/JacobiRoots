@@ -1,0 +1,83 @@
+{
+  "generated_utc": "2026-10-05T20:06:39.051616+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "python": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "checks": [
+    {
+      "command": [
+        "C:\\Program Files\\JetBrains\\CLion 2026.2.3\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+        "--build",
+        "cmake-build-release"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5502645999999913,
+      "stdout": "[0/1] Re-running CMake...\n-- Configuring done (0.4s)\n-- Generating done (0.0s)\n-- Build files have been written to: C:/Users/rezoc/CLionProjects/JacobiRoots/cmake-build-release\nninja: no work to do.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Program Files\\JetBrains\\CLion 2026.2.3\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+        "--build",
+        "cmake-build-debug"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.04156749999992826,
+      "stdout": "ninja: no work to do.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Program Files\\JetBrains\\CLion 2026.2.3\\bin\\mingw\\bin\\g++.exe",
+        "-std=c++20",
+        "-municode",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Wshadow",
+        "-Wconversion",
+        "-Wno-sign-conversion",
+        "-fsyntax-only",
+        "main.cpp"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.259596399999964,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Program Files\\JetBrains\\CLion 2026.2.3\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+        "--test-dir",
+        "cmake-build-release",
+        "--output-on-failure",
+        "-V"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 14.27203469999995,
+      "stdout": "UpdateCTestConfiguration  from :C:/Users/rezoc/CLionProjects/JacobiRoots/cmake-build-release/DartConfiguration.tcl\nParse Config file:C:/Users/rezoc/CLionProjects/JacobiRoots/cmake-build-release/DartConfiguration.tcl\nTest project C:/Users/rezoc/CLionProjects/JacobiRoots/cmake-build-release\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 1\n    Start 1: jacobi_regression\n\n1: Test command: C:\\Python314\\python.exe \"-m\" \"unittest\" \"discover\" \"-s\" \"tests\" \"-t\" \".\" \"-v\"\n1: Working Directory: C:/Users/rezoc/CLionProjects/JacobiRoots\n1: Environment variables: \n1:  JACOBI_EXE=C:/Users/rezoc/CLionProjects/JacobiRoots/cmake-build-release/JacobiRoots.exe\n1: Test timeout computed to be: 1200\n1: test_check_output_preserves_symmetric_and_single_root_modes (tests.test_checker.CheckerSelfTest.test_check_output_preserves_symmetric_and_single_root_modes) ... ok\n1: test_check_output_requires_all_indices_in_order (tests.test_checker.CheckerSelfTest.test_check_output_requires_all_indices_in_order) ... ok\n1: test_check_root_accepts_correct_line (tests.test_checker.CheckerSelfTest.test_check_root_accepts_correct_line) ... ok\n1: test_check_root_negative_zero (tests.test_checker.CheckerSelfTest.test_check_root_negative_zero) ... ok\n1: test_check_root_rejects_wrong_digit_index_and_radius (tests.test_checker.CheckerSelfTest.test_check_root_rejects_wrong_digit_index_and_radius) ... ok\n1: test_check_root_requires_stdout_decimal_format (tests.test_checker.CheckerSelfTest.test_check_root_requires_stdout_decimal_format) ... ok\n1: test_common_denominator (tests.test_checker.CheckerSelfTest.test_common_denominator) ... ok\n1: test_legendre_counts (tests.test_checker.CheckerSelfTest.test_legendre_counts) ... ok\n1: test_p1_zero_is_exact (tests.test_checker.CheckerSelfTest.test_p1_zero_is_exact) ... ok\n1: test_parse_rational (tests.test_checker.CheckerSelfTest.test_parse_rational) ... ok\n1: test_round_away (tests.test_checker.CheckerSelfTest.test_round_away) ... ok\n1: test_special_sums (tests.test_checker.CheckerSelfTest.test_special_sums) ... ok\n1: test_b_default_is_alpha_and_symmetric_summary_has_no_b (tests.test_cli.CommandLine.test_b_default_is_alpha_and_symmetric_summary_has_no_b) ... ok\n1: test_b_errors (tests.test_cli.CommandLine.test_b_errors) ... ok\n1: test_b_is_canonical (tests.test_cli.CommandLine.test_b_is_canonical) ... ok\n1: test_b_only (tests.test_cli.CommandLine.test_b_only) ... ok\n1: test_k_range_general (tests.test_cli.CommandLine.test_k_range_general) ... ok\n1: test_k_range_symmetric_unchanged (tests.test_cli.CommandLine.test_k_range_symmetric_unchanged) ... ok\n1: test_negative_values_in_output_and_file (tests.test_cli.CommandLine.test_negative_values_in_output_and_file) ... ok\n1: test_usage_mentions_b (tests.test_cli.CommandLine.test_usage_mentions_b) ... ok\n1: test_all_roots_grid (tests.test_general.GeneralCase.test_all_roots_grid) ... ok\n1: test_chebyshev_third_and_fourth_kind (tests.test_general.GeneralCase.test_chebyshev_third_and_fourth_kind) ... ok\n1: test_exact_signed_rounding_ties (tests.test_general.GeneralCase.test_exact_signed_rounding_ties) ... ok\n1: test_extreme_parameters (tests.test_general.GeneralCase.test_extreme_parameters) ... ok\n1: test_general_hundred_digits (tests.test_general.GeneralCase.test_general_hundred_digits) ... ok\n1: test_larger_n (tests.test_general.GeneralCase.test_larger_n) ... ok\n1: test_reflection (tests.test_general.GeneralCase.test_reflection) ... ok\n1: test_single_root_grid (tests.test_general.GeneralCase.test_single_root_grid) ... ok\n1: test_explicit_executable_takes_precedence (tests.test_harness.ExecutableDiscovery.test_explicit_executable_takes_precedence) ... ok\n1: test_native_build_layouts (tests.test_harness.ExecutableDiscovery.test_native_build_layouts) ... ok\n1: test_wrong_order_limit_is_not_normalized (tests.test_harness.ExecutableDiscovery.test_wrong_order_limit_is_not_normalized) ... ok\n1: test_b_equal_to_a_is_the_symmetric_case (tests.test_symmetric.SymmetricRegression.test_b_equal_to_a_is_the_symmetric_case) ... ok\n1: test_golden_outputs (tests.test_symmetric.SymmetricRegression.test_golden_outputs) ... ok\n1: test_accepts_independently_known_quadratic_roots (tests.test_verification.AdversarialVerifierSelfTest.test_accepts_independently_known_quadratic_roots) ... ok\n1: test_classical_polynomials_from_direct_expansion (tests.test_verification.AdversarialVerifierSelfTest.test_classical_polynomials_from_direct_expansion) ... ok\n1: test_constructed_ties_are_exact_and_round_away (tests.test_verification.AdversarialVerifierSelfTest.test_constructed_ties_are_exact_and_round_away) ... ok\n1: test_mutations_are_rejected (tests.test_verification.AdversarialVerifierSelfTest.test_mutations_are_rejected) ... ok\n1: test_rounding_to_zero_has_open_tie_endpoints (tests.test_verification.AdversarialVerifierSelfTest.test_rounding_to_zero_has_open_tie_endpoints) ... ok\n1: test_sturm_strict_counts_and_zero_endpoint (tests.test_verification.AdversarialVerifierSelfTest.test_sturm_strict_counts_and_zero_endpoint) ... ok\n1: test_regression_uses_relative_wall_time (tests.test_verification.BenchmarkSelfTest.test_regression_uses_relative_wall_time) ... ok\n1: test_selection_excludes_the_first_warmup_run (tests.test_verification.BenchmarkSelfTest.test_selection_excludes_the_first_warmup_run) ... ok\n1: \n1: ----------------------------------------------------------------------\n1: Ran 41 tests in 13.864s\n1: \n1: OK\n1/1 Test #1: jacobi_regression ................   Passed   14.23 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =  14.24 sec\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots\\cmake-build-debug\\JacobiRoots.exe",
+        "-n",
+        "6",
+        "-b",
+        "1",
+        "-d",
+        "10"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.07481029999985367,
+      "stdout": "root[0] = 0.9413671457  radius <= 1.96e-11\nroot[1] = 0.7038428007  radius <= 3.70e-11\nroot[2] = 0.3260306194  radius <= 3.77e-11\nroot[3] = -0.1173430375  radius <= 4.32e-11\nroot[4] = -0.5384677241  radius <= 3.99e-11\nroot[5] = -0.8538913426  radius <= 3.95e-11\nn=6 a=0 b=1 digits=10 bits=66 B=130 roots=6 max_newton_steps=2 max_radius<=4.32e-11 newton=0.00s certificate=0.00s COMPLETE_ENCLOSURE\n",
+      "stderr": ""
+    }
+  ],
+  "executable": {
+    "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots\\cmake-build-release\\JacobiRoots.exe",
+    "sha256": "9314c2d2c6a65a393417bc1cd69ebb0d2345dd29ce286eda6baac2c7808a798c"
+  },
+  "passed": true
+}

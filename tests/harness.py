@@ -1,5 +1,6 @@
 """Run the JacobiRoots executable and parse its output."""
 import os
+import ctypes
 import pathlib
 import re
 import subprocess
@@ -11,10 +12,12 @@ def exe():
     p = os.environ.get('JACOBI_EXE')
     if p:
         return p
-    for c in (ROOT / 'cmake-build-release' / 'JacobiRoots.exe', ROOT / 'cmake-build-release' / 'JacobiRoots',
-              ROOT / 'cmake-build-debug' / 'JacobiRoots.exe', ROOT / 'build' / 'JacobiRoots'):
-        if c.exists():
-            return str(c)
+    for build in ('cmake-build-release', 'cmake-build-debug', 'build'):
+        for config in ('', 'Release', 'Debug', 'RelWithDebInfo', 'MinSizeRel'):
+            for name in ('JacobiRoots.exe', 'JacobiRoots'):
+                candidate = ROOT / build / config / name
+                if candidate.is_file():
+                    return str(candidate)
     raise RuntimeError('JacobiRoots executable not found; build it or set JACOBI_EXE')
 
 
@@ -45,5 +48,11 @@ def parse(stdout):
 
 
 def normalize(text):
-    """Blanks the timing fields so outputs can be compared exactly."""
+    """Blanks timings and the native C long limit for portable golden records.
+
+    Only the correct native limit is replaced, so a wrong range diagnostic still fails.
+    """
+    n_max = ((1 << (8 * ctypes.sizeof(ctypes.c_long) - 1)) - 1) // 4
+    text = text.replace('-n expects an integer in [2, %d]' % n_max,
+                        '-n expects an integer in [2, <N_MAX>]')
     return re.sub(r'newton=\d+\.\d+s certificate=\d+\.\d+s', 'newton=Ts certificate=Ts', text)

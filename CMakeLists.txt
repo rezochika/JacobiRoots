@@ -28,6 +28,22 @@ add_executable(JacobiRoots main.cpp)
 target_include_directories(JacobiRoots PRIVATE ${MPFR_INCLUDE_DIR} ${GMP_INCLUDE_DIR})
 target_link_libraries(JacobiRoots PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY})   # mpfr before gmp
 
+# Run the Python regression suite against this build, including multi-config output layouts.
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 3.9 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME jacobi_regression
+            COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests -t . -v)
+        set_tests_properties(jacobi_regression PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            ENVIRONMENT "JACOBI_EXE=$<TARGET_FILE:JacobiRoots>"
+            TIMEOUT 1200)
+    else()
+        message(STATUS "Python 3.9+ not found: regression tests are unavailable (set Python3_EXECUTABLE to enable them)")
+    endif()
+endif()
+
 # MinGW: wmain with UTF-16 arguments (-municode); bake the GCC runtimes into the exe and keep the one remaining
 # runtime DLL next to it, so the program also runs outside CLion (plain terminal, Explorer).  The DLL is restored
 # by every build of the target in the default and CMAKE_RUNTIME_OUTPUT_DIRECTORY[_<CONFIG>] layouts (single- and

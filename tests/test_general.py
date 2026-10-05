@@ -17,13 +17,21 @@ def certified(args):
 
 
 class GeneralCase(unittest.TestCase):
-    def check(self, a, b, n, d, extra=()):
-        rc, roots, summary, status, se = certified(['-n', n, '-a', a, '-b', b, '-d', d, *extra])
+    def check(self, a, b, n, d, k=None):
+        args = ['-n', n, '-a', a, '-b', b, '-d', d]
+        if k is not None:
+            args += ['-k', k]
+        rc, roots, summary, status, se = certified(args)
         self.assertEqual(rc, 0, se)
-        self.assertIn(status, ('COMPLETE_ENCLOSURE', 'ISOLATED_BY_STURM'))
+        expected = list(range(n)) if k is None else [k]
+        self.assertEqual([r[0] for r in roots], expected)
+        self.assertEqual(status, 'COMPLETE_ENCLOSURE' if k is None else 'ISOLATED_BY_STURM')
         self.assertEqual(summary['a'], str(parse_rational(a)))
         self.assertEqual(summary['b'], str(parse_rational(b)))
-        self.assertEqual(check_output(n, parse_rational(a), parse_rational(b), roots, d), [])
+        self.assertEqual(summary['n'], str(n))
+        self.assertEqual(summary['roots'], str(len(expected)))
+        self.assertEqual(summary['digits'], str(d))
+        self.assertEqual(check_output(n, parse_rational(a), parse_rational(b), roots, d, expected_indices=expected), [])
         return roots, summary
 
     def test_all_roots_grid(self):
@@ -32,10 +40,7 @@ class GeneralCase(unittest.TestCase):
             for n in (2, 3, 4, 7, 10, 25, 64):
                 for d in (1, 5, 20, 60):
                     with self.subTest(a=a, b=b, n=n, d=d):
-                        roots, summary = self.check(a, b, n, d)
-                        self.assertEqual(len(roots), n)
-                        self.assertEqual([r[0] for r in roots], list(range(n)))
-                        self.assertEqual(summary['roots'], str(n))
+                        self.check(a, b, n, d)
 
     def test_single_root_grid(self):
         for pair in PAIRS:
@@ -43,13 +48,25 @@ class GeneralCase(unittest.TestCase):
             for n in (3, 10, 64):
                 for k in (0, n // 2, n - 1):
                     with self.subTest(a=a, b=b, n=n, k=k):
-                        roots, summary = self.check(a, b, n, 30, ['-k', k])
-                        self.assertEqual([r[0] for r in roots], [k])
+                        self.check(a, b, n, 30, k=k)
 
     def test_larger_n(self):
         self.check('7/3', '-1/4', 300, 10)
-        self.check('-99/100', '5', 2000, 5, ['-k', '0'])
-        self.check('0', '1000', 2000, 5, ['-k', '1999'])
+        self.check('-99/100', '5', 2000, 5, k=0)
+        self.check('0', '1000', 2000, 5, k=1999)
+
+    def test_exact_signed_rounding_ties(self):
+        # P_2^(7/10,-1/2) is proportional to (4x - 1)(28x + 23), so its largest zero is exactly 1/4.
+        # Reflection makes the smallest zero -1/4; at d=1 both ties must round away from zero.
+        for a, b, k, value in (('7/10', '-1/2', 0, '0.3'), ('-1/2', '7/10', 1, '-0.3')):
+            with self.subTest(a=a, b=b):
+                roots, _ = self.check(a, b, 2, 1)
+                self.assertEqual(roots[k][1], value)
+                roots, _ = self.check(a, b, 2, 1, k=k)
+                self.assertEqual(roots[0][1], value)
+
+    def test_general_hundred_digits(self):
+        self.check('7/3', '-1/4', 7, 100)
 
     def test_extreme_parameters(self):
         # zeros clustered within about 1/alpha of -1 or +1, and parameters within 10^-700 of -1 (used to hang)
@@ -59,9 +76,8 @@ class GeneralCase(unittest.TestCase):
         for a, b, n, d in ((str(big), '0', 6, 30), ('0', str(big), 6, 30), (str(10 ** 400), '1', 4, 10),
                            ('0', near, 4, 10), (near, '5', 9, 12), (both[0], both[1], 4, 10)):   # both: b_2 tiny
             with self.subTest(a=a[:12], b=b[:12], n=n):
-                roots, _ = self.check(a, b, n, d)
-                self.assertEqual(len(roots), n)
-        self.check(str(big), '-1/2', 50, 20, ['-k', '7'])
+                self.check(a, b, n, d)
+        self.check(str(big), '-1/2', 50, 20, k=7)
 
     def test_reflection(self):
         # P_n^(a,b)(-x) = (-1)^n P_n^(b,a)(x): the zeros of (b,a) are the negatives of those of (a,b), so the printed
@@ -70,10 +86,8 @@ class GeneralCase(unittest.TestCase):
             a, b = pair.split()
             for n, d in ((7, 30), (10, 1), (64, 12)):
                 with self.subTest(a=a, b=b, n=n, d=d):
-                    _, r1, _, _, _ = certified(['-n', n, '-a', a, '-b', b, '-d', d])
-                    _, r2, _, _, _ = certified(['-n', n, '-a', b, '-b', a, '-d', d])
-                    self.assertEqual(len(r1), n)
-                    self.assertEqual(len(r2), n)
+                    r1, _ = self.check(a, b, n, d)
+                    r2, _ = self.check(b, a, n, d)
                     for l in range(n):
                         v1 = r1[l][1]
                         v2 = r2[n - 1 - l][1]

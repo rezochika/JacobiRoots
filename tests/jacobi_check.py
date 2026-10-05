@@ -6,6 +6,7 @@ integers, so the sign changes of T_0..T_n count the zeros of P_n above x, and T_
 """
 from fractions import Fraction
 from math import lcm
+import re
 
 
 def parse_rational(s):
@@ -79,10 +80,14 @@ def check_root(n, alpha, beta, l, value, radius, d):
 
     Returns a list of failure descriptions (empty when the line is correct):
       1. the l-th largest zero z_l (l = 0 largest) lies in [value - radius, value + radius];
-      2. value is z_l correctly rounded half away from zero to d decimals.
+      2. value has exactly d decimals and is z_l correctly rounded half away from zero.
     """
-    A, B, Q = common(alpha, beta)
+    if re.fullmatch(r'-?(?:0|[1-9][0-9]*)\.[0-9]{%d}' % d, value) is None:
+        return ['%r must be a decimal with exactly %d fractional digits' % (value, d)]
     X = Fraction(value)
+    if X == 0 and value.startswith('-'):
+        return ['zero must be printed without a minus sign']
+    A, B, Q = common(alpha, beta)
     r = Fraction(radius)
     fails = []
     if count_at_least(n, A, B, Q, X - r) < l + 1 or count_above(n, A, B, Q, X + r) > l:
@@ -99,9 +104,17 @@ def check_root(n, alpha, beta, l, value, radius, d):
     return fails
 
 
-def check_output(n, alpha, beta, roots, d):
-    """Checks every parsed root line; returns all failures."""
+def check_output(n, alpha, beta, roots, d, expected_indices=None):
+    """Checks parsed roots and their labels; single-root runs must supply expected_indices.
+
+    The default is every positive root in symmetric mode, or every root in general mode.
+    """
+    roots = list(roots)
+    expected = list(range(n // 2 if alpha == beta else n)) if expected_indices is None else list(expected_indices)
+    indices = [root[0] for root in roots]
     fails = []
+    if not roots or indices != expected:
+        fails.append('root indices %s do not match expected %s' % (indices, expected))
     for l, value, radius in roots:
         fails += check_root(n, alpha, beta, l, value, radius, d)
     return fails

@@ -193,6 +193,20 @@ certificate).
   rounded to d+5 digits, not a certified correctly rounded zero. Its radius bounds
   |value − zero|.
 
+*Audit follow-up, 2026-10-06:*
+- Golden comparisons replace only the correct native `long` order limit with `<N_MAX>`;
+  this makes the Linux-generated invalid-order fixture portable to Windows without
+  accepting an incorrect diagnostic limit. All other golden fields remain exact except timings.
+- The exact recurrence checker validates the decimal format and the complete ordered
+  root-index list. General tests verify counts and summary fields for every all-roots and
+  single-root run, and retain signed exact ties and a general 100-digit case.
+- CTest runs the suite against its own target executable. The harness also discovers
+  Windows, POSIX and multi-config CMake build layouts.
+- [Repeatable verification](../../verification.md) describes the retained independent
+  explicit-polynomial/Sturm verifier, benchmark runner and saved audit reports. The original
+  approximately 42,000-run verification remains a historical execution report; the new
+  deterministic runner records its own coverage and results.
+
 ## Non-goals
 
 - No exact-start special cases for the Chebyshev 3rd/4th kinds in the program (they are

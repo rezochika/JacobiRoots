@@ -1311,6 +1311,13 @@ git commit -m "Support general Jacobi polynomials: -b beta, all n zeros, general
 
 ### Task 10: Verification and hand-off
 
+Execution notes: the original implementation used Linux CMake/GCC in place of the
+Windows/CLion commands below and pushed `claude/kind-einstein-avzmxs`. Windows builds,
+portable goldens, CTest registration and retained verification tools were added in the
+2026-10-06 audit follow-up. See [repeatable verification](../../verification.md) for
+current commands and saved results. The checked steps record completion with these
+documented adaptations.
+
 **Files:**
 - Modify: `docs/superpowers/specs/2026-09-25-general-jacobi-design.md` (only if the implementation deviated)
 
@@ -1332,7 +1339,7 @@ Expected: builds without warnings; `cmake-build-debug/JacobiRoots.exe -n 6 -b 1 
 - [x] **Step 3: Adversarial verification workflow**
 
 Run the same kind of workflow as in the earlier rounds (two independent verifiers with skeptics):
-(a) numerics — a separately written exact checker (C++/GMP or Python; `tests/jacobi_check.py` may only be used as a cross-check) over a wide (α, β, n, d) grid, reflection, closed forms, and exact ties: for n = 1 the zero is (β−α)/(α+β+2), so α = 0, β = 2/3 gives the zero 1/4, a tie at d = 1 that must print `0.3`, and α = 2/3, β = 0 gives −1/4, which must print `-0.3`;
+(a) numerics — a separately written exact checker (C++/GMP or Python; `tests/jacobi_check.py` may only be used as a cross-check) over a wide (α, β, n, d) grid, reflection, closed forms, and exact ties. Use supported orders (`-n` ≥ 2): for n = 2, α = 7/10 and β = −1/2, the zeros are exactly 1/4 and −23/28, so at d = 1 `root[0]` must print `0.3`. With α and β exchanged, `root[1]` is −1/4 and must print `-0.3`. Check both all-roots and `-k` modes;
 (b) code review of the diff for rigor: rounding directions with the diagonal, sign handling of negative centres, the `-k` range and the summary line.
 Fix anything confirmed, re-run the test suite, commit.
 

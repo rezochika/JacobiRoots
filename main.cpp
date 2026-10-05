@@ -309,8 +309,9 @@ struct Newton {
         mpfr_clears(twos, sh, R0, R1, R2, D0, D1, D2, t, (mpfr_ptr)0);
     }
 
-    // full-precision iteration on s (precision T).  Stops once |c| < 2^-(T/2 + bitlen(n) + 4), after which the
-    // error K c^2 (K <~ n^2) is below 2^-(T+4), or when the corrections stop shrinking (rounding level).
+    // full-precision iteration on s (precision T).  Stops once |c| < 2^-(T/2 + bitlen(n) + 4), or when the
+    // corrections stop shrinking (rounding level). This is a convergence heuristic: clustered zeros can make
+    // the local quadratic error constant much larger than n^2. The residual certificate verifies the result.
     int refine(mpfr_t s) {
         int steps = 0;
         mpfr_t c; mpfr_init2(c, T);
