@@ -493,7 +493,7 @@ static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
 }
 
 // ---------------------------------------------------------------- roots and their decimal output
-struct Root {                           // one positive zero: candidate x, certified center c, radius rho, printed X
+struct Root {                           // one zero: candidate x, certified center c, radius rho, printed X
     mpfr_t x; mpq_t c, rho; mpz_t X;    // X / 10^d is the printed value
     Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); mpz_init(X); }
     ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); mpz_clear(X); }
@@ -507,11 +507,12 @@ static void certify_root(const Coeffs& co, Root& r, unsigned long B) {
     mpz_clear(M);
 }
 
-// floor(x 10^D + 1/2), pw = 10^D
+// sign(x) floor(|x| 10^D + 1/2): rounding half away from zero; pw = 10^D
 static void round_scaled(mpz_t out, const mpq_t x, const mpz_t pw) {
     mpz_t t, d2; mpz_inits(t, d2, NULL);
-    mpz_mul(t, mpq_numref(x), pw); mpz_mul_2exp(t, t, 1); mpz_add(t, t, mpq_denref(x));
+    mpz_mul(t, mpq_numref(x), pw); mpz_abs(t, t); mpz_mul_2exp(t, t, 1); mpz_add(t, t, mpq_denref(x));
     mpz_mul_2exp(d2, mpq_denref(x), 1); mpz_fdiv_q(out, t, d2);
+    if (mpq_sgn(x) < 0) mpz_neg(out, out);
     mpz_clears(t, d2, NULL);
 }
 
@@ -529,7 +530,8 @@ static bool digits_certified(Root& r, const mpz_t pw, mpz_t lo, bool* tie) {
 }
 
 // Decides a rounding tie t = (lo + 1/2) / 10^D inside the enclosure of root l (whose index is proven): Sturm counts at t
-// in interval arithmetic, then exact integer counts.  Sets r.X to the correctly rounded (half-up) value if decided.
+// in interval arithmetic, then exact integer counts.  Sets r.X to the correctly rounded (half away from zero) value
+// if decided.
 static bool resolve_tie(const Coeffs& co, long l, Root& r, const mpz_t pw, const mpz_t lo) {
     long n = co.n;
     mpq_t t; mpq_init(t);
@@ -542,7 +544,10 @@ static bool resolve_tie(const Coeffs& co, long l, Root& r, const mpz_t pw, const
     }
     if (above < 0) above = exact_count(co, t, &zero);     // undecided: t may be the zero itself
     bool decided = above >= 0;
-    if (decided) { mpz_set(r.X, lo); if (zero || above > l) mpz_add_ui(r.X, r.X, 1); }   // lambda_l >= t rounds up
+    if (decided) {                                             // lambda_l > t rounds up; lambda_l = t rounds away from zero
+        mpz_set(r.X, lo);
+        if (above > l || (zero && mpz_sgn(lo) >= 0)) mpz_add_ui(r.X, r.X, 1);
+    }
     mpq_clear(t);
     return decided;
 }
