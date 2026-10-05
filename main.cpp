@@ -1,24 +1,27 @@
-// main.cpp -- Certified zeros of symmetric Jacobi polynomials P_n^{(a,a)}, a = p/q > -1.
+// main.cpp -- Certified zeros of Jacobi polynomials P_n^{(alpha,beta)}, alpha, beta > -1 rational.
 //
 // Method (unchanged since the 2009 program): the zeros are the eigenvalues of the tridiagonal
-// recurrence matrix J_n; Newton's iteration is applied to its characteristic polynomial
-// Q_n(s) = det(s I - J_n), evaluated with its derivative by the three-term determinant recurrence
-// (rescaled: R_i = 2^i Q_i).  Optimizations: precision doubling, exact Chebyshev starts.
-// Start values: a double-precision Newton iteration safeguarded by Sturm counts (the number of
-// negative pivots of s I - J_n is the number of eigenvalues above s), so that for every a the
-// iteration for root l converges to root l and not to a neighbouring zero.
+// Jacobi matrix J_n (diagonal a_k, off-diagonal b_k; a_k = 0 for alpha = beta); Newton's iteration
+// is applied to its characteristic polynomial Q_n(s) = det(s I - J_n), evaluated with its derivative
+// by the three-term determinant recurrence (rescaled: R_i = 2^i Q_i).  Optimizations: precision
+// doubling, exact Chebyshev starts.  Start values: a double-precision Newton iteration safeguarded by
+// Sturm counts (the number of negative pivots of s I - J_n is the number of eigenvalues above s), so
+// that for every alpha, beta the iteration for root l converges to root l and not to a neighbouring zero.
 //
-// Certificate (a posteriori, exact): for the symmetric J_n with off-diagonals b_i = sqrt(nu_{i+2}),
+// Certificate (a posteriori, exact): for the symmetric tridiagonal J_n,
 // any vector v != 0 and any mu satisfy  min_j |lambda_j(J_n) - mu| <= ||J_n v - mu v||_2 / ||v||_2.
 // v is the floating-point eigenvector recurrence at mu, truncated to B bits (so it is an exactly
 // known rational vector); the residual is evaluated in GMP integers with outward-rounded square
-// roots.  Completeness: n disjoint sets each containing an eigenvalue of an n x n matrix.
-// Single-root mode (-k) certifies one zero and proves its index: for a = 0 by Bruns' isolation
+// roots.  Completeness: n disjoint sets each containing an eigenvalue of an n x n matrix (alpha = beta:
+// the n/2 positive enclosures and their mirror images).
+// Single-root mode (-k) certifies one zero and proves its index: for alpha = beta = 0 by Bruns' isolation
 // inequality (2k+1)pi/(2n+1) < theta_k < (2k+2)pi/(2n+1) (inner bounds, directed rounding), otherwise
 // (or if Bruns fails) by Sturm counts in outward-rounded interval arithmetic just outside the enclosure.
+// Completeness for alpha != beta: n pairwise disjoint enclosures, in decreasing order, hold the n distinct
+// eigenvalues.
 // Digits: a root is certified only if its whole enclosure rounds to the same d-digit decimal, so the
-// printed value is the correctly rounded (half-up) zero; an enclosure containing one rounding tie is
-// decided by a Sturm count at the tie (exact integer arithmetic if need be).  Roots failing a check
+// printed value is the correctly rounded (half away from zero) zero; an enclosure containing one rounding
+// tie is decided by a Sturm count at the tie (exact integer arithmetic if need be).  Roots failing a check
 // are recomputed with more precision (at most 3 times, not with a fixed -B).  The printed radius
 // bounds |printed value - zero|.
 //
@@ -26,9 +29,10 @@
 //         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
 //         unless linked with -static-libgcc -static-libstdc++ next to a copy of libwinpthread-1.dll, as the
 //         CMake build does)
-// Usage:  JacobiRoots -n N [-a P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]
-//   -n  polynomial order            -a  parameter a > -1: integer, fraction P/Q or decimal (default 0)
-//   -d  target decimal digits (100)  -B  fixed-point bits of the certificate (default: target bits + 64)
+// Usage:  JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]
+//   -n  polynomial order                -a  alpha > -1: integer, fraction P/Q or decimal (default 0)
+//   -b  beta  > -1, same syntax (default: beta = alpha; then only the positive zeros are computed, by symmetry)
+//   -d  target decimal digits (100)     -B  fixed-point bits of the certificate (default: target bits + 64)
 //   -k  certify only the root with index k (0 = largest)      -q  summary only     -o  write roots to file
 // Exit status: 0 certified, 1 not certified, 2 invalid arguments, output error or out of memory.
 
@@ -744,14 +748,14 @@ static bool parse_rational(const char* str, mpq_t a) {
 }
 
 static int usage(const char* prog) {
-    errorf("usage: %s -n N [-a P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n", prog);
+    errorf("usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n", prog);
     return 2;
 }
 
 // ---------------------------------------------------------------- main
 static int run(int argc, char** argv) {
     long n = 100, k = -1, digits = 100, Bopt = 0; bool quiet = false; const char* outfile = NULL;
-    const char* astr = "0";
+    const char* astr = "0"; const char* bstr = NULL;
     const long N_MAX = LONG_MAX / 4, D_MAX = 100000000, B_MAX = 400000000;   // keeps 2n+1, precisions, 2B in range
     for (int i = 1; i < argc; i++) {
         const char* opt = argv[i];
@@ -760,21 +764,27 @@ static int run(int argc, char** argv) {
         const char* val = argv[++i];
         if      (!strcmp(opt, "-n")) { if (!get_long(opt, val, 2, N_MAX, &n)) return 2; }
         else if (!strcmp(opt, "-a")) astr = val;
+        else if (!strcmp(opt, "-b")) bstr = val;
         else if (!strcmp(opt, "-d")) { if (!get_long(opt, val, 1, D_MAX, &digits)) return 2; }
         else if (!strcmp(opt, "-B")) { if (!get_long(opt, val, 1, B_MAX, &Bopt)) return 2; }
         else if (!strcmp(opt, "-k")) { if (!get_long(opt, val, 0, LONG_MAX, &k)) return 2; }
         else if (!strcmp(opt, "-o")) outfile = val;
         else return usage(argv[0]);
     }
-    long m = n / 2;
-    if (k >= m) { errorf("-k must be in [0, %ld)\n", m); return 2; }
-    mpq_t aq; mpq_init(aq);
-    bool parsed = parse_rational(astr, aq);
-    if (!parsed || mpq_cmp_si(aq, -1, 1) <= 0) {
-        if (!parsed) errorf("-a: cannot read '%s' (use an integer, a fraction P/Q or a decimal)\n", astr);
-        else         errorf("-a must be > -1, got '%s'\n", astr);
-        mpq_clear(aq); return 2;
+    mpq_t aq, bq; mpq_inits(aq, bq, NULL);
+    for (int which = 0; which < 2; which++) {                        // alpha, then beta (beta = alpha if not given)
+        const char* opt = which == 0 ? "-a" : "-b"; const char* str = which == 0 ? astr : bstr; mpq_ptr v = which == 0 ? aq : bq;
+        if (which == 1 && !bstr) { mpq_set(bq, aq); break; }
+        bool parsed = parse_rational(str, v);
+        if (!parsed || mpq_cmp_si(v, -1, 1) <= 0) {
+            if (!parsed) errorf("%s: cannot read '%s' (use an integer, a fraction P/Q or a decimal)\n", opt, str);
+            else         errorf("%s must be > -1, got '%s'\n", opt, str);
+            mpq_clears(aq, bq, NULL); return 2;
+        }
     }
+    Coeffs co(n, aq, bq);                                            // symmetric: alpha = beta, positive zeros only
+    long m = co.symmetric ? n / 2 : n;
+    if (k >= m) { errorf("-k must be in [0, %ld)\n", m); mpq_clears(aq, bq, NULL); return 2; }
     bool out_existed = false, out_special = false;
     if (outfile) {                                                   // fail now, not after the computation
         const char* why = NULL;
@@ -785,21 +795,22 @@ static int run(int argc, char** argv) {
         }
         else if (!valid_file_name(outfile)) why = "invalid file name";
         else if (!is_dir_utf8(parent_dir(outfile).c_str())) why = "no such directory";
-        if (why) { errorf("cannot write %s: %s\n", outfile, why); mpq_clear(aq); return 2; }
+        if (why) { errorf("cannot write %s: %s\n", outfile, why); mpq_clears(aq, bq, NULL); return 2; }
     }
-    std::string acanon(mpz_sizeinbase(mpq_numref(aq), 10) + mpz_sizeinbase(mpq_denref(aq), 10) + 3, '\0');
-    mpq_get_str(&acanon[0], 10, aq); acanon.resize(strlen(acanon.c_str()));
-    mpq_t bq; mpq_init(bq); mpq_set(bq, aq);                          // beta = alpha (symmetric) for now
+    auto canon = [](const mpq_t v) {
+        std::string s(mpz_sizeinbase(mpq_numref(v), 10) + mpz_sizeinbase(mpq_denref(v), 10) + 3, '\0');
+        mpq_get_str(&s[0], 10, v); s.resize(strlen(s.c_str())); return s;
+    };
+    std::string params = "a=" + canon(aq) + (co.symmetric ? "" : " b=" + canon(bq));
     double alpha = mpq_get_d(aq), beta = mpq_get_d(bq);
-    Coeffs co(n, aq, bq);
-    int cheb = 0;
-    if (mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
-    if (mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), 1) == 0) cheb = +1;
-    bool a_is_zero = mpq_sgn(aq) == 0;
+    int cheb = 0;                                                    // exact Chebyshev starts: alpha = beta = -1/2, 1/2
+    if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
+    if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), 1) == 0) cheb = +1;
+    bool a_is_zero = co.symmetric && mpq_sgn(aq) == 0;              // Legendre: Bruns' isolation available
     mpq_clears(aq, bq, NULL);
 
     // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart
-    mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil(digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n));
+    mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil((double)digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n));
     unsigned long B = Bopt > 0 ? (unsigned long)Bopt : (unsigned long)(T + 64);
     std::vector<long> idx;
     if (k >= 0) idx.push_back(k);
@@ -829,10 +840,10 @@ static int run(int argc, char** argv) {
     auto assess = [&]() {
         std::vector<char> mark(cnt, 0);
         if (k < 0) {
-            complete = true;   // candidates are in decreasing order of the root (index 0 largest)
+            complete = true;   // enclosures in decreasing order (index 0 largest), pairwise disjoint: n distinct eigenvalues
             for (size_t j = 0; j < cnt; j++) {
                 mpq_sub(x, roots[j].c, roots[j].rho);                                  // center - rho
-                if (mpq_sgn(x) <= 0) { complete = false; mark[j] = 1; }
+                if (co.symmetric && mpq_sgn(x) <= 0) { complete = false; mark[j] = 1; }   // positive zeros only
                 if (j + 1 < cnt) {                                                     // next (smaller) root
                     mpq_add(y, roots[j + 1].c, roots[j + 1].rho);                      // center' + rho'
                     if (mpq_cmp(y, x) >= 0) { complete = false; mark[j] = mark[j + 1] = 1; }
@@ -931,8 +942,8 @@ static int run(int argc, char** argv) {
     size_t n_raised = (size_t)std::count(raised.begin(), raised.end(), 1);
     if (n_raised > 0 && !quiet) errorf("note: %lu root(s) recomputed with up to %ld bits\n", (unsigned long)n_raised, (long)Tused);
     mpfr_set_q(rf, rmax, MPFR_RNDU);
-    mpfr_printf("n=%ld a=%s digits=%ld bits=%ld B=%lu roots=%lu max_newton_steps=%d max_radius<=%.2RUe "
-                "newton=%.2fs certificate=%.2fs %s\n", n, acanon.c_str(), digits, (long)Tused, Bused, (unsigned long)cnt,
+    mpfr_printf("n=%ld %s digits=%ld bits=%ld B=%lu roots=%lu max_newton_steps=%d max_radius<=%.2RUe "
+                "newton=%.2fs certificate=%.2fs %s\n", n, params.c_str(), digits, (long)Tused, Bused, (unsigned long)cnt,
                 *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert, status);
     if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
     for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
