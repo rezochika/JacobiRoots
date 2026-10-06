@@ -681,13 +681,15 @@ class Behaviour(unittest.TestCase):
         # mu_0 near 10^-2000 is in range, but K' (all-roots mode only) is beyond the cap; -k does not need K'
         big = '1' + '0' * 4000
         self.assertEqual(run('-n', '1300', '-a', big, '-w'), refused)
-        self.assertNotEqual(run('-n', '1300', '-a', big, '-k', '0', '-w', '-q')[0], 2)
+        rc, _, se = run('-n', '1300', '-a', big, '-k', '0', '-w', '-q')
+        self.assertNotEqual(rc, 2)
+        self.assertNotIn('out of range', se)
 
     def test_classical_mu0_is_fast_at_high_precision(self):
         # closed forms for integer and half-integer alpha, beta; MPFR's lnGamma would take about 40 s here
         for args in [('-a', '-1/2'), ('-a', '3', '-b', '1'), ('-a', '0', '-b', '-1/2')]:
             with self.subTest(args=args):
-                rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=20)
+                rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=5)
                 self.assertEqual(rc, 0, so)
 
 
@@ -753,7 +755,9 @@ In `main.cpp`, insert before the line `// --------------------------------------
 
 // weights, mu_0 and K' are kept within 2^(+-2^24): they are decided on exact rationals of about that many bits
 static const mpfr_exp_t W_EXP_MAX = (mpfr_exp_t)1 << 24;
-static bool exp_capped(mpfr_t x) { return mpfr_zero_p(x) || (mpfr_get_exp(x) <= W_EXP_MAX && mpfr_get_exp(x) >= -W_EXP_MAX); }
+static bool exp_capped(mpfr_t x) {                                   // NaN and infinity count as out of range
+    return mpfr_zero_p(x) || (mpfr_regular_p(x) && mpfr_get_exp(x) <= W_EXP_MAX && mpfr_get_exp(x) >= -W_EXP_MAX);
+}
 
 struct MpfrVec {                        // MPFR numbers, cleared on destruction
     std::unique_ptr<mpfr_t[]> v; size_t n = 0;
@@ -902,7 +906,7 @@ cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 
 Expected:
 - The build has no warnings or errors, and `test_out_of_range_is_refused ... ok`.
-- `test_classical_mu0_is_fast_at_high_precision` ends in ERROR, with `subprocess.TimeoutExpired` in all three subtests. Here lnΓ needs about 38 s per run at d = 10⁴, so this step takes about a minute.
+- `test_classical_mu0_is_fast_at_high_precision` ends in ERROR, with `subprocess.TimeoutExpired` in all three subtests. Here lnΓ needs about 38 s per run at d = 10⁴, and each run is stopped after 5 s, so this step takes about 15 s.
 
 - [ ] **Step 11: Add the closed forms**
 
@@ -910,13 +914,15 @@ Insert before the line `// K' = (2n+s+1) mu_0 prod_{i=1..n} (4 b_i^2) / 4 in [lo
 
 ```cpp
 // mu_0 in closed form when 2 alpha and 2 beta are integers, both at most 2^16 (Legendre, Chebyshev, Gegenbauer with
-// integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi), so mu_0
-// is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a half-integer
+// integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi), so
+// mu_0 is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a half-integer
 // exponent).  R is exact; R and the constant are rounded outward into [lo, hi] (at their precision).  MPFR's lnGamma
-// would cost a one-time setup that grows steeply with the precision (about 40 s at 34,000 bits).  False if not applicable.
+// would cost a one-time setup that grows steeply with the precision (about 40 s at 34,000 bits).  False if not
+// applicable.  alpha, beta <= 2^16 keep |log2 mu_0| below 2^17, far inside the 2^24 cap, and nothing can overflow, so
+// no range check is needed.
 static bool mu0_exact(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
     const unsigned long LIM = 1UL << 16;
-    unsigned long twice[2];                                          // 2 alpha + 2, 2 beta + 2: 2 Gamma arguments
+    unsigned long twice[2];                                          // 2 alpha + 2, 2 beta + 2: twice the Gamma arguments
     for (int i = 0; i < 2; i++) {
         mpq_srcptr v = i == 0 ? alpha : beta;
         bool half = mpz_cmp_ui(mpq_denref(v), 2) == 0;
@@ -998,10 +1004,10 @@ git commit -m "Add -w: enclose mu_0 (closed forms or lnGamma) and K', refuse out
 
 ### Task 4: Keep each certificate's ‖v‖² and B
 
-The `-k` weight bound needs the certificate's vector norm, S_v = 2^{2B} ‖v‖² with v₀ = 1 exactly. The all-roots weights need each zero's own fixed-point bits B, because zeros get different precisions in Tasks 6 and 7. This is a pure refactor: behaviour is unchanged.
+The `-k` weight bound needs the certificate's vector norm, S_v = 2^{2B} ‖v‖² with v₀ = 1 exactly; only the `-w -k` root keeps it. The all-roots weights need each zero's own fixed-point bits B, because zeros get different precisions in Tasks 6 and 7. This is a pure refactor: behaviour is unchanged.
 
 **Files:**
-- Modify: `main.cpp` (`certify`, `Root`, `certify_root`)
+- Modify: `main.cpp` (`certify`, `Root`, `certify_root`, `run()`)
 
 - [ ] **Step 1: Return S_v from `certify`**
 
@@ -1029,6 +1035,18 @@ add
     if (Sv_out) mpz_set(Sv_out, Sv);                              // 2^(2B) ||v||^2, v_0 = 1 exactly (weights, -k)
 ```
 
+and after the line
+
+```cpp
+// b_{i-1} v_{i-1} + (a_i - mu) v_i + b_i v_{i+1} with every coefficient enclosed outward in fixed point.
+```
+
+(the second line of the comment above `certify`) add
+
+```cpp
+// With Sv_out, also S_v = 2^(2B) ||v||^2 of the same fixed-point vector (v_0 = 1).
+```
+
 - [ ] **Step 2: Store S_v and B in `Root`**
 
 Replace
@@ -1041,7 +1059,8 @@ Replace
 with
 
 ```cpp
-    mpz_t Sv; unsigned long B = 0;      // the certificate's 2^(2B) ||v||^2 and its fixed-point bits B
+    mpz_t Sv; unsigned long B = 0;      // the certificate's 2^(2B) ||v||^2 (only if keep_sv: -w -k) and its fixed-point bits B
+    bool keep_sv = false;
     Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); mpz_inits(X, Sv, NULL); }
     ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); mpz_clears(X, Sv, NULL); }
 ```
@@ -1055,10 +1074,24 @@ and in `certify_root` replace
 with
 
 ```cpp
-    certify(co, r.x, B, M, r.rho, r.Sv); r.B = B;
+    certify(co, r.x, B, M, r.rho, r.keep_sv ? r.Sv : nullptr); r.B = B;
 ```
 
-- [ ] **Step 3: Build and run the full suite**
+- [ ] **Step 3: Keep S_v only for the `-w -k` root**
+
+Only the `-w -k` weight reads `Root::Sv`; storing it for every root would cost about 40 % more memory per root, in every mode and even without `-w`. In `run()`, after the line
+
+```cpp
+    std::unique_ptr<Root[]> roots(new Root[cnt]); std::vector<int> steps(cnt, 0);
+```
+
+add
+
+```cpp
+    if (want_w && k >= 0) roots[0].keep_sv = true;                     // only the -k weight reads ||v||
+```
+
+- [ ] **Step 4: Build and run the full suite**
 
 ```bash
 export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/cmake/win/x64/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/ninja/win/x64:$PATH"
@@ -1067,7 +1100,7 @@ cmake --build cmake-build-release && python -m unittest discover -s tests -t .
 
 Expected: `OK` (unchanged behaviour).
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add main.cpp
@@ -1138,7 +1171,7 @@ class KnownValues(unittest.TestCase):
 
 
 class Oracles(unittest.TestCase):
-    # integer, half-integer (mu_0 a rational multiple of pi) and general pairs; odd and even n
+    # integer, half-integer (mu_0 = R pi), mixed (R sqrt 2) and general pairs; odd and even n
     CASES = [(5, '0', '0'), (6, '0', '0'), (7, '1/2', '1/2'), (4, '-1/2', '-1/2'), (5, '1/2', '3/2'), (6, '-1/2', '5/2'),
              (5, '3', '1'), (4, '0', '6'), (6, '7/3', '-1/4'), (5, '-99/100', '1/2'), (7, '2', '2'), (8, '3/2', '3/2'),
              (5, '0', '-1/2'), (4, '5/2', '1')]
@@ -1205,6 +1238,11 @@ In `class Behaviour`, insert after the end of `test_classical_mu0_is_fast_at_hig
         self.assertEqual(weights, [])
         self.assertIn('weights not computed: the root indices are not proven', se)
         self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('0', 'inf'))
+        rc, so, se, roots, weights, summary, status = run_w('-n', '13', '-a', '-1/2', '-d', '5', '-B', '1', '-w')
+        self.assertEqual((rc, status, weights), (1, 'NOT_CERTIFIED', []))
+        self.assertEqual([r[0] for r in roots], list(range(7)))          # the exact middle node 0 is still printed
+        self.assertIn('weights not computed: the root indices are not proven', se)
+        self.assertEqual((summary['roots'], summary['weights'], summary['max_weight_relradius<']), ('7', '0', 'inf'))
 
     def test_huge_equal_parameters(self):
         rc, _, _, _, weights, _, status = run_w('-n', '10', '-a', '1' + '0' * 20, '-d', '20', '-w')
@@ -1662,9 +1700,10 @@ In `class Behaviour`, insert after `test_huge_weights_below_the_cap` (after its 
         self.assertIn('3 root(s) recomputed with up to 174 bits', se)
 
     def test_endpoint_step(self):
-        rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
+        rc, _, _, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertEqual(summary['bits'], '3590')   # the tier's endpoint step to 2310 bits, then ladder round 0; without it: 3718
+        self.assertEqual(summary['B'], '3654')   # re-certified with B = P + 64
         self.assertEqual(weights[0][1], '1.000000000e+700')
 
     def test_endpoint_without_cancellation(self):
@@ -1695,7 +1734,7 @@ insert
 
 ```cpp
         auto bits_up = [](double b) { return (mpfr_prec_t)(64 * std::ceil(b / 64)); };
-        auto raise = [&](std::vector<mpfr_prec_t>& target) {         // zero j to target[j] (never lower), grouped
+        auto raise = [&](const std::vector<mpfr_prec_t>& target) {   // zero j to target[j] (never lower), grouped
             std::vector<std::pair<mpfr_prec_t, size_t>> todo;
             for (size_t j = 0; j < cnt; j++) if (target[j] > mpfr_get_prec(roots[j].x)) todo.push_back({target[j], j});
             std::sort(todo.begin(), todo.end());
@@ -1739,8 +1778,10 @@ insert
                     if (std::isfinite(D) && D > 0) target[j] = mpfr_get_prec(roots[j].x) + bits_up(D);
                 }
                 mpfr_clear(t);
-                raise(target);
-                all = complete && weight_pass(pw0);
+                if (std::any_of(target.begin(), target.end(), [](mpfr_prec_t p) { return p > 0; })) {
+                    raise(target);
+                    all = complete && weight_pass(pw0);
+                }
             }
             for (int r = 0; r < 3 && complete && !all && Bopt == 0; r++) {   // ladder: every zero whose term is too large
                 double er = (double)eps_bits + (double)(64L << r);
@@ -1755,9 +1796,9 @@ insert
                             mpfr_set_q(t, (!co.symmetric && q == n - 1) ? Lm : Lp, MPFR_RNDD); mpfr_log2(t, t, MPFR_RNDD);
                             mpfr_log2(d, zr[q], MPFR_RNDU); need = mpfr_get_d(d, MPFR_RNDU) - mpfr_get_d(t, MPFR_RNDD) + er;
                         } else {
-                            if (q == (long)i) mpfr_mul(t, zr[q], S[i], MPFR_RNDU);                // 2 rho_k S_k
+                            if (q == (long)i) mpfr_mul(t, zr[q], S[i], MPFR_RNDU);                // rho_k S_k
                             else { mpfr_sub(d, zc[i], zc[q], MPFR_RNDN); mpfr_abs(d, d, MPFR_RNDN); mpfr_div(t, zr[q], d, MPFR_RNDU); }
-                            mpfr_mul_2ui(t, t, 1, MPFR_RNDU); mpfr_log2(t, t, MPFR_RNDU);         // 2 rho_j / |x_k - x_j|
+                            mpfr_mul_2ui(t, t, 1, MPFR_RNDU); mpfr_log2(t, t, MPFR_RNDU);         // doubled: 2 rho_k S_k or 2 rho_j / |x_k - x_j|
                             need = mpfr_get_d(t, MPFR_RNDU) + std::log2(2.0 * (double)n) + er;
                         }
                         if (std::isfinite(need) && need > 0) target[j] = std::max(target[j], mpfr_get_prec(roots[j].x) + bits_up(need));

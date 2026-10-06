@@ -157,18 +157,20 @@ Order in `run()`:
    10⁻⁶⁰ and 10⁻¹⁹, and the resulting S_j = +∞ takes the endpoint branch below, which still raises
    the zero. If I_j
    reaches |x| ≥ 1 (S_j undefined; only I_0, I_{n−1} or a mirror can, once completeness holds), or S_j
-   or D_j is not finite, D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8 with L = L₊ or L₋ — the center is not
-   used, since it can be exactly ±1. Deficits are rounded up to multiples of
-   64 and measured from each zero's **own current precision** p_j. Zeros are grouped by target
-   precision (one Newton object per group), refined, and re-certified with B_j = p_j′ + 64; for
-   them `raised` is set and `tie_done`/`tie_tried` are reset. Then one `assess()` and one full
-   weight pass. The 1 + α = 10⁻⁷⁰⁰ case takes one measured step (to 2,310 bits), then ladder
-   round 0 (bits=3590).
+   is not finite (a non-finite D_j, i.e. ρ_j = 0, raises nothing), D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8
+   with L = L₊ or L₋ — the center is not used, since it can be exactly ±1. Deficits are rounded up to
+   multiples of 64 and measured from each zero's **own current precision** p_j. Zeros are grouped by
+   target precision (one Newton object per group), refined, and re-certified with B_j = p_j′ + 64; for
+   them `raised` is set and `tie_done`/`tie_tried` are reset. Then, if any zero was raised, one
+   `assess()` and one full weight pass. In the 1 + α = 10⁻⁷⁰⁰ case the endpoint step reaches 2,310
+   bits, and ladder round 0 completes it at 3,590 bits. ρ near ±1 does not yet follow the first-order
+   model at the first, low precision.
 4. **Weight ladder** — up to three rounds r = 0, 1, 2 with ε_r = ε·2^−(64·2^r), for weights still
    undecided (typically near a rounding boundary). For each undecided weight k, every zero j whose
-   first-order term exceeds ε_r/(2n) (2ρ_j/|x_k − x_j| for j ≠ k, 2ρ_k S_k for j = k) is raised from
-   its own current precision by the bits its term needs, rounded up to 64; in general this selects
-   most zeros. p_w carries the round's extra bits; μ₀ and K already carry 448. Precision is never
+   first-order term exceeds ε_r/(2n) (2ρ_j/|x_k − x_j| for j ≠ k, 2ρ_k S_k for j = k; for j = k whose
+   enclosure reaches ±1, or whose S_k is not finite, ρ_k/L± against ε_r instead) is raised from its
+   own current precision by the bits its term needs, rounded up to 64; in general this selects most
+   zeros. p_w carries the round's extra bits; μ₀ and K already carry 448. Precision is never
    lowered.
 5. **Fixed `-B`** disables steps 3 and 4 (as it disables the existing ladder); undecided weights end
    in WEIGHTS_NOT_CERTIFIED.
@@ -366,7 +368,7 @@ only, sharing nothing with `main.cpp`.
 - Out of range: α = 10⁴⁰⁰, β = 0 and α = 10⁸, β = 0 (the 2²⁴ cap) exit 2 with exactly the message on
   stderr and nothing on stdout (every platform); α = 10⁶, β = 0 certifies. K′ alone: α = β = 10⁴⁰⁰⁰,
   n = 1300 is refused in all-roots mode, not with `-k 0` (K′ is not needed there).
-- Closed-form μ₀: `-n 2 -d 10000 -w` with (α, β) = (−½, −½), (3, 1), (0, −½) each finish within 20 s
+- Closed-form μ₀: `-n 2 -d 10000 -w` with (α, β) = (−½, −½), (3, 1), (0, −½) each finish within 5 s
   (milliseconds; lnΓ would take about 38 s). The oracle's μ₀ also covers one integer and one
   half-integer parameter (rational × √2), and the oracle test includes (0, −½) and (5/2, 1).
 - Endpoint cancellation (all written out in digits): 1 + α = 10⁻²⁰ (n = 2, d = 5) and 1 + β = 10⁻³⁶
@@ -376,11 +378,16 @@ only, sharing nothing with `main.cpp`.
 - Deficits, each asserting that a refinement actually ran (the stderr note or `bits=`), not only the
   final status:
   - all-roots tier: α = −999999/1000000, β = 0, n = 100, d = 40;
-  - ladder: α = 82994019698360706364440853431438851521215197/(25·10⁴³), β = 0, n = 3, d = 3 puts w_0 at
+  - ladder near a rounding boundary (`test_ladder_near_a_rounding_boundary`): α =
+    82994019698360706364440853431438851521215197/(25·10⁴³), β = 0, n = 3, d = 3 puts w_0 at
     0.4015 − 3·10⁻⁴⁷, next to a rounding tie; the tier raises nothing, and the ladder raises all three
     zeros (the neighbours' terms too) and decides w_0 = 4.01e-01 in round 1 (174 bits);
   - endpoint step: 1 + α = 10⁻⁷⁰⁰ (written out in digits), β = 0, small n, d = 10;
-  - `-k` raise: `-n 100 -a 100 -b 0 -k 0 -d 10` (log₂(‖v‖/δ) ≈ 152).
+  - `-k` raise: `-n 100 -a 100 -b 0 -k 0 -d 10` (log₂(‖v‖/δ) ≈ 152);
+  - undecided `-k` weight (`test_undecided_single_root_weight`, Task 7): `-n 8 -a 1/2 -b 1/3 -d 1 -w`
+    with `-k 0 -B 5` and `-k 7 -B 7`; the fixed `-B` allows no refinement, so the weight has no
+    enclosure (no gap proven; the eigenvector bound void): the line `weight[k] = undecided`, the
+    reason on stderr and `weights=1 max_weight_relradius<=inf`.
 - Without `-w`: the existing suite and golden records unchanged.
 
 ## Documentation

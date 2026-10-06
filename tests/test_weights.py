@@ -55,7 +55,7 @@ class KnownValues(unittest.TestCase):
 
 
 class Oracles(unittest.TestCase):
-    # integer, half-integer (mu_0 a rational multiple of pi) and general pairs; odd and even n
+    # integer, half-integer (mu_0 = R pi), mixed (R sqrt 2) and general pairs; odd and even n
     CASES = [(5, '0', '0'), (6, '0', '0'), (7, '1/2', '1/2'), (4, '-1/2', '-1/2'), (5, '1/2', '3/2'), (6, '-1/2', '5/2'),
              (5, '3', '1'), (4, '0', '6'), (6, '7/3', '-1/4'), (5, '-99/100', '1/2'), (7, '2', '2'), (8, '3/2', '3/2'),
              (5, '0', '-1/2'), (4, '5/2', '1')]
@@ -90,13 +90,15 @@ class Behaviour(unittest.TestCase):
         # mu_0 near 10^-2000 is in range, but K' (all-roots mode only) is beyond the cap; -k does not need K'
         big = '1' + '0' * 4000
         self.assertEqual(run('-n', '1300', '-a', big, '-w'), refused)
-        self.assertNotEqual(run('-n', '1300', '-a', big, '-k', '0', '-w', '-q')[0], 2)
+        rc, _, se = run('-n', '1300', '-a', big, '-k', '0', '-w', '-q')
+        self.assertNotEqual(rc, 2)
+        self.assertNotIn('out of range', se)
 
     def test_classical_mu0_is_fast_at_high_precision(self):
         # closed forms for integer and half-integer alpha, beta; MPFR's lnGamma would take about 40 s here
         for args in [('-a', '-1/2'), ('-a', '3', '-b', '1'), ('-a', '0', '-b', '-1/2')]:
             with self.subTest(args=args):
-                rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=20)
+                rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=5)
                 self.assertEqual(rc, 0, so)
 
     def test_quiet_prints_the_summary_fields_only(self):
@@ -136,6 +138,11 @@ class Behaviour(unittest.TestCase):
         self.assertEqual(weights, [])
         self.assertIn('weights not computed: the root indices are not proven', se)
         self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('0', 'inf'))
+        rc, so, se, roots, weights, summary, status = run_w('-n', '13', '-a', '-1/2', '-d', '5', '-B', '1', '-w')
+        self.assertEqual((rc, status, weights), (1, 'NOT_CERTIFIED', []))
+        self.assertEqual([r[0] for r in roots], list(range(7)))          # the exact middle node 0 is still printed
+        self.assertIn('weights not computed: the root indices are not proven', se)
+        self.assertEqual((summary['roots'], summary['weights'], summary['max_weight_relradius<']), ('7', '0', 'inf'))
 
     def test_huge_equal_parameters(self):
         rc, _, _, _, weights, _, status = run_w('-n', '10', '-a', '1' + '0' * 20, '-d', '20', '-w')
@@ -162,9 +169,10 @@ class Behaviour(unittest.TestCase):
         self.assertIn('3 root(s) recomputed with up to 174 bits', se)
 
     def test_endpoint_step(self):
-        rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
+        rc, _, _, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertEqual(summary['bits'], '3590')   # the tier's endpoint step to 2310 bits, then ladder round 0; without it: 3718
+        self.assertEqual(summary['B'], '3654')   # re-certified with B = P + 64
         self.assertEqual(weights[0][1], '1.000000000e+700')
 
     def test_endpoint_without_cancellation(self):
