@@ -7,6 +7,7 @@ from fractions import Fraction
 
 from tests.harness import run, parse, parse_weights
 from tests.jacobi_check import check_output, check_weight, check_moments, full_rule
+from tests.make_golden import GOLDEN, WEIGHT_CASES, record
 
 
 def run_w(*args):
@@ -219,6 +220,12 @@ class Behaviour(unittest.TestCase):
         self.assertEqual(values(run_w(*args)[4])[0], '1.000000000e+30')
         rc, _, _, _, weights, _, status = run_w(*args, '-k', '0')
         self.assertEqual((rc, status, values(weights)), (0, 'ISOLATED_BY_STURM', ['1.000000000e+30']))
+
+    def test_golden_outputs(self):
+        for name, args, with_file in WEIGHT_CASES:
+            with self.subTest(case=name):
+                expected = (GOLDEN / (name + '.txt')).read_text(encoding='utf-8')
+                self.assertEqual(record(name, args, with_file), expected)
 
     def test_undecided_single_root_weight(self):
         # a small fixed -B: the zero is certified and its index proven, but the weight has no enclosure

@@ -1,0 +1,9 @@
+rc=1
+--- stdout ---
+root[0] = 0.50000  radius <= 8.34e-01
+n=4 a=0 digits=5 bits=49 B=1 roots=1 max_newton_steps=2 max_radius<=8.34e-01 newton=Ts certificate=Ts weights=0 max_weight_relradius<=inf BRUNS_AND_STURM_FAILED
+--- stderr ---
+index not proven: neither Bruns' bounds nor Sturm counts isolate the enclosure of root[0]
+the printed interval contains a zero of P_n, but not necessarily the zero with index 0
+weights not computed: the root indices are not proven
+root[0]: the certified enclosure (radius 8.34e-01 about its exact center) does not fix decimal 5

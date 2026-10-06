@@ -1,0 +1,14 @@
+rc=0
+--- stdout ---
+root[0] = 0.9061798459  radius <= 3.87e-11
+weight[0] = 2.369268851e-01  radius <= 4.39e-11
+root[1] = 0.5384693101  radius <= 5.69e-12
+weight[1] = 4.786286705e-01  radius <= 6.34e-13
+root[2] = 0.0000000000  radius <= 0.00e+00
+weight[2] = 5.688888889e-01  radius <= 1.12e-11
+n=5 a=0 digits=10 bits=72 B=136 roots=3 max_newton_steps=2 max_radius<=3.87e-11 newton=Ts certificate=Ts weights=3 max_weight_relradius<=1.85e-10 COMPLETE_ENCLOSURE
+--- stderr ---
+--- file ---
+0 0.906179845938664 7.21e-18 2.36926885056189e-01 8.76e-17
+1 0.538469310105683 9.11e-17 4.78628670499366e-01 4.69e-16
+2 0.000000000000000 0.00e+00 5.68888888888889e-01 1.12e-16

@@ -35,10 +35,22 @@ UNPROVEN_INDEX_CASES = [
 ]
 
 
-def record(name, args):
+# -w runs (name, arguments, with the -o file): checked by tests/test_weights.py, not by the baseline comparison
+WEIGHT_CASES = [
+    ('weights_legendre_n5_d10', ['-n', '5', '-d', '10', '-w'], True),
+    ('weights_general_n4_k2_d8', ['-n', '4', '-a', '1/2', '-b', '-1/3', '-d', '8', '-w', '-k', '2'], True),
+    ('weights_not_certified_n50', ['-n', '50', '-d', '30', '-B', '115', '-w', '-q'], False),
+    ('weights_index_failure_n4', ['-n', '4', '-d', '5', '-k', '0', '-B', '1', '-w'], False),
+]
+
+
+def record(name, args, with_file=None):
+    """The normalized record of one run; with_file adds the -o file (default: only for legendre_n10_d30)."""
+    if with_file is None:
+        with_file = name == 'legendre_n10_d30'
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / 'roots.txt'
-        rc, so, se = run(*args, '-o', str(out)) if name == 'legendre_n10_d30' else run(*args)
+        rc, so, se = run(*args, '-o', str(out)) if with_file else run(*args)
         text = 'rc=%d\n--- stdout ---\n%s--- stderr ---\n%s' % (rc, normalize(so), normalize(se))
         if out.exists():
             text += '--- file ---\n' + out.read_text(encoding='utf-8')
@@ -49,4 +61,7 @@ if __name__ == '__main__':
     GOLDEN.mkdir(exist_ok=True)
     for name, args in CASES + UNPROVEN_INDEX_CASES:
         (GOLDEN / (name + '.txt')).write_text(record(name, args), encoding='utf-8', newline='\n')
+        print('wrote', name)
+    for name, args, with_file in WEIGHT_CASES:
+        (GOLDEN / (name + '.txt')).write_text(record(name, args, with_file), encoding='utf-8', newline='\n')
         print('wrote', name)
