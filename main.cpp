@@ -1252,6 +1252,22 @@ static int run(int argc, char** argv) {
     std::unique_ptr<Weight[]> wts(nw ? new Weight[nw] : nullptr);
     if (want_w) {
         auto t3 = Clock::now();
+        auto bits_up = [](double b) { return (mpfr_prec_t)(64 * std::ceil(b / 64)); };
+        auto raise = [&](std::vector<mpfr_prec_t>& target) {         // zero j to target[j] (never lower), grouped
+            std::vector<std::pair<mpfr_prec_t, size_t>> todo;
+            for (size_t j = 0; j < cnt; j++) if (target[j] > mpfr_get_prec(roots[j].x)) todo.push_back({target[j], j});
+            std::sort(todo.begin(), todo.end());
+            for (size_t a = 0; a < todo.size(); ) {
+                mpfr_prec_t P = todo[a].first; Newton N(co, P);
+                for (; a < todo.size() && todo[a].first == P; a++) {
+                    size_t j = todo[a].second;
+                    mpfr_prec_round(roots[j].x, P, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
+                    certify_root(co, roots[j], (unsigned long)P + 64);
+                    raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
+                }
+            }
+            assess();
+        };
         if (k < 0) {
             // the zeros in decreasing order: root j at position j; symmetric: 0 at m (odd n), -x_j at n - 1 - j
             auto root_at = [&](long q) -> long { return !co.symmetric || q < m ? q : (q == m && (n & 1)) ? -1 : n - 1 - q; };
@@ -1280,6 +1296,50 @@ static int run(int argc, char** argv) {
                 return all;
             };
             bool all = complete && weight_pass(pw0);
+            if (complete && !all && Bopt == 0) {                         // tiers: rho_j <= eps / (4n S_j), from each zero's own
+                std::vector<mpfr_prec_t> target(cnt, 0);                 // precision; the center is not used near +-1
+                mpfr_t t; mpfr_init2(t, 64);
+                for (size_t j = 0; j < cnt; j++) {
+                    mpfr_set_q(t, roots[j].rho, MPFR_RNDU); mpfr_log2(t, t, MPFR_RNDU); double lr = mpfr_get_d(t, MPFR_RNDU), D;
+                    if (edge[j] || !mpfr_number_p(S[j])) {
+                        mpfr_set_q(t, (!co.symmetric && (long)j == n - 1) ? Lm : Lp, MPFR_RNDD); mpfr_log2(t, t, MPFR_RNDD);
+                        D = std::ceil(lr - mpfr_get_d(t, MPFR_RNDD)) + (double)eps_bits;
+                    } else {
+                        mpfr_log2(t, S[j], MPFR_RNDU);
+                        double lrj = std::log2(4.0 * (double)n) + mpfr_get_d(t, MPFR_RNDU) + lr + (double)eps_bits;
+                        D = lrj > 0 ? std::ceil(lrj) + 4 : 0;
+                    }
+                    if (std::isfinite(D) && D > 0) target[j] = mpfr_get_prec(roots[j].x) + bits_up(D);
+                }
+                mpfr_clear(t);
+                raise(target);
+                all = complete && weight_pass(pw0);
+            }
+            for (int r = 0; r < 3 && complete && !all && Bopt == 0; r++) {   // ladder: every zero whose term is too large
+                double er = (double)eps_bits + (double)(64L << r);
+                std::vector<mpfr_prec_t> target(cnt, 0);
+                mpfr_t d, t; mpfr_inits2(64, d, t, (mpfr_ptr)0);
+                for (size_t i = 0; i < nw; i++) {
+                    if (wts[i].ok) continue;
+                    for (long q = 0; q < n; q++) {
+                        long j = root_at(q); if (j < 0) continue;
+                        double need;
+                        if (q == (long)i && (edge[i] || !mpfr_number_p(S[i]))) {
+                            mpfr_set_q(t, (!co.symmetric && q == n - 1) ? Lm : Lp, MPFR_RNDD); mpfr_log2(t, t, MPFR_RNDD);
+                            mpfr_log2(d, zr[q], MPFR_RNDU); need = mpfr_get_d(d, MPFR_RNDU) - mpfr_get_d(t, MPFR_RNDD) + er;
+                        } else {
+                            if (q == (long)i) mpfr_mul(t, zr[q], S[i], MPFR_RNDU);                // 2 rho_k S_k
+                            else { mpfr_sub(d, zc[i], zc[q], MPFR_RNDN); mpfr_abs(d, d, MPFR_RNDN); mpfr_div(t, zr[q], d, MPFR_RNDU); }
+                            mpfr_mul_2ui(t, t, 1, MPFR_RNDU); mpfr_log2(t, t, MPFR_RNDU);         // 2 rho_j / |x_k - x_j|
+                            need = mpfr_get_d(t, MPFR_RNDU) + std::log2(2.0 * (double)n) + er;
+                        }
+                        if (std::isfinite(need) && need > 0) target[j] = std::max(target[j], mpfr_get_prec(roots[j].x) + bits_up(need));
+                    }
+                }
+                mpfr_clears(d, t, (mpfr_ptr)0);
+                raise(target);
+                all = complete && weight_pass(pw0 + (64L << r));
+            }
         }
         t_cert += secs(t3);
     }

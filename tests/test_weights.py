@@ -147,6 +147,25 @@ class Behaviour(unittest.TestCase):
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertEqual(weights[0][1], '2.899842673e+301023')
 
+    def test_deficit_tier(self):
+        rc, _, se, _, _, _, status = run_w('-n', '100', '-a', '-999999/1000000', '-b', '0', '-d', '40', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertIn('recomputed with up to', se)
+
+    def test_endpoint_step(self):
+        rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertGreater(int(summary['bits']), 2330)
+        self.assertEqual(weights[0][1], '1.000000000e+700')
+
+    def test_endpoint_without_cancellation(self):
+        # 1 + alpha or 1 + beta between 1e-60 and 1e-19: 1 - c^2 cancels unless formed as (1 - c)(1 + c)
+        for args in [('-n', '2', '-a', '-0.' + '9' * 20, '-b', '0', '-d', '5'),
+                     ('-n', '4', '-a', '0', '-b', '-0.' + '9' * 36, '-d', '10')]:
+            with self.subTest(args=args):
+                rc, _, _, _, _, _, status = run_w(*args, '-w')
+                self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+
 
 if __name__ == '__main__':
     unittest.main()
