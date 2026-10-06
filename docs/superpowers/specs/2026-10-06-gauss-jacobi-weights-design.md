@@ -153,14 +153,17 @@ Order in `run()`:
 2. **First weight pass**, if completeness holds.
 3. **Tiers** — only if some weight is undecided. With r_j = 4n S_j ρ_j / ε, each zero with r_j > 1
    is raised by D_j = ⌈log₂ r_j⌉ + 4 bits. In S_j, 1 − c_j² is formed as (1 − c_j)(1 + c_j) from the
-   exact factors (1 − c_j² itself cancels to 0 for 1 + α between about 10⁻⁶⁰ and 10⁻¹⁹). If I_j
+   exact factors. This only sharpens S_j: 1 − c_j² itself cancels to 0 for 1 + α between about
+   10⁻⁶⁰ and 10⁻¹⁹, and the resulting S_j = +∞ takes the endpoint branch below, which still raises
+   the zero. If I_j
    reaches |x| ≥ 1 (S_j undefined; only I_0, I_{n−1} or a mirror can, once completeness holds), or S_j
    or D_j is not finite, D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8 with L = L₊ or L₋ — the center is not
    used, since it can be exactly ±1. Deficits are rounded up to multiples of
    64 and measured from each zero's **own current precision** p_j. Zeros are grouped by target
    precision (one Newton object per group), refined, and re-certified with B_j = p_j′ + 64; for
    them `raised` is set and `tie_done`/`tie_tried` are reset. Then one `assess()` and one full
-   weight pass. The 1 + α = 10⁻⁷⁰⁰ case (about 2,330 bits) is one measured step.
+   weight pass. The 1 + α = 10⁻⁷⁰⁰ case takes one measured step (to 2,310 bits), then ladder
+   round 0 (bits=3590).
 4. **Weight ladder** — up to three rounds r = 0, 1, 2 with ε_r = ε·2^−(64·2^r), for weights still
    undecided (typically near a rounding boundary). For each undecided weight k, every zero j whose
    first-order term exceeds ε_r/(2n) (2ρ_j/|x_k − x_j| for j ≠ k, 2ρ_k S_k for j = k) is raised from

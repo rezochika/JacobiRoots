@@ -1636,7 +1636,7 @@ Under the first-order model, each zero j satisfying ρ_j ≤ ε/(4n S_j) bounds 
 - **Ladder.** It runs up to three rounds (+64, +128, +256 bits on ε). Each round raises every zero whose first-order term is too large for some undecided weight.
 - **Fixed `-B`.** It disables both.
 
-In S_j, 1 − c_j² comes from the exact factors (1 − c_j)(1 + c_j), which Task 5 already does. Without that, it cancels to 0 for 1 + α between about 10⁻⁶⁰ and 10⁻¹⁹, and the extreme zero would never be raised.
+In S_j, 1 − c_j² comes from the exact factors (1 − c_j)(1 + c_j), which Task 5 already does. This only sharpens S_j. Formed directly, 1 − c_j² cancels to 0 for 1 + α between about 10⁻⁶⁰ and 10⁻¹⁹; S_j is then +∞, and the non-finite-S_j fallback (the endpoint bound L±, in the tiers and in the ladder) still raises the extreme zero.
 
 **Files:**
 - Modify: `main.cpp` (`run()`, weights stage)
@@ -1650,21 +1650,23 @@ In `class Behaviour`, insert after `test_huge_weights_below_the_cap` (after its 
     def test_deficit_tier(self):
         rc, _, se, _, _, _, status = run_w('-n', '100', '-a', '-999999/1000000', '-b', '0', '-d', '40', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
-        self.assertIn('recomputed with up to', se)
+        self.assertIn('1 root(s) recomputed with up to 243 bits', se)   # the tier alone; the ladder would raise 100 zeros to 307
 
     def test_endpoint_step(self):
         rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
-        self.assertGreater(int(summary['bits']), 2330)
+        self.assertEqual(summary['bits'], '3590')   # the tier's endpoint step to 2310 bits, then ladder round 0; without it: 3718
         self.assertEqual(weights[0][1], '1.000000000e+700')
 
     def test_endpoint_without_cancellation(self):
-        # 1 + alpha or 1 + beta between 1e-60 and 1e-19: 1 - c^2 cancels unless formed as (1 - c)(1 + c)
-        for args in [('-n', '2', '-a', '-0.' + '9' * 20, '-b', '0', '-d', '5'),
-                     ('-n', '4', '-a', '0', '-b', '-0.' + '9' * 36, '-d', '10')]:
+        # 1 + alpha or 1 + beta = 1e-20, 1e-36: the extreme zero's first enclosure reaches +-1; it is raised from the
+        # endpoint bound L (tier), then by the ladder (without the tier's endpoint step: bits=181 and 264)
+        for args, bits in [(('-n', '2', '-a', '-0.' + '9' * 20, '-b', '0', '-d', '5'), '245'),
+                           (('-n', '4', '-a', '0', '-b', '-0.' + '9' * 36, '-d', '10'), '328')]:
             with self.subTest(args=args):
-                rc, _, _, _, _, _, status = run_w(*args, '-w')
+                rc, _, _, _, _, summary, status = run_w(*args, '-w')
                 self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+                self.assertEqual(summary['bits'], bits)
 ```
 
 - [ ] **Step 2: Run them to see them fail**

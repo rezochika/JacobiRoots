@@ -155,16 +155,18 @@ class Behaviour(unittest.TestCase):
     def test_endpoint_step(self):
         rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
-        self.assertGreater(int(summary['bits']), 2330)
+        self.assertEqual(summary['bits'], '3590')   # the tier's endpoint step to 2310 bits, then ladder round 0; without it: 3718
         self.assertEqual(weights[0][1], '1.000000000e+700')
 
     def test_endpoint_without_cancellation(self):
-        # 1 + alpha or 1 + beta between 1e-60 and 1e-19: 1 - c^2 cancels unless formed as (1 - c)(1 + c)
-        for args in [('-n', '2', '-a', '-0.' + '9' * 20, '-b', '0', '-d', '5'),
-                     ('-n', '4', '-a', '0', '-b', '-0.' + '9' * 36, '-d', '10')]:
+        # 1 + alpha or 1 + beta = 1e-20, 1e-36: the extreme zero's first enclosure reaches +-1; it is raised from the
+        # endpoint bound L (tier), then by the ladder (without the tier's endpoint step: bits=181 and 264)
+        for args, bits in [(('-n', '2', '-a', '-0.' + '9' * 20, '-b', '0', '-d', '5'), '245'),
+                           (('-n', '4', '-a', '0', '-b', '-0.' + '9' * 36, '-d', '10'), '328')]:
             with self.subTest(args=args):
-                rc, _, _, _, _, _, status = run_w(*args, '-w')
+                rc, _, _, _, _, summary, status = run_w(*args, '-w')
                 self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+                self.assertEqual(summary['bits'], bits)
 
 
 if __name__ == '__main__':
