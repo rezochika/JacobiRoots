@@ -2,6 +2,8 @@ import unittest
 from fractions import Fraction
 
 from tests.jacobi_check import parse_rational, common, count_above, is_zero, round_away, check_root, check_output
+from tests.jacobi_check import (szego_ratio, mu0_bounds, round_sig, parse_weight, check_weight, moments_exact,
+                                normalized_moments, check_moments, full_rule, PI120)
 
 
 class CheckerSelfTest(unittest.TestCase):
@@ -84,6 +86,42 @@ class CheckerSelfTest(unittest.TestCase):
         for invalid in ([], [(0, '0.3', '0.05')], single + single, [(2, '-0.8', '0.03')]):
             with self.subTest(roots=invalid):
                 self.assertTrue(check_output(2, Fraction(7, 10), Fraction(-1, 2), invalid, 1, expected_indices=[1]))
+
+
+class WeightOracleSelfTest(unittest.TestCase):
+    def test_round_sig_carries_into_the_next_decade(self):
+        self.assertEqual(round_sig(Fraction('9.995e-3'), 3), (100, -2))       # a midpoint, rounded away from zero
+        self.assertEqual(round_sig(Fraction('1.0001e-2'), 3), (100, -2))
+        self.assertEqual(round_sig(Fraction(1), 10), (10 ** 9, 0))
+
+    def test_parse_weight(self):
+        self.assertEqual(parse_weight('2.369268851e-01', 10), ((2369268851, -1), Fraction(2369268851, 10 ** 10)))
+        self.assertEqual(parse_weight('4e+00', 1), ((4, 0), Fraction(4)))
+        self.assertIsNone(parse_weight('2.36926885e-01', 10))
+
+    def test_mu0_and_szego_ratio(self):
+        self.assertEqual(mu0_bounds(0, 6), (Fraction(128, 7), Fraction(128, 7)))
+        lo, hi = mu0_bounds(Fraction(1, 2), Fraction(3, 2))                   # pi / 2
+        self.assertTrue(lo < hi and lo == PI120 / 2)
+        self.assertIsNone(mu0_bounds(Fraction(7, 3), Fraction(-1, 4)))
+        self.assertEqual(szego_ratio(3, Fraction(0), Fraction(0)), 1)         # Legendre: C_n = mu_0 = 2
+
+    def test_check_weight_known_and_mutated(self):
+        self.assertEqual(check_weight(3, 0, 0, 0, '5.55555555556e-01', '4.45e-13', 12), ([], False))
+        self.assertEqual(check_weight(3, 0, 0, 1, '8.88888888889e-01', '1.12e-13', 12, middle=True), ([], False))
+        self.assertTrue(check_weight(5, 0, 0, 0, '2.369268852e-01', '4.39e-11', 10)[0])   # wrong last digit
+        self.assertTrue(check_weight(5, 0, 0, 0, '2.369268851e-01', '1e-13', 10)[0])      # radius too small
+        self.assertEqual(check_weight(4, Fraction(7, 3), Fraction(-1, 4), 0, '1.000000000e+00', '1', 10), ([], True))
+
+    def test_moments(self):
+        exact = moments_exact(0, 6, 3)
+        self.assertEqual(exact, [Fraction(128, 7), Fraction(96, 7), Fraction(704, 63), Fraction(992, 105)])
+        self.assertEqual(normalized_moments(0, 6, 3), [m / exact[0] for m in exact])
+        roots = [(0, '0.8666666667', '1e-10'), (1, '0.3333333333', '1e-10')]
+        good = [(0, '1.428571429e+01', '1e-8'), (1, '4.000000000e+00', '1e-9')]
+        self.assertEqual(check_moments(full_rule(roots, good, False), 0, 6, 2), [])
+        bad = [(0, '1.428571429e+01', '1e-8'), (1, '4.100000000e+00', '1e-9')]
+        self.assertTrue(check_moments(full_rule(roots, bad, False), 0, 6, 2))
 
 
 if __name__ == '__main__':

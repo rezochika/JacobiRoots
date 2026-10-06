@@ -5,7 +5,7 @@ With alpha = A/Q, beta = B/Q and x = u/v the integer sequence T_0..T_n below equ
 integers, so the sign changes of T_0..T_n count the zeros of P_n above x, and T_n = 0 means x is a zero.
 """
 from fractions import Fraction
-from math import lcm
+from math import comb, factorial, lcm
 import re
 
 
@@ -104,17 +104,230 @@ def check_root(n, alpha, beta, l, value, radius, d):
     return fails
 
 
-def check_output(n, alpha, beta, roots, d, expected_indices=None):
+def check_output(n, alpha, beta, roots, d, expected_indices=None, with_middle=False):
     """Checks parsed roots and their labels; single-root runs must supply expected_indices.
 
-    The default is every positive root in symmetric mode, or every root in general mode.
+    The default is every positive root in symmetric mode, or every root in general mode; with_middle (-w, odd n,
+    alpha = beta) adds the zero 0 with index n // 2.
     """
     roots = list(roots)
     expected = list(range(n // 2 if alpha == beta else n)) if expected_indices is None else list(expected_indices)
+    if with_middle:
+        expected.append(n // 2)
     indices = [root[0] for root in roots]
     fails = []
     if not roots or indices != expected:
         fails.append('root indices %s do not match expected %s' % (indices, expected))
     for l, value, radius in roots:
         fails += check_root(n, alpha, beta, l, value, radius, d)
+    return fails
+
+
+# ---------------------------------------------------------------- Gauss-Jacobi weights (-w)
+# Independent of main.cpp: Szego's classical form w = C_n / ((1 - x^2) P_n'(x)^2) with the standard normalisation of
+# P_n (classical recurrence, exact Fractions), exact mu_0 = int (1-x)^a (1+x)^b dx where it is rational or a rational
+# multiple of pi, exact moments, and rounding to d significant digits.
+
+# pi to 120 decimals; pi - PI120 is in (0, 10^-120)
+PI120 = Fraction('3.14159265358979323846264338327950288419716939937510'
+                 '58209749445923078164062862089986280348253421170679'
+                 '82148086513282306647')
+PI_BOUNDS = (PI120, PI120 + Fraction(1, 10 ** 120))
+WEIGHT_RE = re.compile(r'(\d)(?:\.(\d+))?e([+-])(\d{2,})')
+
+
+def pochhammer(a, k):
+    r = Fraction(1)
+    for i in range(k):
+        r *= a + i
+    return r
+
+
+def szego_ratio(n, alpha, beta):
+    """C_n / mu_0 = (alpha+1)_n (beta+1)_n / (n! (alpha+beta+2)_{n-1}), rational for every rational alpha, beta."""
+    return pochhammer(alpha + 1, n) * pochhammer(beta + 1, n) / (factorial(n) * pochhammer(alpha + beta + 2, n - 1))
+
+
+def _gamma_half(m):
+    """Gamma(m + 1/2) / sqrt(pi) for an integer m >= 0."""
+    return Fraction(factorial(2 * m), 4 ** m * factorial(m))
+
+
+def mu0_bounds(alpha, beta):
+    """(lo, hi) enclosing mu_0 = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2): exact for integer alpha, beta; from
+    PI_BOUNDS for half-integers with alpha + beta an integer; None otherwise."""
+    alpha, beta = Fraction(alpha), Fraction(beta)
+    s = alpha + beta
+    if alpha.denominator == 1 and beta.denominator == 1:
+        mu = Fraction(2 ** int(s + 1) * factorial(int(alpha)) * factorial(int(beta)), factorial(int(s + 1)))
+        return mu, mu
+    if alpha.denominator == 2 and beta.denominator == 2:             # then s is an integer >= -1
+        r = Fraction(2) ** int(s + 1) * _gamma_half(int(alpha + Fraction(1, 2))) * _gamma_half(int(beta + Fraction(1, 2)))
+        r /= factorial(int(s + 1))
+        return r * PI_BOUNDS[0], r * PI_BOUNDS[1]
+    return None
+
+
+def jacobi_value_and_derivative(n, alpha, beta, x):
+    """P_n^(alpha,beta)(x) and P_n'(x) in the standard normalisation, exactly, by the classical recurrence
+    2k(k+s)(2k+s-2) P_k = (2k+s-1)[(2k+s)(2k+s-2) x + a^2 - b^2] P_{k-1} - 2(k+a-1)(k+b-1)(2k+s) P_{k-2}."""
+    a, b, x = Fraction(alpha), Fraction(beta), Fraction(x)
+    s = a + b
+    p0, d0 = Fraction(1), Fraction(0)
+    p1, d1 = ((s + 2) * x + a - b) / 2, (s + 2) / 2
+    if n == 0:
+        return p0, d0
+    for k in range(2, n + 1):
+        c1 = 2 * k * (k + s) * (2 * k + s - 2)
+        c2 = (2 * k + s - 1) * ((2 * k + s) * (2 * k + s - 2) * x + a * a - b * b)
+        c3 = (2 * k + s - 1) * (2 * k + s) * (2 * k + s - 2)
+        c4 = 2 * (k + a - 1) * (k + b - 1) * (2 * k + s)
+        p0, p1, d0, d1 = p1, (c2 * p1 - c4 * p0) / c1, d1, (c2 * d1 + c3 * p1 - c4 * d0) / c1
+    return p1, d1
+
+
+def round_sig(x, d):
+    """(m, e) with x ~ m 10^(e-d+1), 10^(d-1) <= m < 10^d, rounded half away from zero (x > 0)."""
+    x = Fraction(x)
+    e = len(str(x.numerator)) - len(str(x.denominator))
+    while Fraction(10) ** e > x:
+        e -= 1
+    while Fraction(10) ** (e + 1) <= x:
+        e += 1
+    m = (x * Fraction(10) ** (d - 1 - e) + Fraction(1, 2)).__floor__()
+    if m == 10 ** d:
+        m, e = 10 ** (d - 1), e + 1
+    return m, e
+
+
+def parse_weight(text, d):
+    """'2.369268851e-01' -> (m, e) and the exact value; None if the format is not d significant digits."""
+    g = WEIGHT_RE.fullmatch(text)
+    if not g or len(g.group(1) + (g.group(2) or '')) != d or (d > 1) != (g.group(2) is not None):
+        return None
+    m, e = int(g.group(1) + (g.group(2) or '')), int(g.group(4)) * (-1 if g.group(3) == '-' else 1)
+    return (m, e), m * Fraction(10) ** (e - d + 1)
+
+
+def _zero_bracket(n, alpha, beta, l, width):
+    """[lo, hi] containing exactly the l-th largest zero, narrower than width, by exact Sturm counts."""
+    A, B, Q = common(Fraction(alpha), Fraction(beta))
+    lo, hi = Fraction(-1), Fraction(1)
+    while hi - lo >= width:
+        mid = (lo + hi) / 2
+        if count_above(n, A, B, Q, mid) > l:
+            lo = mid
+        elif count_at_least(n, A, B, Q, mid) > l:                  # mid is the zero itself
+            return mid, mid
+        else:
+            hi = mid
+    return lo, hi
+
+
+def check_weight(n, alpha, beta, l, text, radius_text, d, middle=False, cap=6):
+    """Verifies 'weight[l] = text  radius <= radius_text' (l = 0 the largest zero; middle: the zero 0 of odd n,
+    alpha = beta).  Returns (failures, inconclusive): inconclusive if mu_0 is not available here or the rounding could
+    not be decided after cap refinements (never a failure)."""
+    alpha, beta = Fraction(alpha), Fraction(beta)
+    parsed = parse_weight(text, d)
+    if parsed is None:
+        return ['weight %d: %r is not %d significant digits' % (l, text, d)], False
+    printed, value = parsed
+    radius = Fraction(radius_text)
+    mu = mu0_bounds(alpha, beta)
+    if mu is None:
+        return [], True
+    ratio = szego_ratio(n, alpha, beta)
+
+    def weights_at(x):
+        _, dp = jacobi_value_and_derivative(n, alpha, beta, x)
+        return [ratio * m / ((1 - x * x) * dp * dp) for m in mu]
+
+    def unanimous(vals):                                       # the rounding and the radius test agree at every end
+        inside = [abs(v - value) <= radius for v in vals]
+        return len({round_sig(v, d) for v in vals}) == 1 and (all(inside) or not any(inside))
+
+    if middle:
+        values = weights_at(Fraction(0))                       # w is even at 0: evaluate there, not on a bracket
+    else:
+        stationary = (beta - alpha) / (alpha + beta + 1) if alpha + beta + 1 != 0 else None
+        width = Fraction(1, 2 ** (4 * d + 8))
+        for _ in range(cap):
+            lo, hi = _zero_bracket(n, alpha, beta, l, width)
+            values = weights_at(lo) + weights_at(hi)
+            if (stationary is None or not lo <= stationary <= hi) and unanimous(values):
+                break
+            width /= 2 ** (4 * d)
+        else:
+            return [], True
+    fails = []
+    if {round_sig(v, d) for v in values} != {printed}:
+        fails.append('weight %d: %s is not correctly rounded to %d significant digits' % (l, text, d))
+    if any(abs(v - value) > radius for v in values):
+        fails.append('weight %d: the radius %s does not contain the weight' % (l, radius_text))
+    return fails, False
+
+
+def moments_exact(alpha, beta, jmax):
+    """m_j = int x^j (1-x)^alpha (1+x)^beta dx, j = 0 .. jmax, for integers alpha, beta >= 0."""
+    a, b = int(alpha), int(beta)
+    poly = [Fraction(0)] * (a + b + 1)                             # (1-x)^a (1+x)^b, ascending
+    for i in range(a + 1):
+        for j in range(b + 1):
+            poly[i + j] += comb(a, i) * (-1) ** i * comb(b, j)
+    return [sum(c * Fraction(2, i + j + 1) for i, c in enumerate(poly) if (i + j) % 2 == 0) for j in range(jmax + 1)]
+
+
+def normalized_moments(alpha, beta, jmax):
+    """m_j / m_0 for any rational alpha, beta: t = (1+x)/2 ~ Beta(beta+1, alpha+1), E[t^i] = prod_{l<i} (beta+1+l)/(s+2+l)."""
+    a, b = Fraction(alpha), Fraction(beta)
+    et = [Fraction(1)]
+    for i in range(1, jmax + 1):
+        et.append(et[-1] * (b + i) / (a + b + 1 + i))
+    return [sum(comb(j, i) * 2 ** i * (-1) ** (j - i) * et[i] for i in range(j + 1)) for j in range(jmax + 1)]
+
+
+def _ipow(lo, hi, j):
+    """[lo, hi]^j as an interval."""
+    if j == 0:
+        return Fraction(1), Fraction(1)
+    cands = [lo ** j, hi ** j]
+    if j % 2 == 0 and lo <= 0 <= hi:
+        return Fraction(0), max(cands)
+    return min(cands), max(cands)
+
+
+def full_rule(roots, weights, symmetric):
+    """[(x, rho, w, r)] for all zeros: the printed rows, and for alpha = beta the mirror images of the positive zeros."""
+    rule = [(Fraction(x), Fraction(rx), parse_weight(w, len(w.split('e')[0].replace('.', '')))[1], Fraction(rw))
+            for (_, x, rx), (_, w, rw) in zip(roots, weights)]
+    if symmetric:
+        rule += [(-x, rx, w, rw) for x, rx, w, rw in rule if x != 0]
+    return rule
+
+
+def check_moments(rule, alpha, beta, n):
+    """Moment inclusion for the full rule, j = 0 .. 2n-1: exact moments (integer alpha, beta) and normalized moments
+    (any rational alpha, beta).  Returns a list of failures."""
+    fails = []
+    jmax = 2 * n - 1
+    sums = []
+    for j in range(jmax + 1):
+        lo = hi = Fraction(0)
+        for x, rx, w, rw in rule:
+            pl, ph = _ipow(x - rx, x + rx, j)
+            prods = [(w - rw) * pl, (w - rw) * ph, (w + rw) * pl, (w + rw) * ph]
+            lo, hi = lo + min(prods), hi + max(prods)
+        sums.append((lo, hi))
+    a, b = Fraction(alpha), Fraction(beta)
+    if a.denominator == 1 and b.denominator == 1:
+        for j, m in enumerate(moments_exact(a, b, jmax)):
+            if not sums[j][0] <= m <= sums[j][1]:
+                fails.append('moment %d: %s not in the rule interval' % (j, m))
+    s0lo, s0hi = sums[0]
+    for j, m in enumerate(normalized_moments(a, b, jmax)):
+        lo, hi = sums[j]
+        q = [lo / s0lo, lo / s0hi, hi / s0lo, hi / s0hi]
+        if not min(q) <= m <= max(q):
+            fails.append('normalized moment %d: %s not in the rule interval' % (j, m))
     return fails
