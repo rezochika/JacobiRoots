@@ -262,16 +262,80 @@ It then rounds the displayed radius upward. For the one-place tie example, Jacob
 
 The difference between the exact root $0.25$ and its correctly rounded value $0.3$ is $0.05$. That explains the displayed radius even though the internal enclosure is much narrower. Correct rounding and distance from the printed decimal are related guarantees with different meanings.
 
-The optional -o file writes the internal center rounded to $d+5$ decimal places, together with a valid radius about that value. Those extra five places have an error enclosure; the program's correct-rounding check applies to the requested $d$-place output.
+The optional -o file writes the internal center rounded to $d+5$ decimal places, together with a valid radius about that value. Those extra five places have an error enclosure; the program's correct-rounding check applies to the requested $d$-place output. With -w each line has two more fields: the weight's enclosure midpoint to $d+5$ significant digits, which are not correctly rounded either, and a radius about that value.
 
-Precision adapts to the certificate. If root separation, identification, or decimal rounding remains unresolved, the default mode increases the working precision and rebuilds the certificates for the affected roots. The implementation permits three such refinement rounds. A user-specified fixed certification scale disables this automatic refinement. If a required check remains unresolved, the program reports an uncertified status and a nonzero exit code. Thus successful certification has a precise meaning, while difficult inputs may require further precision or remain undecided within the available limits.
+Precision adapts to the certificate. If root separation, identification, or decimal rounding remains unresolved, the default mode increases the working precision and rebuilds the certificates for the affected roots. The implementation permits three such refinement rounds. With -w, undecided weights add their own refinements, described under Quadrature weights. A user-specified fixed certification scale disables this automatic refinement. If a required check remains unresolved, the program reports an uncertified status and a nonzero exit code. Thus successful certification has a precise meaning, while difficult inputs may require further precision or remain undecided within the available limits.
 
 An uncertified run still prints its values, and how much each line means depends on which check failed:
 
-- **DIGITS_NOT_CERTIFIED.** Completeness or the index is proven, so `root[k]` names the root with index $k$, and its radius bounds $|\lambda_k-z|$. Only the rounding of the roots reported on standard error is unproven. Standard error names the first five and counts the rest.
+- **DIGITS_NOT_CERTIFIED.** Completeness or the index is proven, so `root[k]` names the root with index $k$, and its radius bounds $|\lambda_k-z|$. Only the rounding of the roots reported on standard error is unproven. Standard error names the first five and counts the rest. With -w the weights are still printed.
+- **WEIGHTS_NOT_CERTIFIED** (with -w). The zeros are certified; only some weights' rounding is unproven. Their radii are still valid.
 - **NOT_CERTIFIED (all-roots mode), STURM_FAILED or BRUNS_AND_STURM_FAILED (single-root mode).** The index is not proven. The residual bound holds regardless, so each printed interval $[z-r_{\mathrm{print}},z+r_{\mathrm{print}}]$ contains a zero of $P_n^{(\alpha,\beta)}$, but not necessarily $\lambda_k$. In the symmetric case it may even be a negative zero, or zero itself.
 
 In the second case, standard error says so. In all-roots mode it names the enclosures that overlap a neighbour and, in the symmetric case, those that do not lie above 0, up to five in each list, then a count of the rest. In single-root mode it names the root whose index Sturm counts could not prove (for Legendre, after Bruns' bounds also failed). For example, with a deliberately small fixed scale, `-n 13 -a -1/2 -d 5 -B 1` prints `root[0] = 0.50000  radius <= 3.01e-01`, although the largest zero is about $0.99271$; that interval holds three smaller zeros. Nothing is written to the -o file in an uncertified run.
+
+## Quadrature weights
+
+With -w the program also certifies the Gauss–Jacobi weight of every zero it prints. If $u_k$ is a unit eigenvector of $J_n$ for $\lambda_k$ and $s=\alpha+\beta$, the Golub–Welsch formula gives
+
+$$
+w_k=\mu_0\thinspace(u_k)_0^2,
+\qquad
+\mu_0=\int_{-1}^1(1-x)^\alpha(1+x)^\beta\thinspace dx=\frac{2^{s+1}\Gamma(\alpha+1)\Gamma(\beta+1)}{\Gamma(s+2)}.
+$$
+
+Each weight is printed correctly rounded to $d$ significant digits, again half away from zero, in scientific notation. Its radius is absolute and refers to the printed value; the summary's `max_weight_relradius` is the largest ratio of a printed radius to the lower end of its weight's enclosure, which bounds the relative error. For Gauss–Legendre with $n=5$ and $d=10$:
+
+    root[0] = 0.9061798459  radius <= 3.87e-11
+    weight[0] = 2.369268851e-01  radius <= 4.39e-11
+
+In the symmetric case the output keeps listing the positive zeros only; their mirror images have equal weights. A quadrature rule also needs the zero $0$ when $n$ is odd, so with -w that zero and its weight are printed as well, under the index $\lfloor n/2\rfloor$. It cannot be selected with -k.
+
+**All roots: the product formula.** Once completeness is proven, every zero has a certified enclosure, and the weights follow from the classical formula
+
+$$
+w_k=\frac{K}{(1-x_k^2)\prod_{j\ne k}(x_k-x_j)^2},
+\qquad
+K=(2n+s+1)\thinspace\mu_0\prod_{i=1}^{n}b_i^2.
+$$
+
+Here $\mu_0\prod_{i=1}^nb_i^2$ is the squared norm $h_n$ of the monic $q_n$, and $(2n+s+1)h_n$ equals Szegő's constant $C_n$ divided by the square of the leading coefficient of $P_n^{(\alpha,\beta)}$. With $q_n'(x_k)=\prod_{j\ne k}(x_k-x_j)$ this is the classical $w_k=C_n/((1-x_k^2)P_n'(x_k)^2)$. The factor $b_n^2$ lies outside $J_n$ but comes from the same closed form. In the symmetric case the other zeros are the positive enclosures, their mirror images, and the exact $0$ for odd $n$.
+
+Every factor is enclosed from the certified intervals with outward rounding. A difference $c_k-c_j$ of two centers, and each $1\mp c_k$, is formed exactly from the dyadic centers before anything is rounded; rounding the interval ends first would destroy $1-x_0$ when it is tiny. The factor $1-x_k^2$ is enclosed as $(1-x_k)(1+x_k)$. Because $\sum_j1/(1-x_j)=P_n'(1)/P_n(1)=n(n+s+1)/(2(\alpha+1))$ has positive terms,
+
+$$
+1-x_0\ \ge\ \frac{2(\alpha+1)}{n(n+s+1)},
+\qquad
+1+x_{n-1}\ \ge\ \frac{2(\beta+1)}{n(n+s+1)},
+$$
+
+which bounds the extreme factors from below even when their enclosures reach $\pm1$.
+
+**The integral $\mu_0$.** When $2\alpha$ and $2\beta$ are integers, at most $2^{16}$, $\mu_0$ has a closed form, because $\Gamma(j)=(j-1)!$ and $\Gamma(j+\tfrac12)=(2j)!\sqrt\pi/(4^jj!)$: a rational number for two integers, a rational multiple of $\pi$ for two half-integers, and a rational multiple of $\sqrt2$ for one of each. This covers Legendre, Chebyshev and Gegenbauer weights with integer or half-integer $\lambda$. Otherwise the program evaluates $\ln\mu_0=(s+1)\ln2+\ln\Gamma(\alpha+1)+\ln\Gamma(\beta+1)-\ln\Gamma(s+2)$ with MPFR, whose `lngamma` is correctly rounded in every direction. Each rational argument is enclosed in a tiny interval. $\ln\Gamma$ decreases up to $x_0\approx1.4616$ and increases after it, which gives the bounds; an interval across $x_0$ lies in $[1,2]$, where $|\psi|<0.58$ bounds the variation. For large parameters the $\ln\Gamma$ terms nearly cancel, so the working precision includes their size. With -w the program widens MPFR's exponent range to its maximum. Weights are decided on exact rationals, so $\mu_0$, $K$ and every weight are kept within $2^{\pm2^{24}}$: beyond that, $\mu_0$ or $K$ is refused with exit code 2 and a weight is left undecided. MPFR's lnGamma prepares a table of Bernoulli numbers on first use. Its cost grows steeply with the precision: about 0.4 s at $d=2500$, 3 s at $d=5000$ and 40 s at $d=10^4$, spent before the timers start. The closed forms take milliseconds.
+
+**One root: an eigenvector bound.** With -k the other zeros are unknown, so the program bounds $(u_k)_0$ through the certificate's vector $v$, which has $v_0=1$. Write $\hat v=v/\Vert v\Vert$ and $\hat v=\sum_j\gamma_ju_j$. If no other eigenvalue lies within $\delta$ of the center $c$, then
+
+$$
+\delta^2\sum_{j\ne k}\gamma_j^2
+\le\sum_j\gamma_j^2(\lambda_j-c)^2
+=\Vert(J_n-c)\hat v\Vert_2^2\le\rho^2.
+$$
+
+So $\sum_{j\ne k}\gamma_j^2\le\sigma^2$ with $\sigma=\rho/\delta$. Since $1/\Vert v\Vert=\hat v_0=\gamma_k(u_k)_0+\sum_{j\ne k}\gamma_j(u_j)_0$ and the last sum is at most $\sigma$ in absolute value,
+
+$$
+|(u_k)_0|\in\left[\frac{1}{\Vert v\Vert}-\sigma,\ \frac{1/\Vert v\Vert+\sigma}{\sqrt{1-\sigma^2}}\right],
+$$
+
+valid when $\sigma<1/\Vert v\Vert$; otherwise the weight is left undecided. The gap comes from two Sturm counts: $N(c+g)=k$ and $N(c-g)=k+1$ leave exactly one eigenvalue in $(c-g,c+g]$, so $\delta\ge g$. With $g\ge4\rho$ the certified enclosure lies inside that interval, so the same two counts also prove the index; after a precision raise the interval is reused while the new enclosure stays inside it. For Legendre polynomials Bruns' brackets give $\delta$ directly. Before the certificate, the program takes one Newton step at the certificate's precision $B$ with coefficients rounded to $B$ bits, because the weight's precision is limited by the candidate's.
+
+**Precision.** To first order, the relative error of $w_k$ in all-roots mode is at most $2\rho_kS_k+2\sum_{j\ne k}\rho_j/|x_k-x_j|$, with $S_j=\sum_{i\ne j}1/|x_j-x_i|+2|x_j|/(1-x_j^2)$. If every zero satisfies $\rho_j\le\varepsilon/(4nS_j)$, every weight's relative error is at most $\varepsilon/2$. This model only chooses the precision; correctness comes from the outward-rounded products. When a weight is undecided, each zero is raised by its measured deficit (using the endpoint bounds above when its enclosure reaches $\pm1$), then by the ladder of 64, 128 and 256 bits. In -k mode the bound costs about $\log_2(\Vert v\Vert/\delta)$ bits, which is large for tiny endpoint weights, so the deficit is measured from the first certificate and the precision raised once. A fixed -B disables these refinements.
+
+**Rounding and ties.** A weight is decided when both ends of its enclosure round to the same $d$-digit decimal, with a carry into the next power of ten counted as the same value. If neither $\alpha$ nor $\beta$ is an integer, $\mu_0$ is transcendental while $(u_k)_0^2$ is algebraic, so no weight can lie exactly on a rounding midpoint. Such ties are possible only if at least one parameter is an integer; they are left undecided.
+
+**Statuses.** With -w, a run whose zeros are certified but some weight is undecided reports WEIGHTS_NOT_CERTIFIED and exits with code 1, naming up to five undecided weights on standard error. DIGITS_NOT_CERTIFIED takes precedence and still prints the weights. If the root indices are not proven, no weights are computed, and standard error says so.
+
+## Cost and guarantees
 
 Each Newton pass and each residual certificate takes $O(n)$ arithmetic operations for one root. Computing all roots typically requires $O(n^2)$ operations per fixed number of passes, while requesting one root avoids computing the others. These counts exclude the cost of multiprecision arithmetic, precision growth, and exact tie handling. Closely clustered roots and large rational parameters can increase those costs substantially.
 

@@ -28,13 +28,13 @@ The information is current as of 2026-10-06. It covers FLINT 3.6.0 (released 202
 | How the result is justified | A posteriori proof for each result, in exact integer and outward-rounded arithmetic | Generic routes: rigorous ball arithmetic. Legendre: ball arithmetic plus Petras's a-priori bounds | A-posteriori Gerschgorin or Newton discs; rounding errors covered by floating-point bounds derived in advance, without interval arithmetic | Iterative path: convergence proved in exact arithmetic. Asymptotic path: expansions without error bounds. Accuracy shown by tests |
 | Which zero is it? | Proved: ordered disjoint enclosures, or rigorous Sturm counts, or the Bruns bounds | Legendre: Petras's a-priori theorem. Generic: all $n$ isolated, the caller sorts them | Root counts per cluster of discs; no way to ask for the $k$-th root | Sweep order or expansion index; not checked |
 | Decimal rounding | Proved correct, exact ties decided | Last digit may be off by one. Correct rounding needs user code, which cannot settle an exact tie from balls | Significant digits derived from the radius | None: MATLAB doubles, Maple decimal floats |
-| Weights | No | Legendre only, certified | No | Yes |
+| Weights | With `-w`: certified, correctly rounded to $d$ significant digits | Legendre only, certified | No | Yes |
 | Cost of all $n$ zeros | $O(n^2)$ recurrence steps at the working precision | Legendre: $\tilde O(n^2p)$, or $\tilde O(n)$ at fixed precision [JM18]. Generic: real-root isolation, measured here to grow about as $n^3$; eigenvalues $O(n^3)$ or $O(n^4)$ | $O(n^2)$ per Ehrlich–Aberth sweep; the number of sweeps and precision levels depends on the input | $O(n)$, in double precision |
 | Failure signal | Status line and exit code 1 | Legendre: no flag; the ball is still valid but may be wider than asked. Eigenvalues: success flag. Polynomial isolation: no flag; retries at higher precision until isolated (3.6.0 `real_roots` can miss a root at a power-of-two root bound) | Command line exits 0 even when the solver fails; library callers get an error flag | Status flag `ie` in `GJ` |
 
 The comparison leads to these conclusions:
 
-- **Legendre ($\alpha=\beta=0$).** Arb's dedicated routine is the stronger tool. It was 8.7 to 37 times faster for all zeros ($n\le1000$), and about 5,000 times faster for one interior zero at $n=10^6$ (4,900× comparing medians, 5,300× comparing minimum times). It also returns certified weights. It prints only faithful digits. Correct rounding needs a short user loop, which always terminates for Legendre, because Legendre zeros are never decimal ties. JacobiRoots adds a ready-made correctly rounded output, an a-posteriori index proof and a failure exit status. On every case measured, the two agreed digit for digit.
+- **Legendre ($\alpha=\beta=0$).** Arb's dedicated routine is the stronger tool. It was 8.7 to 37 times faster for all zeros ($n\le1000$), and about 5,000 times faster for one interior zero at $n=10^6$ (4,900× comparing medians, 5,300× comparing minimum times). Both programs return certified weights; JacobiRoots (with `-w`) rounds them correctly. Arb prints only faithful digits. Correct rounding needs a short user loop, which always terminates for Legendre, because Legendre zeros are never decimal ties. JacobiRoots adds a ready-made correctly rounded output, an a-posteriori index proof and a failure exit status. On every case measured, the two agreed digit for digit.
 - **General $\alpha,\beta$.** None of the other systems has a dedicated certified routine. Arb's generic routes give certified enclosures of all zeros, and sorting them proves each index. Correct rounding from these enclosures needs user code and cannot settle exact ties.
   - **The fastest generic route** is FLINT 3.6.0's real-root isolation of the exact polynomial. It was 1.4 to 8.5 times faster than JacobiRoots up to $n=50$, and 1.4 to 11 times slower from $n=100$ to $n=400$. Its time grew faster with $n$ than JacobiRoots'.
   - **FLINT's development branch** has a faster real-root isolation, which was not measured.
@@ -43,10 +43,10 @@ The comparison leads to these conclusions:
     - the Chebyshev basis, which loses no digits but whose error estimate is not rigorous;
     - a custom evaluator whose error bound the user must supply.
 - **Double-precision speed.** GST work in a different class: a few microseconds per node and weight in $O(n)$ total, with no certificate.
-- **What only JacobiRoots packages.** No released version of the other three produces correctly rounded decimals with exact ties decided. Exact-arithmetic routes can, with user code: rounding exact algebraic numbers in Sage, or FLINT's exact rational roots plus a tie check. Their cost grows quickly with the degree. JacobiRoots packages this for arbitrary rational parameters ([Other related work](#other-related-work)).
+- **What only JacobiRoots packages.** No released version of the other three produces correctly rounded decimals with exact ties decided. Exact-arithmetic routes can, with user code: rounding exact algebraic numbers in Sage, or FLINT's exact rational roots plus a tie check. Their cost grows quickly with the degree. JacobiRoots packages this for arbitrary rational parameters ([Other related work](#other-related-work)). With `-w` it extends to the Gauss–Jacobi weights, correctly rounded to $d$ significant digits. Two earlier works also enclose Gauss weights rigorously: Storck (1993), whose treatment of Jacobi weights could not be checked, and Cadiot, Jaquette, Lessard and Takayasu, whose computations use integer exponents only.
 - **JacobiRoots' own limits.**
   - All zeros cost $O(n^2)$, and the program is single-threaded.
-  - There are no weights.
+  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$. Each weight is decided on an exact rational about $|\log_2 w|$ bits long, so huge parameters cost time per weight: about 0.13 s at $\alpha=10^7$ ($|\log_2 w|\approx2\cdot10^7$), against 0.01 s at $\alpha=10^6$.
   - Parameters must be rational.
   - Accuracy is absolute, so zeros very close to 0 get few significant digits. Tiny zeros may not certify at all: for example, $n=5$, $\alpha=10^{400}$, $\beta=\alpha+1$ ends uncertified.
 
@@ -151,7 +151,7 @@ For Legendre polynomials exact ties cannot occur. By parity, a rational zero $\p
 ### What JacobiRoots could take from Arb
 
 - **Asymptotic evaluation with rigorous bounds.** Arb evaluates $P_n$ by asymptotic series with rigorous error bounds. That is why its single-root advantage grows with $n$.
-- **Certified weights.** Arb certifies Gauss–Legendre weights; JacobiRoots computes no weights at all ([directions](#directions-suggested-by-the-comparison)).
+- **Certified weights.** Arb certifies Gauss–Legendre weights. JacobiRoots now certifies Gauss–Jacobi weights with `-w` ([method](certified-jacobi-roots.md#quadrature-weights)). Its single-root bound pays about $\log_2(\Vert v\Vert/\delta)$ extra bits for tiny endpoint weights, which Arb's Legendre evaluation avoids.
 
 ## MPSolve
 
@@ -246,7 +246,7 @@ Gil, Segura and Temme have developed two families of methods for Gauss–Jacobi 
 - **Weights.** The iterative method's weight accuracy degrades slowly with $n$, which is why `GJ` switches to asymptotics for large $n$. For the combined `GJ`, the worst relative weight error is about $10^{-10}$ to $10^{-9}$ ($n<10^4$, $\alpha,\beta\le100$). It occurs mostly in the smallest extreme weights.
 - **Arbitrary precision.** For the Gegenbauer case $\alpha=\beta=-0.8$, up to 1,024 digits and $n=10^5$, the iteration averaged 2 to 6.4 steps per node.
 
-**Speed.** `GJ` takes about 1 to 2.5 µs per node and weight for $100\le n\le2000$ and $\alpha,\beta\le10$, in MATLAB on an Intel i7-1355U. That is about 4 to 40 times faster than Chebfun's `jacpts` [GST26, Fig. 6]. For orientation only, since the hardware and language differ, JacobiRoots needs about 2.0 ms per zero at $n=1000$, $d=16$, $\alpha=1/2$, $\beta=-1/3$. That is about three orders of magnitude slower per zero at this $n$, and the gap grows with $n$, because JacobiRoots' cost per zero is $O(n)$. It also gives no weights. In exchange, JacobiRoots proves its values correctly rounded to 16 decimal places.
+**Speed.** `GJ` takes about 1 to 2.5 µs per node and weight for $100\le n\le2000$ and $\alpha,\beta\le10$, in MATLAB on an Intel i7-1355U. That is about 4 to 40 times faster than Chebfun's `jacpts` [GST26, Fig. 6]. For orientation only, since the hardware and language differ, JacobiRoots needs about 2.0 ms per zero at $n=1000$, $d=16$, $\alpha=1/2$, $\beta=-1/3$. That is about three orders of magnitude slower per zero at this $n$, and the gap grows with $n$, because JacobiRoots' cost per zero is $O(n)$. In exchange, JacobiRoots proves its values correctly rounded to 16 decimal places, and with `-w` also certifies the weights.
 
 **Relation to JacobiRoots.** The two are complementary.
 
@@ -310,6 +310,8 @@ All of these need exact arithmetic on $P_n$, whose coefficients grow with $n$.
 - **Fousse for Legendre.** It gives rigorous correct rounding in binary.
 - **GST.** They are fast, but their guarantee is convergence in exact arithmetic on the iterative path.
 
+For the weights, Storck (1993) and Cadiot, Jaquette, Lessard and Takayasu (integer exponents only) also produce rigorous enclosures; no tool was found that rounds Gauss–Jacobi weights correctly for general rational parameters.
+
 ## Directions suggested by the comparison
 
 1. **Index brackets beyond Legendre.** [DLMF 18.16.2](https://dlmf.nist.gov/18.16#ii) gives $(m-\tfrac12)\pi/(n+\tfrac12)\le\theta_{n,m}\le m\pi/(n+\tfrac12)$, where $x_{n,m}=\cos\theta_{n,m}$ and $m=k+1$. This holds for $\alpha,\beta$ in $[-\tfrac12,\tfrac12]$ only; outside that square DLMF gives only one-sided bounds.
@@ -317,11 +319,7 @@ All of these need exact arithmetic on $P_n$, whose coefficients grow with $n$.
    - **A limit at the corners.** At $(\alpha,\beta)=(\mp\tfrac12,\pm\tfrac12)$ the bounds hold with equality, so near those corners the test can fail and Sturm counts remain the fallback.
    - **Expected gain.** Inside the square, Sturm certification took about 1.3 times the Bruns time ($\alpha=1/2$, $\beta=-1/3$ against Legendre, $n=1000$, $d=10^4$, single zero).
 2. **Asymptotic evaluation with rigorous bounds.** This is Arb's approach for Legendre, and error bounds for Jacobi expansions now exist [Nem, HLWW], within parameter and region limits. To make a single interior zero at large $n$ cost nearly the same for every $n$, two more pieces are needed: a certificate that avoids the $O(n)$ recurrence, such as interval Newton on the asymptotic evaluation, and an a-priori index bracket such as item 1. This is the largest change on this list.
-3. **Certified weights.** The certificate already builds an approximate eigenvector $v$ with $v_0=1$. For the exact eigenvector so normalised, the Gauss weight is $\mu_0/\Vert v\Vert^2$, where $\mu_0=\int_{-1}^1(1-x)^\alpha(1+x)^\beta\thinspace dx$. A rigorous enclosure needs one of two things:
-   - an eigenvector error bound, for example a Davis–Kahan-type bound from the proved gap to the neighbouring enclosures. In `-k` mode that gap must be proved first.
-   - an interval evaluation of the Christoffel function $1/\sum_k p_k(x)^2$ over the enclosure, where the $p_k$ are the orthonormal polynomials. This needs extra precision that grows with $n$, or an a-priori recurrence error bound as in Arb.
-
-   Arb provides certified Gauss–Legendre weights and GST provide Gauss–Jacobi weights; JacobiRoots provides none.
+3. **Certified weights.** Implemented after this comparison as `-w`: the classical product formula over the certified enclosures in all-roots mode, and an eigenvector (sin θ) bound with a Sturm-proved gap in `-k` mode ([method](certified-jacobi-roots.md#quadrature-weights)).
 4. **Better starting values.** GST's $\theta_1$ correction and Bessel-type endpoint values could supply starts in $O(1)$ per zero for moderate parameters, with the present search as fallback. The certificate dominates all-roots runs (67 to 86% of the time), so the overall gain is moderate.
 5. **Parallel roots.** The zeros are certified independently, and the program is single-threaded.
 6. **Relative accuracy.** All the other systems work to relative accuracy. An option to certify a given number of significant digits would serve zeros near 0, which now get few significant digits or fail to certify.
