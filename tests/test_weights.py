@@ -211,6 +211,8 @@ class Behaviour(unittest.TestCase):
         self.assertEqual((rc, status), (0, 'ISOLATED_BY_STURM'))
         self.assertIn('recomputed with up to', se)
         self.assertEqual(weights[0][1], '9.828077664e-61')
+        # the deficit raise: B' = 130 + 68 + 16 bits and one extra step (without it, the +64 ladder step: 194 bits, 4 steps)
+        self.assertEqual((summary['bits'], summary['B'], summary['max_newton_steps']), ('214', '214', '5'))
 
     def test_single_root_near_minus_one(self):
         args = ('-n', '5', '-a', '-0.' + '9' * 30, '-b', '0', '-d', '10', '-w')
