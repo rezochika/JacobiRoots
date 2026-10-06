@@ -135,6 +135,16 @@ class JacobiVerifier:
         if [w[0] for w in weights] != [r[0] for r in roots]:
             return ['weight lines do not match the root lines'], 0
         ratio, mu = weight_constants(self.n, alpha, beta)
+        a, b, n = F(alpha), F(beta), self.n
+        prime = JacobiVerifier(n - 1, a + 1, b + 1) if mu is not None and n > 1 else None    # the zeros of P_n'
+
+        def monotone(lo, hi):
+            # w = C_n / g with g = (1 - x^2) P_n'^2 and g' = 2 P_n' slope (the ODE).  slope has degree n and one simple
+            # zero between consecutive zeros of g (+-1, those of P_n'); for a = b = -1/2 it is x_k: only lo == hi decides.
+            slope = lambda x: ((a + b + 1) * x + a - b) * self.derivative(x) - n * (n + a + b + 1) * self.evaluate(x)
+            return lo == hi or (-1 < lo and hi < 1 and slope(lo) * slope(hi) > 0 and
+                                (prime is None or prime.count_at_least(lo) == prime.count_above(hi)))
+
         parsed = []
         for index, text, radius_text in weights:
             g = WEIGHT_TEXT.match(text)
@@ -150,20 +160,21 @@ class JacobiVerifier:
             width = F(1, 2 ** (4 * digits + 8))
             for _ in range(cap):
                 lo, hi = self.bracket(index, width)
-                ends = [ratio * mm / ((1 - x * x) * self.derivative(x) ** 2) for x in (lo, hi) for mm in mu]
-                inside = [abs(v - value) <= radius for v in ends]
-                if len({significant(v, digits) for v in ends}) == 1 and (all(inside) or not any(inside)):
-                    break
+                if monotone(lo, hi):                                      # then the ends enclose the weight
+                    ends = [ratio * mm / ((1 - x * x) * self.derivative(x) ** 2) for x in (lo, hi) for mm in mu]
+                    v0, v1 = min(ends), max(ends)
+                    if len({significant(v, digits) for v in ends}) == 1 and (
+                            value - radius <= v0 and v1 <= value + radius or v1 < value - radius or v0 > value + radius):
+                        break
                 width /= 2 ** (4 * digits)
             else:
                 continue                                                  # undecided here: not a failure
             decided += 1
             if {significant(v, digits) for v in ends} != {(m, e)}:
                 failures.append('weight %d: not correctly rounded' % index)
-            if not all(inside):
+            if not value - radius <= v0 <= v1 <= value + radius:
                 failures.append('weight %d: the radius does not contain the weight' % index)
         if len(parsed) == self.n and len(roots) == self.n:                # full rule: normalized moments
-            a, b = F(alpha), F(beta)
             et = [F(1)]
             for i in range(1, 2 * self.n):
                 et.append(et[-1] * (b + i) / (a + b + 1 + i))

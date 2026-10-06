@@ -2478,7 +2478,7 @@ git commit -m "Add golden records for -w" -m "Co-Authored-By: Claude Opus 5.5 <n
 
 `tests/verify_adversarial.py` promises independence from the recurrence: it uses its own explicit-sum P_n. So its weight checks use their own code and do not import `jacobi_check`:
 - the printed format;
-- Szegő's form at both ends of a refined bracket, where μ₀ is known exactly here;
+- Szegő's form at both ends of a refined bracket on which w is provably monotone, where μ₀ is known exactly here;
 - the normalized moments of the full rule.
 
 **Files:**
@@ -2495,11 +2495,28 @@ In `tests/test_verification.py`, insert before the line `    def test_rounding_t
         roots = [(0, '0.7745966692', '5e-11'), (1, '0.0000000000', '0'), (2, '-0.7745966692', '5e-11')]
         weights = [(0, '5.555555556e-01', '5e-11'), (1, '8.888888889e-01', '5e-11'), (2, '5.555555556e-01', '5e-11')]
         self.assertEqual(verifier.check_weights(roots, weights, 10, F(0), F(0)), ([], 3))
-        for name, bad in {'wrong digit': [weights[0], (1, '8.888888888e-01', '5e-11'), weights[2]],
-                          'small radius': [(0, '5.555555556e-01', '1e-12')] + weights[1:],
-                          'wrong width': [(0, '5.55555556e-01', '5e-11')] + weights[1:]}.items():
+        rounded, contains = 'weight %d: not correctly rounded', 'weight %d: the radius does not contain the weight'
+        for name, rows, bad, expected in (                # each mutation trips one check; only the moments see a node
+                ('wrong digit', roots, [weights[0], (1, '8.888888888e-01', '5e-11'), weights[2]],
+                 [rounded % 1, contains % 1]),
+                ('wrong digit, covering radius', roots, [weights[0], (1, '8.888888888e-01', '2e-10'), weights[2]],
+                 [rounded % 1]),
+                ('small radius', roots, [(0, '5.555555556e-01', '1e-12')] + weights[1:], [contains % 0]),
+                ('wrong width', roots, [(0, '5.55555556e-01', '5e-11')] + weights[1:],
+                 ['weight 0: not 10 significant digits']),
+                ('misplaced node', roots[:2] + [(2, '-0.7745976692', '5e-11')], weights,
+                 ['normalized moment %d outside the rule interval' % j for j in range(1, 6)])):
             with self.subTest(mutation=name):
-                self.assertTrue(verifier.check_weights(roots, bad, 10, F(0), F(0))[0])
+                self.assertEqual(verifier.check_weights(rows, bad, 10, F(0), F(0))[0], expected)
+        # (0, 6), n = 2: the weight 4 at the node 1/3 (not dyadic); the bracket's ends straddle its tiny radius
+        roots = [(0, '0.8666666667', '3.34e-11'), (1, '0.3333333333', '3.34e-11')]
+        weights = [(0, '1.428571429e+01', '4.29e-09'), (1, '4.000000000e+00', '4.64e-21')]
+        self.assertEqual(JacobiVerifier(2, F(0), F(6)).check_weights(roots, weights, 10, F(0), F(6)), ([], 2))
+        # a = b = -1/2: w is stationary at every zero, so only the middle node (the bracket [0, 0]) is decided
+        roots = [(0, '0.86602540', '3.79e-09'), (1, '0.00000000', '0')]
+        weights = [(0, '1.0471976e+00', '4.89e-08'), (1, '1.0471976e+00', '4.89e-08')]
+        verifier = JacobiVerifier(3, F(-1, 2), F(-1, 2))
+        self.assertEqual(verifier.check_weights(roots, weights, 8, F(-1, 2), F(-1, 2)), ([], 1))
 
 ```
 
@@ -2546,6 +2563,16 @@ insert (one blank line before, as between methods):
         if [w[0] for w in weights] != [r[0] for r in roots]:
             return ['weight lines do not match the root lines'], 0
         ratio, mu = weight_constants(self.n, alpha, beta)
+        a, b, n = F(alpha), F(beta), self.n
+        prime = JacobiVerifier(n - 1, a + 1, b + 1) if mu is not None and n > 1 else None    # the zeros of P_n'
+
+        def monotone(lo, hi):
+            # w = C_n / g with g = (1 - x^2) P_n'^2 and g' = 2 P_n' slope (the ODE).  slope has degree n and one simple
+            # zero between consecutive zeros of g (+-1, those of P_n'); for a = b = -1/2 it is x_k: only lo == hi decides.
+            slope = lambda x: ((a + b + 1) * x + a - b) * self.derivative(x) - n * (n + a + b + 1) * self.evaluate(x)
+            return lo == hi or (-1 < lo and hi < 1 and slope(lo) * slope(hi) > 0 and
+                                (prime is None or prime.count_at_least(lo) == prime.count_above(hi)))
+
         parsed = []
         for index, text, radius_text in weights:
             g = WEIGHT_TEXT.match(text)
@@ -2561,20 +2588,21 @@ insert (one blank line before, as between methods):
             width = F(1, 2 ** (4 * digits + 8))
             for _ in range(cap):
                 lo, hi = self.bracket(index, width)
-                ends = [ratio * mm / ((1 - x * x) * self.derivative(x) ** 2) for x in (lo, hi) for mm in mu]
-                inside = [abs(v - value) <= radius for v in ends]
-                if len({significant(v, digits) for v in ends}) == 1 and (all(inside) or not any(inside)):
-                    break
+                if monotone(lo, hi):                                      # then the ends enclose the weight
+                    ends = [ratio * mm / ((1 - x * x) * self.derivative(x) ** 2) for x in (lo, hi) for mm in mu]
+                    v0, v1 = min(ends), max(ends)
+                    if len({significant(v, digits) for v in ends}) == 1 and (
+                            value - radius <= v0 and v1 <= value + radius or v1 < value - radius or v0 > value + radius):
+                        break
                 width /= 2 ** (4 * digits)
             else:
                 continue                                                  # undecided here: not a failure
             decided += 1
             if {significant(v, digits) for v in ends} != {(m, e)}:
                 failures.append('weight %d: not correctly rounded' % index)
-            if not all(inside):
+            if not value - radius <= v0 <= v1 <= value + radius:
                 failures.append('weight %d: the radius does not contain the weight' % index)
         if len(parsed) == self.n and len(roots) == self.n:                # full rule: normalized moments
-            a, b = F(alpha), F(beta)
             et = [F(1)]
             for i in range(1, 2 * self.n):
                 et.append(et[-1] * (b + i) / (a + b + 1 + i))
