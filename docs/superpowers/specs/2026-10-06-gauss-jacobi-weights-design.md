@@ -61,7 +61,17 @@ with the dyadic center c_j = M_j / 2^{B_j}.
 
 ### μ₀ enclosure
 
-ln μ₀ = (s+1) ln 2 + lnΓ(α+1) + lnΓ(β+1) − lnΓ(s+2), evaluated with MPFR:
+- **Closed forms first.** When 2α and 2β are integers and α, β ≤ 2¹⁶ (Legendre, Chebyshev,
+  Gegenbauer with integer or half-integer λ, integer pairs), Γ(j) = (j−1)! and Γ(j+½) = (2j)!/(4^j j!)·√π
+  give μ₀ exactly: a rational R for two integers, R·π for two half-integers, R·√2 for one of each
+  (2^{s+1} then has a half-integer exponent; the √π factors cancel). R is exact, and R and the constant
+  are rounded outward at p_μ. This path exists for speed. MPFR's `lngamma` builds a Bernoulli-number
+  table on its first call, and the cost grows steeply with the precision: a one-time 0.35 s at
+  d = 2500, 3.3 s at d = 5000, 38 s at d = 10⁴ and minutes beyond, spent before the timer. The closed
+  forms take milliseconds. Other parameters (e.g. α = 1/3) keep that cost (a decision of the user,
+  2026-10-06; a faster general Γ by binary splitting was considered and not adopted).
+
+Otherwise ln μ₀ = (s+1) ln 2 + lnΓ(α+1) + lnΓ(β+1) − lnΓ(s+2), evaluated with MPFR:
 
 - **Arguments.** Each rational argument x is enclosed as [x_l, x_h] by `mpfr_set_q` with RNDD and
   RNDU (equal if exact).
@@ -277,6 +287,9 @@ output error, out of memory).
 - All-roots: one O(n) product per weight per pass, so O(n²) like the certificate (measured 1.10–1.19×
   the time without `-w` at n = 500–2000), plus deficit tiers when needed — mainly α or β near −1. Tiny
   endpoint weights for large α, β cost no extra bits here.
+- μ₀: milliseconds in closed form (integer and half-integer α, β ≤ 2¹⁶); otherwise the one-time
+  lnΓ setup above (0.35 s at d = 2500, 3.3 s at d = 5000, 38 s at d = 10⁴), not counted in
+  `newton=`/`certificate=`.
 - `-k`: one Newton step at B per refinement; the two gap counts replace the index check's counts
   (more only after a wrong seed); for tiny weights (large α, β) a deficit raise of about
   log₂(‖v‖/δ) bits. Measured: 1.06–1.16× the time without `-w`, 1.9× for the tiny weight of
@@ -347,8 +360,12 @@ only, sharing nothing with `main.cpp`.
 - WEIGHTS_NOT_CERTIFIED: a named command, chosen during planning, whose zeros certify and whose
   weights do not. The combined DIGITS_NOT_CERTIFIED case lists undecided weights on stderr; an index
   failure prints no weight lines, the stderr note and `weights=0 max_weight_relradius<=inf`.
-- Out of range: α = 10⁴⁰⁰, β = 0 and α = 10⁸, β = 0 (the 2²⁴ cap) exit 2 with the message and no
-  summary (every platform); α = 10⁶, β = 0 certifies.
+- Out of range: α = 10⁴⁰⁰, β = 0 and α = 10⁸, β = 0 (the 2²⁴ cap) exit 2 with exactly the message on
+  stderr and nothing on stdout (every platform); α = 10⁶, β = 0 certifies. K′ alone: α = β = 10⁴⁰⁰⁰,
+  n = 1300 is refused in all-roots mode, not with `-k 0` (K′ is not needed there).
+- Closed-form μ₀: `-n 2 -d 10000 -w` with (α, β) = (−½, −½), (3, 1), (0, −½) each finish within 20 s
+  (milliseconds; lnΓ would take about 38 s). The oracle's μ₀ also covers one integer and one
+  half-integer parameter (rational × √2), and the oracle test includes (0, −½) and (5/2, 1).
 - Endpoint cancellation (all written out in digits): 1 + α = 10⁻²⁰ (n = 2, d = 5) and 1 + β = 10⁻³⁶
   (n = 4, d = 10) certify in all-roots mode; 1 + α = 10⁻³⁰, β = 0 (n = 5, d = 10) gives the weight
   1.000000000e+30 both in all-roots mode and with `-k 0`.

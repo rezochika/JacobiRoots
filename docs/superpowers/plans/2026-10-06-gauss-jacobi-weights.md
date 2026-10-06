@@ -527,22 +527,124 @@ git commit -m "Add independent oracles for Gauss-Jacobi weights" -m "Co-Authored
 ```
 
 ---
-### Task 3: The `-w` option, μ₀ and K′ enclosures, refusal when out of range
+### Task 3: The `-w` option, μ₀ (closed forms and lnΓ) and K′, refusal when out of range
 
 With `-w`:
 - The program widens MPFR's exponent range to its maximum.
-- It encloses μ₀ = 2^{s+1} Γ(α+1) Γ(β+1) / Γ(s+2) (s = α + β) through MPFR's correctly rounded `lngamma`.
+- It encloses μ₀ = 2^{s+1} Γ(α+1) Γ(β+1) / Γ(s+2) (s = α + β).
+  - **Closed forms first.** When 2α and 2β are integers, at most 2¹⁶ (Legendre, Chebyshev, Gegenbauer with integer or half-integer λ, integer pairs), Γ(j) = (j−1)! and Γ(j+½) = (2j)!/(4^j j!)·√π make μ₀ a rational R (two integers), R·π (two half-integers) or R·√2 (one of each). R is exact, and the constant is enclosed with directed rounding.
+  - **Otherwise lnΓ.** μ₀ comes from MPFR's correctly rounded `lngamma`. Its first call builds a Bernoulli-number table whose cost grows steeply with the precision: about 0.35 s at d = 2500, 3.3 s at d = 5000 and 38 s at d = 10⁴. The closed forms take milliseconds, which matters for the classical cases.
 - In all-roots mode it also encloses K′ = (2n+s+1) μ₀ ∏_{i=1..n} (4 b_i²) / 4.
 
 All of this happens after the argument and `-o` checks and before the start values and the timer. If either quantity is out of range, the program exits 2 with one message and no summary line. "Out of range" includes the cap |log₂| ≤ 2²⁴: weights are later decided on exact rationals of about that many bits.
 
+The test oracle also learns the closed form for one integer and one half-integer parameter, μ₀ = rational × √2. Task 5's oracle test needs it.
+
 This task prints nothing new. Without `-w`, the only change is the usage line.
 
 **Files:**
+- Modify: `tests/jacobi_check.py`, `tests/test_checker.py` (the √2 case of the oracle)
 - Create: `tests/test_weights.py`
 - Modify: `main.cpp` (`usage`, new helper section, `run()`)
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write the failing oracle test**
+
+In `tests/test_checker.py`, replace
+
+```python
+                                normalized_moments, check_moments, full_rule, PI120)
+```
+
+with
+
+```python
+                                normalized_moments, check_moments, full_rule, PI120, SQRT2_BOUNDS)
+```
+
+and replace
+
+```python
+        self.assertIsNone(mu0_bounds(Fraction(7, 3), Fraction(-1, 4)))
+```
+
+with
+
+```python
+        lo, hi = mu0_bounds(0, Fraction(-1, 2))                               # 2 sqrt(2)
+        self.assertTrue(lo < hi and lo == 2 * SQRT2_BOUNDS[0])
+        self.assertEqual(mu0_bounds(Fraction(5, 2), 1), mu0_bounds(1, Fraction(5, 2)))
+        self.assertIsNone(mu0_bounds(Fraction(7, 3), Fraction(-1, 4)))
+```
+
+- [ ] **Step 2: Run it to see it fail**
+
+Run: `python -m unittest tests.test_checker -v`
+Expected: `ERROR: test_checker (unittest.loader._FailedTest.test_checker)` with `ImportError: cannot import name 'SQRT2_BOUNDS' from 'tests.jacobi_check'`.
+
+- [ ] **Step 3: Add the √2 case to the oracle**
+
+In `tests/jacobi_check.py`, replace `from math import comb, factorial, lcm` with `from math import comb, factorial, isqrt, lcm`.
+
+Replace
+
+```python
+# multiple of pi, exact moments, and rounding to d significant digits.
+```
+
+with
+
+```python
+# multiple of pi or of sqrt(2), exact moments, and rounding to d significant digits.
+```
+
+After the line `PI_BOUNDS = (PI120, PI120 + Fraction(1, 10 ** 120))` add
+
+```python
+_S2 = isqrt(2 * 10 ** 240)                                        # sqrt(2) in [_S2, _S2 + 1) / 10^120
+SQRT2_BOUNDS = (Fraction(_S2, 10 ** 120), Fraction(_S2 + 1, 10 ** 120))
+```
+
+In `mu0_bounds`, replace the docstring's second line
+
+```python
+    PI_BOUNDS for half-integers with alpha + beta an integer; None otherwise."""
+```
+
+with
+
+```python
+    PI_BOUNDS for two half-integers; from SQRT2_BOUNDS for an integer and a half-integer; None otherwise."""
+```
+
+and replace
+
+```python
+        r /= factorial(int(s + 1))
+        return r * PI_BOUNDS[0], r * PI_BOUNDS[1]
+    return None
+```
+
+with
+
+```python
+        r /= factorial(int(s + 1))
+        return r * PI_BOUNDS[0], r * PI_BOUNDS[1]
+    if {alpha.denominator, beta.denominator} == {1, 2}:              # 2^(s+1) = 2^(s+1/2) sqrt(2); sqrt(pi) cancels
+        a, b = (alpha, beta) if alpha.denominator == 1 else (beta, alpha)   # mu_0 is symmetric in alpha, beta
+        r = Fraction(2) ** int(s + Fraction(1, 2)) * factorial(int(a)) * _gamma_half(int(b + Fraction(1, 2)))
+        r /= _gamma_half(int(s + Fraction(3, 2)))                    # Gamma(s + 2) / sqrt(pi), s + 2 = (s + 3/2) + 1/2
+        return r * SQRT2_BOUNDS[0], r * SQRT2_BOUNDS[1]
+    return None
+```
+
+(With an integer α and a half-integer β, s + 1 is a half-integer, so 2^(s+1) = 2^(s+½)·√2; Γ(β+1) and Γ(s+2) each carry one √π, and those cancel. Example: α = 0, β = −½ gives μ₀ = 2√2.)
+
+- [ ] **Step 4: Run the oracle tests**
+
+Run: `python -m unittest tests.test_checker -v`
+Expected: `OK` (17 tests).
+
+- [ ] **Step 5: Write the failing `-w` tests**
 
 Create `tests/test_weights.py`:
 
@@ -571,24 +673,34 @@ def values(rows):
 
 class Behaviour(unittest.TestCase):
     def test_out_of_range_is_refused(self):
+        refused = (2, '', '-w: the weights are out of range for these parameters\n')
         # log2 mu_0 near 10^400 (beyond MPFR's range) and near 10^8 (beyond the 2^24-bit exponent cap)
         for a in ['1' + '0' * 400, '100000000']:
             with self.subTest(a=a[:12]):
-                rc, so, se = run('-n', '5', '-a', a, '-b', '0', '-w')
-                self.assertEqual((rc, so), (2, ''))
-                self.assertIn('-w: the weights are out of range for these parameters', se)
+                self.assertEqual(run('-n', '5', '-a', a, '-b', '0', '-w'), refused)
+        # mu_0 near 10^-2000 is in range, but K' (all-roots mode only) is beyond the cap; -k does not need K'
+        big = '1' + '0' * 4000
+        self.assertEqual(run('-n', '1300', '-a', big, '-w'), refused)
+        self.assertNotEqual(run('-n', '1300', '-a', big, '-k', '0', '-w', '-q')[0], 2)
+
+    def test_classical_mu0_is_fast_at_high_precision(self):
+        # closed forms for integer and half-integer alpha, beta; MPFR's lnGamma would take about 40 s here
+        for args in [('-a', '-1/2'), ('-a', '3', '-b', '1'), ('-a', '0', '-b', '-1/2')]:
+            with self.subTest(args=args):
+                rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=20)
+                self.assertEqual(rc, 0, so)
 
 
 if __name__ == '__main__':
     unittest.main()
 ```
 
-- [ ] **Step 2: Run it to see it fail**
+- [ ] **Step 6: Run them to see them fail**
 
 Run: `python -m unittest tests.test_weights -v`
-Expected: `FAIL: test_out_of_range_is_refused`. `-w` is still an unknown option, so stderr has the usage line, not the message.
+Expected: both tests fail. `-w` is still an unknown option, so every run exits 2 with the usage line: `test_out_of_range_is_refused` fails on the stderr text and `test_classical_mu0_is_fast_at_high_precision` on `2 != 0`.
 
-- [ ] **Step 3: Accept `-w`**
+- [ ] **Step 7: Accept `-w`**
 
 In `main.cpp`, in `usage`, replace
 
@@ -626,7 +738,7 @@ add
         if (!strcmp(opt, "-w")) { want_w = true; continue; }
 ```
 
-- [ ] **Step 4: Add the μ₀ helpers**
+- [ ] **Step 8: Add the μ₀ helpers (lnΓ path)**
 
 In `main.cpp`, insert before the line `// ---------------------------------------------------------------- files, messages, memory, command line`:
 
@@ -637,7 +749,7 @@ In `main.cpp`, insert before the line `// --------------------------------------
 // All-roots mode: the classical product form w_k = K / ((1 - x_k^2) prod_{j!=k} (x_k - x_j)^2), K = (2n+s+1) mu_0
 // prod_{i=1..n} b_i^2, over the certified enclosures of all n zeros; computed as K' / ((1 - x_k^2) prod (2(x_k - x_j))^2)
 // with K' = K 4^(n-1), which stays in range.  Single-root mode (-k): with the certificate's vector v (v_0 = 1) and a
-// proven gap delta to the other eigenvalues, s = rho/delta: |(u_k)_0| in [1/||v|| - s, (1/||v|| + s) / sqrt(1 - s^2)].
+// proven gap delta to the other eigenvalues, sigma = rho/delta: |(u_k)_0| in [1/||v|| - sigma, (1/||v|| + sigma) / sqrt(1 - sigma^2)].
 
 // weights, mu_0 and K' are kept within 2^(+-2^24): they are decided on exact rationals of about that many bits
 static const mpfr_exp_t W_EXP_MAX = (mpfr_exp_t)1 << 24;
@@ -749,7 +861,7 @@ static void endpoint_bounds(long n, const mpq_t alpha, const mpq_t beta, mpq_t L
 
 (The block ends with one blank line, so a blank line separates it from the `files, messages` header.)
 
-- [ ] **Step 5: Evaluate μ₀ and K′ in `run()`, refuse when out of range**
+- [ ] **Step 9: Evaluate μ₀ and K′ in `run()`, refuse when out of range**
 
 In `run()`, insert before the line `    auto canon = [](const mpq_t v) {`:
 
@@ -781,16 +893,85 @@ with
     mpq_clears(x, y, rad, rmax, Lp, Lm, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, NULL);
 ```
 
-- [ ] **Step 6: Build and run the tests**
+- [ ] **Step 10: Build and run the tests: the refusal passes, the high-precision runs time out**
 
 ```bash
 export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/cmake/win/x64/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/ninja/win/x64:$PATH"
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: the build has no warnings or errors, and `test_out_of_range_is_refused ... ok`.
+Expected:
+- The build has no warnings or errors, and `test_out_of_range_is_refused ... ok`.
+- `test_classical_mu0_is_fast_at_high_precision` ends in ERROR, with `subprocess.TimeoutExpired` in all three subtests. Here lnΓ needs about 38 s per run at d = 10⁴, so this step takes about a minute.
 
-Then check these by hand:
+- [ ] **Step 11: Add the closed forms**
+
+Insert before the line `// K' = (2n+s+1) mu_0 prod_{i=1..n} (4 b_i^2) / 4 in [lo, hi] (at their precision), mu_0 in [ml, mh]; false if out of range`:
+
+```cpp
+// mu_0 in closed form when 2 alpha and 2 beta are integers, both at most 2^16 (Legendre, Chebyshev, Gegenbauer with
+// integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi), so mu_0
+// is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a half-integer
+// exponent).  R is exact; R and the constant are rounded outward into [lo, hi] (at their precision).  MPFR's lnGamma
+// would cost a one-time setup that grows steeply with the precision (about 40 s at 34,000 bits).  False if not applicable.
+static bool mu0_exact(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
+    const unsigned long LIM = 1UL << 16;
+    unsigned long twice[2];                                          // 2 alpha + 2, 2 beta + 2: 2 Gamma arguments
+    for (int i = 0; i < 2; i++) {
+        mpq_srcptr v = i == 0 ? alpha : beta;
+        bool half = mpz_cmp_ui(mpq_denref(v), 2) == 0;
+        if ((!half && mpz_cmp_ui(mpq_denref(v), 1) != 0) || mpz_cmp_ui(mpq_numref(v), half ? 2 * LIM : LIM) > 0) return false;
+        twice[i] = (unsigned long)(mpz_get_si(mpq_numref(v)) * (half ? 1 : 2) + 2);   // alpha > -1: numerator >= -1, so >= 1
+    }
+    mpz_t num, den, f; mpz_inits(num, den, f, NULL);
+    mpz_set_ui(num, 1); mpz_set_ui(den, 1);
+    int halves = 0;                                                  // sqrt(pi) factors in the numerator minus the denominator
+    auto gamma_half = [&](unsigned long t, mpz_t into_num, mpz_t into_den) {   // Gamma(t/2) / sqrt(pi)^(t odd)
+        if (t % 2 == 0) { mpz_fac_ui(f, t / 2 - 1); mpz_mul(into_num, into_num, f); return 0; }
+        unsigned long j = (t - 1) / 2;                               // Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi)
+        mpz_fac_ui(f, 2 * j); mpz_mul(into_num, into_num, f);
+        mpz_fac_ui(f, j); mpz_mul(into_den, into_den, f); mpz_mul_2exp(into_den, into_den, 2 * j);
+        return 1;
+    };
+    halves += gamma_half(twice[0], num, den);                        // Gamma(alpha + 1)
+    halves += gamma_half(twice[1], num, den);                        // Gamma(beta + 1)
+    halves -= gamma_half(twice[0] + twice[1], den, num);             // / Gamma(s + 2), 2(s + 2) = 2 alpha + 2 beta + 4
+    unsigned long two_s1 = twice[0] + twice[1] - 2;                  // 2 (s + 1) >= 0
+    mpz_mul_2exp(num, num, two_s1 / 2);                              // 2^(s+1) = 2^floor(s+1) (* sqrt(2) if s + 1 is a half)
+    mpq_t R; mpq_init(R); mpz_set(mpq_numref(R), num); mpz_set(mpq_denref(R), den); mpq_canonicalize(R);
+    mpfr_t c; mpfr_init2(c, mpfr_get_prec(lo));
+    mpfr_set_q(lo, R, MPFR_RNDD); mpfr_set_q(hi, R, MPFR_RNDU);
+    if (halves == 2) { mpfr_const_pi(c, MPFR_RNDD); mpfr_mul(lo, lo, c, MPFR_RNDD); mpfr_const_pi(c, MPFR_RNDU); mpfr_mul(hi, hi, c, MPFR_RNDU); }
+    if (two_s1 % 2) { mpfr_sqrt_ui(c, 2, MPFR_RNDD); mpfr_mul(lo, lo, c, MPFR_RNDD); mpfr_sqrt_ui(c, 2, MPFR_RNDU); mpfr_mul(hi, hi, c, MPFR_RNDU); }
+    mpfr_clear(c); mpq_clear(R); mpz_clears(num, den, f, NULL);
+    return true;
+}
+
+```
+
+and in `run()` replace
+
+```cpp
+        bool inrange = mu0_enclose(aq, bq, wc[0], wc[1]) && (k >= 0 || kprime_enclose(co, aq, bq, wc[0], wc[1], wc[2], wc[3]));
+```
+
+with
+
+```cpp
+        bool inrange = (mu0_exact(aq, bq, wc[0], wc[1]) || mu0_enclose(aq, bq, wc[0], wc[1]))
+                       && (k >= 0 || kprime_enclose(co, aq, bq, wc[0], wc[1], wc[2], wc[3]));
+```
+
+(`mpz_get_si` is required here: for α = −½ the numerator is −1, which `mpz_get_ui` would return as 1.)
+
+- [ ] **Step 12: Build and run the tests**
+
+```bash
+export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/cmake/win/x64/bin:/c/Program Files/JetBrains/CLion 2026.2.3/bin/ninja/win/x64:$PATH"
+cmake --build cmake-build-release && python -m unittest tests.test_weights -v
+```
+
+Expected: both tests pass; the three high-precision runs take well under a second each. Then check these by hand:
 
 ```bash
 ./cmake-build-release/JacobiRoots.exe -n 2 -a 1000000 -b 0 -w -q; echo "rc=$?"
@@ -801,16 +982,16 @@ Expected:
 - The first command prints a normal summary line ending in `COMPLETE_ENCLOSURE`, then `rc=0`.
 - The second prints `-w: the weights are out of range for these parameters`, then `rc=2`, within a fraction of a second.
 
-- [ ] **Step 7: Run the full suite**
+- [ ] **Step 13: Run the full suite**
 
 Run: `python -m unittest discover -s tests -t .`
 Expected: `OK`. Nothing changes without `-w`.
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 14: Commit**
 
 ```bash
-git add main.cpp tests/test_weights.py
-git commit -m "Add -w: enclose mu_0 and K', refuse out-of-range parameters" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git add main.cpp tests/test_weights.py tests/jacobi_check.py tests/test_checker.py
+git commit -m "Add -w: enclose mu_0 (closed forms or lnGamma) and K', refuse out-of-range parameters" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -959,7 +1140,8 @@ class KnownValues(unittest.TestCase):
 class Oracles(unittest.TestCase):
     # integer, half-integer (mu_0 a rational multiple of pi) and general pairs; odd and even n
     CASES = [(5, '0', '0'), (6, '0', '0'), (7, '1/2', '1/2'), (4, '-1/2', '-1/2'), (5, '1/2', '3/2'), (6, '-1/2', '5/2'),
-             (5, '3', '1'), (4, '0', '6'), (6, '7/3', '-1/4'), (5, '-99/100', '1/2'), (7, '2', '2'), (8, '3/2', '3/2')]
+             (5, '3', '1'), (4, '0', '6'), (6, '7/3', '-1/4'), (5, '-99/100', '1/2'), (7, '2', '2'), (8, '3/2', '3/2'),
+             (5, '0', '-1/2'), (4, '5/2', '1')]
 
     def test_weights_against_szego_and_moments(self):
         decided = 0
@@ -978,12 +1160,12 @@ class Oracles(unittest.TestCase):
                         self.assertEqual(fails, [])
                         decided += not inconclusive
                     self.assertEqual(check_moments(full_rule(roots, weights, sym), alpha, beta, n), [])
-        self.assertGreaterEqual(decided, 75)                          # of the 80 weights with an exact mu_0
+        self.assertGreaterEqual(decided, 92)              # of the 98 with a known mu_0 (Chebyshev T's 4: never decided)
 
 
 ```
 
-In `class Behaviour`, insert after the end of `test_out_of_range_is_refused` (its line `self.assertIn('-w: the weights are out of range for these parameters', se)`), separated by one blank line:
+In `class Behaviour`, insert after the end of `test_classical_mu0_is_fast_at_high_precision` (its line `self.assertEqual(rc, 0, so)`), separated by one blank line:
 
 ```python
     def test_quiet_prints_the_summary_fields_only(self):
@@ -1040,14 +1222,14 @@ In `class Behaviour`, insert after the end of `test_out_of_range_is_refused` (it
 - [ ] **Step 2: Run them to see them fail**
 
 Run: `python -m unittest tests.test_weights -v`
-Expected: the new tests fail, because no `weight[...]` lines or summary fields are printed yet (`AssertionError`, `IndexError` or `KeyError`). `test_out_of_range_is_refused` still passes.
+Expected: the new tests fail, because no `weight[...]` lines or summary fields are printed yet (`AssertionError`, `IndexError` or `KeyError`). The two Task 3 tests still pass.
 
 - [ ] **Step 3: Add the weight helpers**
 
 In `main.cpp`, after the line
 
 ```cpp
-// proven gap delta to the other eigenvalues, s = rho/delta: |(u_k)_0| in [1/||v|| - s, (1/||v|| + s) / sqrt(1 - s^2)].
+// proven gap delta to the other eigenvalues, sigma = rho/delta: |(u_k)_0| in [1/||v|| - sigma, (1/||v|| + sigma) / sqrt(1 - sigma^2)].
 ```
 
 insert (no blank line before it):
@@ -1415,7 +1597,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 15 tests in `tests.test_weights` pass. Then:
+Expected: all 16 tests in `tests.test_weights` pass. Then:
 
 ```bash
 ./cmake-build-release/JacobiRoots.exe -n 5 -d 10 -w
@@ -1587,7 +1769,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 18 tests pass. The 1 + α = 10⁻⁷⁰⁰ case certifies at more than 2,330 bits (`bits=3590`).
+Expected: all 19 tests pass. The 1 + α = 10⁻⁷⁰⁰ case certifies at more than 2,330 bits (`bits=3590`).
 
 - [ ] **Step 6: Run the full suite**
 
@@ -1781,8 +1963,8 @@ static bool sturm_gap(const Coeffs& co, long k, const mpq_t c, const mpq_t rho, 
 }
 
 // -k: the weight from the certificate's vector (1/||v|| in [q_lo, q_hi] = [2^B / (isqrt(S_v) + 1), 2^B / isqrt(S_v)])
-// and s = rho/delta rounded up: w in [mu_lo (q_lo - s)^2, mu_hi (q_hi + s)^2 / (1 - s^2)], at the precision of wl, wh.
-// Valid only if s < q_lo (otherwise WT_VECTOR: a non-positive lower bound is never squared).
+// and sigma = rho/delta rounded up: w in [mu_lo (q_lo - sigma)^2, mu_hi (q_hi + sigma)^2 / (1 - sigma^2)], at the precision of
+// wl, wh.  Valid only if sigma < q_lo (otherwise WT_VECTOR: a non-positive lower bound is never squared).
 static int weight_eigen(const Root& r, const mpq_t delta, mpfr_t ml, mpfr_t mh, mpfr_t wl, mpfr_t wh) {
     mpfr_prec_t p = mpfr_get_prec(wl);
     mpz_t s; mpz_init(s); mpz_sqrt(s, r.Sv);                     // >= 2^B, since v_0 = 1
@@ -2010,7 +2192,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 22 tests pass. Then:
+Expected: all 23 tests pass. Then:
 
 ```bash
 ./cmake-build-release/JacobiRoots.exe -n 4 -a 1/2 -b -1/3 -d 8 -w -k 2
@@ -2217,7 +2399,7 @@ If a record differs, find the cause in the code (Tasks 3–7) before going on. D
 - [ ] **Step 6: Run the weight tests and the full suite**
 
 Run: `python -m unittest tests.test_weights -v` and then `python -m unittest discover -s tests -t .`
-Expected: `OK` (23 tests in `tests.test_weights`).
+Expected: `OK` (24 tests in `tests.test_weights`).
 
 - [ ] **Step 7: Commit**
 
@@ -2564,9 +2746,10 @@ insert
 // Weights (-w): the Gauss-Jacobi weight of every printed zero, correctly rounded to d significant digits (half away from
 // zero) with a radius about the printed value.  All-roots mode: w_k = K / ((1 - x_k^2) prod_{j!=k} (x_k - x_j)^2),
 // K = (2n+s+1) mu_0 prod b_i^2, over the certified enclosures of all zeros; -k: an eigenvector (sin theta) bound with a gap
-// proven by Sturm counts (Bruns' brackets for Legendre).  mu_0 = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2) from
-// MPFR's correctly rounded lnGamma.  An undecided weight raises the precision of the zeros (measured deficits, then +64,
-// +128, +256 bits); WEIGHTS_NOT_CERTIFIED if it stays undecided.  No weights unless the indices are proven.  With
+// proven by Sturm counts (Bruns' brackets for Legendre).  mu_0 = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2) in
+// closed form for integer and half-integer alpha, beta, otherwise from MPFR's correctly rounded lnGamma (a one-time cost
+// of about 3 s at d = 5000, 40 s at d = 10^4).  An undecided weight raises the precision of the zeros (measured deficits,
+// then +64, +128, +256 bits); WEIGHTS_NOT_CERTIFIED if it stays undecided.  No weights unless the indices are proven.  With
 // alpha = beta and odd n the exact zero 0 is printed too, as root[n/2] with its weight.
 ```
 
@@ -2675,7 +2858,7 @@ $$
 
 which bounds the extreme factors from below even when their enclosures reach $\pm1$.
 
-**The integral $\mu_0$.** The program evaluates $\ln\mu_0=(s+1)\ln2+\ln\Gamma(\alpha+1)+\ln\Gamma(\beta+1)-\ln\Gamma(s+2)$ with MPFR, whose `lngamma` is correctly rounded in every direction. Each rational argument is enclosed in a tiny interval. $\ln\Gamma$ decreases up to $x_0\approx1.4616$ and increases after it, which gives the bounds; an interval across $x_0$ lies in $[1,2]$, where $|\psi|<0.58$ bounds the variation. For large parameters the $\ln\Gamma$ terms nearly cancel, so the working precision includes their size. With -w the program widens MPFR's exponent range to its maximum. Weights are decided on exact rationals, so $\mu_0$, $K$ and every weight are kept within $2^{\pm2^{24}}$: beyond that, $\mu_0$ or $K$ is refused with exit code 2 and a weight is left undecided.
+**The integral $\mu_0$.** When $2\alpha$ and $2\beta$ are integers, at most $2^{16}$, $\mu_0$ has a closed form, because $\Gamma(j)=(j-1)!$ and $\Gamma(j+\tfrac12)=(2j)!\sqrt\pi/(4^jj!)$: a rational number for two integers, a rational multiple of $\pi$ for two half-integers, and a rational multiple of $\sqrt2$ for one of each. This covers Legendre, Chebyshev and Gegenbauer weights with integer or half-integer $\lambda$. Otherwise the program evaluates $\ln\mu_0=(s+1)\ln2+\ln\Gamma(\alpha+1)+\ln\Gamma(\beta+1)-\ln\Gamma(s+2)$ with MPFR, whose `lngamma` is correctly rounded in every direction. Each rational argument is enclosed in a tiny interval. $\ln\Gamma$ decreases up to $x_0\approx1.4616$ and increases after it, which gives the bounds; an interval across $x_0$ lies in $[1,2]$, where $|\psi|<0.58$ bounds the variation. For large parameters the $\ln\Gamma$ terms nearly cancel, so the working precision includes their size. With -w the program widens MPFR's exponent range to its maximum. Weights are decided on exact rationals, so $\mu_0$, $K$ and every weight are kept within $2^{\pm2^{24}}$: beyond that, $\mu_0$ or $K$ is refused with exit code 2 and a weight is left undecided. MPFR's lnGamma prepares a table of Bernoulli numbers on first use. Its cost grows steeply with the precision: about 0.4 s at $d=2500$, 3 s at $d=5000$ and 40 s at $d=10^4$, spent before the timers start. The closed forms take milliseconds.
 
 **One root: an eigenvector bound.** With -k the other zeros are unknown, so the program bounds $(u_k)_0$ through the certificate's vector $v$, which has $v_0=1$. Write $\hat v=v/\Vert v\Vert$ and $\hat v=\sum_j\gamma_ju_j$. If no other eigenvalue lies within $\delta$ of the center $c$, then
 
@@ -2738,7 +2921,7 @@ JacobiRoots packages this for arbitrary rational parameters ([Other related work
 4. Replace the line `  - There are no weights.` with
 
 ```markdown
-  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits.
+  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$.
 ```
 
 5. Replace
@@ -2829,7 +3012,7 @@ cmake --build cmake-build-release --clean-first 2>&1 | tail -3 && python -m unit
 Expected:
 - the build prints no warnings;
 - `OK (skipped=1)`, the one skip being `ArbComparison` when python-flint is absent;
-- the test count is the Task 0 count plus 31: 1 in `test_harness`, 5 in `test_checker`, 24 in `test_weights` and 1 in `test_verification`.
+- the test count is the Task 0 count plus 32: 1 in `test_harness`, 5 in `test_checker`, 25 in `test_weights` and 1 in `test_verification`.
 
 - [ ] **Step 2: Adversarial verification**
 
