@@ -1,0 +1,434 @@
+# JacobiRoots compared with Arb, MPSolve and Gil–Segura–Temme
+
+JacobiRoots computes zeros of the Jacobi polynomial $P_n^{(\alpha,\beta)}$ for rational $\alpha,\beta>-1$. A run that exits with status 0 proves three things for each printed value ([method](certified-jacobi-roots.md)):
+
+- an enclosure contains a zero;
+- which zero it is;
+- the printed decimal is correctly rounded to the requested number $d$ of places after the decimal point. This includes zeros that lie exactly on a rounding midpoint.
+
+A run that cannot finish these proofs still prints values, but exits with status 1. If only the rounding is unproven (DIGITS_NOT_CERTIFIED), the indices still hold. Otherwise each printed interval contains some zero of $P_n^{(\alpha,\beta)}$, not necessarily the labelled one, and the program says so on stderr. The option `-k` selects a single zero, numbered from 0 for the largest. The option `-B` fixes the number of bits in the certificate's fixed-point scale.
+
+This note compares JacobiRoots with three alternatives a reader might use for the same job:
+
+- the Arb ball-arithmetic library, now part of FLINT;
+- the MPSolve polynomial root finder;
+- the Gauss–Jacobi algorithms of A. Gil, J. Segura and N. M. Temme (GST below).
+
+A later section, [Other related work](#other-related-work), places JacobiRoots among other fast and rigorous methods for Gauss nodes.
+
+The information is current as of 2026-10-06. It covers FLINT 3.6.0 (released 2026-06-29) and its development branch, MPSolve 3.2.3, and GST's GaussQuadrature v1.0.0 with their 2026 paper. Statements about the other systems were checked against their documentation, source code and papers. Arb was run on the same machine as JacobiRoots ([Measurements](#measurements)). MPSolve and the GST codes were not run. Their figures come from their authors and were measured on other hardware.
+
+## Summary
+
+| | JacobiRoots | Arb (FLINT 3.6.0) | MPSolve 3.2 | Gil–Segura–Temme |
+|---|---|---|---|---|
+| Problem | Zeros of $P_n^{(\alpha,\beta)}$, rational $\alpha,\beta>-1$ | Dedicated: Legendre zeros only. Generic: roots of any integer polynomial, eigenvalues of any complex ball matrix | All complex roots of any univariate polynomial | Gauss–Jacobi nodes and weights, real $\alpha,\beta$ in $(-1,1000]$ |
+| Output | Correctly rounded decimal and a radius | Ball: midpoint and radius | Inclusion disc: center and radius (the command line prints the radius only with `-Of`) | Floating-point nodes and weights |
+| Accuracy | Absolute: $d$ places after the decimal point | Relative (bits) | Relative (digits) | Relative, about double precision |
+| How the result is justified | A posteriori proof for each result, in exact integer and outward-rounded arithmetic | Generic routes: rigorous ball arithmetic. Legendre: ball arithmetic plus Petras's a-priori bounds | A-posteriori Gerschgorin or Newton discs; rounding errors covered by floating-point bounds derived in advance, without interval arithmetic | Iterative path: convergence proved in exact arithmetic. Asymptotic path: expansions without error bounds. Accuracy shown by tests |
+| Which zero is it? | Proved: ordered disjoint enclosures, or rigorous Sturm counts, or the Bruns bounds | Legendre: Petras's a-priori theorem. Generic: all $n$ isolated, the caller sorts them | Root counts per cluster of discs; no way to ask for the $k$-th root | Sweep order or expansion index; not checked |
+| Decimal rounding | Proved correct, exact ties decided | Last digit may be off by one. Correct rounding needs user code, which cannot settle an exact tie from balls | Significant digits derived from the radius | None: MATLAB doubles, Maple decimal floats |
+| Weights | No | Legendre only, certified | No | Yes |
+| Cost of all $n$ zeros | $O(n^2)$ recurrence steps at the working precision | Legendre: $\tilde O(n^2p)$, or $\tilde O(n)$ at fixed precision [JM18]. Generic: real-root isolation, measured here to grow about as $n^3$; eigenvalues $O(n^3)$ or $O(n^4)$ | $O(n^2)$ per Ehrlich–Aberth sweep; the number of sweeps and precision levels depends on the input | $O(n)$, in double precision |
+| Failure signal | Status line and exit code 1 | Legendre: no flag; the ball is still valid but may be wider than asked. Eigenvalues: success flag. Polynomial isolation: no flag; retries at higher precision until isolated (3.6.0 `real_roots` can miss a root at a power-of-two root bound) | Command line exits 0 even when the solver fails; library callers get an error flag | Status flag `ie` in `GJ` |
+
+The comparison leads to these conclusions:
+
+- **Legendre ($\alpha=\beta=0$).** Arb's dedicated routine is the stronger tool. It was 8.7 to 37 times faster for all zeros ($n\le1000$), and about 5,000 times faster for one interior zero at $n=10^6$ (4,900× comparing medians, 5,300× comparing minimum times). It also returns certified weights. It prints only faithful digits. Correct rounding needs a short user loop, which always terminates for Legendre, because Legendre zeros are never decimal ties. JacobiRoots adds a ready-made correctly rounded output, an a-posteriori index proof and a failure exit status. On every case measured, the two agreed digit for digit.
+- **General $\alpha,\beta$.** None of the other systems has a dedicated certified routine. Arb's generic routes give certified enclosures of all zeros, and sorting them proves each index. Correct rounding from these enclosures needs user code and cannot settle exact ties.
+  - **The fastest generic route** is FLINT 3.6.0's real-root isolation of the exact polynomial. It was 1.4 to 8.5 times faster than JacobiRoots up to $n=50$, and 1.4 to 11 times slower from $n=100$ to $n=400$. Its time grew faster with $n$ than JacobiRoots'.
+  - **FLINT's development branch** has a faster real-root isolation, which was not measured.
+  - **MPSolve** would need one of three inputs:
+    - the monomial expansion, which costs about $0.38n$ extra decimal digits of working precision;
+    - the Chebyshev basis, which loses no digits but whose error estimate is not rigorous;
+    - a custom evaluator whose error bound the user must supply.
+- **Double-precision speed.** GST work in a different class: a few microseconds per node and weight in $O(n)$ total, with no certificate.
+- **What only JacobiRoots packages.** No released version of the other three produces correctly rounded decimals with exact ties decided. Exact-arithmetic routes can, with user code: rounding exact algebraic numbers in Sage, or FLINT's exact rational roots plus a tie check. Their cost grows quickly with the degree. JacobiRoots packages this for arbitrary rational parameters ([Other related work](#other-related-work)).
+- **JacobiRoots' own limits.**
+  - All zeros cost $O(n^2)$, and the program is single-threaded.
+  - There are no weights.
+  - Parameters must be rational.
+  - Accuracy is absolute, so zeros very close to 0 get few significant digits. Tiny zeros may not certify at all: for example, $n=5$, $\alpha=10^{400}$, $\beta=\alpha+1$ ends uncertified.
+
+## Three kinds of guarantee
+
+The word "certified" means different things in these systems. Three levels are useful to keep apart:
+
+1. **A-posteriori proof for each result.** The computed output is checked by a mathematical argument whose arithmetic is itself rigorous: exact integers, or outward-rounded intervals and balls. JacobiRoots works at this level for its enclosures, indices and decimal rounding. In Legendre single-root mode it uses Bruns' inequality, but it checks after the fact that its rigorous enclosure lies inside Bruns' bracket. Arb's generic routes also work at this level, for their enclosures and completeness (subject to the 3.6.0 `real_roots` bug noted below).
+2. **A-priori bounds.** Correctness follows from a theorem about the algorithm together with a correct implementation of its error bounds; the output itself is not checked. Arb's Legendre routine identifies the root index this way, from Petras's theorem. At low precision its enclosure radius is also Petras's a-priori bound.
+3. **Convergence theory and testing.** The iteration is proved to converge in exact arithmetic, and floating-point accuracy is shown by comparison with higher-precision computations. This is the level of GST's iterative path and of the other fast double-precision methods. GST's asymptotic path rests on expansions without error bounds, plus tests.
+
+MPSolve sits between levels 1 and 2. Its inclusion discs come from an a-posteriori argument (Gerschgorin or Newton) about the computed approximations. The rounding errors made in computing those discs are covered by floating-point bounds derived in advance, evaluated without interval arithmetic or directed rounding [KRS16].
+
+Each level suits different uses. Level 3 is standard practice for quadrature in double precision. Levels 1 and 2 matter when values are tabulated, used as reference data, or fed into computer-assisted proofs. The decimal-rounding guarantee matters only when the decimal itself is the deliverable.
+
+## Arb (FLINT)
+
+Arb is F. Johansson's library for midpoint-radius ("ball") arithmetic [Joh17]. Since FLINT 3 it ships inside [FLINT](https://flintlib.org/), under LGPL-3.0-or-later. A ball result contains the exact result for every choice of points in the input balls.
+
+### Legendre zeros
+
+The function [`arb_hypgeom_legendre_p_ui_root(res, weight, n, k, prec)`](https://flintlib.org/doc/arb_hypgeom.html) encloses the $k$-th zero of $P_n$. Zeros are numbered in decreasing order, which is also JacobiRoots' `-k` convention. On request it also encloses the Gauss–Legendre weight. The function appeared in Arb 2.12 (2017). Johansson and Mezzarobba describe the method [JM18]:
+
+- **Initial enclosure.** An asymptotic starting value and Newton steps, with Petras's a-priori error bounds [Pet99].
+- **Refinement.** At high precision, interval Newton steps at doubling precision. At low precision the a-priori enclosure is returned as it is; that covers every 16-digit run below.
+- **Evaluating $P_n$.** One of three methods, chosen automatically:
+  - a fixed-point three-term recurrence with a proved error bound;
+  - hypergeometric series at 0 or at 1;
+  - an asymptotic series for large $n$.
+
+  Each series comes with rigorous truncation bounds.
+
+Three points matter for the comparison.
+
+- **Root index.** The routine knows which zero it found from Petras's theorem. It does no Sturm or sign count afterwards. JacobiRoots, in Legendre single-root mode, checks its own enclosure against Bruns' bracket after the fact. It falls back to rigorous Sturm counts when that check fails. In all-roots mode it proves completeness from $n$ ordered disjoint enclosures.
+- **Failure signal.** The C function returns no status. If interval Newton stops contracting, it returns the wider ball it has. That ball is still a valid enclosure, but the caller must check its radius. JacobiRoots reports a status and exits with code 1.
+- **Cost.** JM18 give $\tilde O(np)$ per node and $\tilde O(n^2p)$ for all nodes in general, and $\tilde O(n)$ at fixed precision. The [measurements](#measurements) show how this plays out:
+  - **Interior zeros at 197 bits** cost about the same at $n=10^4$, $10^5$ and $10^6$: 0.45 to 0.6 ms for the first call in a fresh process.
+  - **The few dozen zeros nearest each end** (more than 30 and fewer than 100) cost $O(n)$.
+  - **JacobiRoots** spends $O(n)$ on every evaluation, for every zero.
+
+  So Arb's single-root advantage grows with $n$ for interior zeros, from 67 times at $n=10^4$ to about 5,000 times at $10^6$. Near the endpoints both programs cost $O(n)$, yet Arb was still 61 to 168 times faster. Its work per zero is also much cheaper, for reasons that were not profiled.
+
+### General $\alpha,\beta$
+
+FLINT has no routine for Jacobi zeros or Gauss–Jacobi nodes, in 3.6.0 or on its development branch. JM18 list other families as future work. They suggest the main obstacle might be large-degree expansions with suitable error bounds. Such bounds have since appeared for Jacobi polynomials, with conditions on the parameters and the region [Nem, HLWW]. For general parameters Arb offers several generic certified routes.
+
+1. **Real roots of the exact polynomial.** `arb_fmpz_poly_real_roots` is new in 3.6.0. It returns disjoint enclosures of all real roots of an integer polynomial. That proves completeness, apart from a 3.6.0 bug described below.
+   - python-flint does not wrap it, so it was measured through ctypes on python-flint's bundled FLINT library.
+   - This was the fastest Arb route for general parameters. Against JacobiRoots it was:
+     - 1.4 to 8.5 times faster up to $n=50$. At $n=20$ most of JacobiRoots' time is its 6 ms process start-up, which the Arb times exclude.
+     - 1.4 to 1.7 times slower at $n=100$;
+     - 3.6 to 4.1 times slower at $n=200$;
+     - 8.4 to 11 times slower at $n=400$.
+
+     These ranges cover $d=16$ and $d=100$. Between $n=200$ and $400$ its time grew roughly as $n^{3.1}$ to $n^{3.3}$, and JacobiRoots' as $n^{1.9}$ ($n^{2.0}$ without its process start-up).
+   - FLINT's development branch has changes not yet released (PR [#2855](https://github.com/flintlib/flint/pull/2855), merged 2026-09-27):
+     - real-root isolation chooses among Sturm bisection (degree 63 and up), certified sign changes, and the Vincent–Collins–Akritas method. The PR reports Legendre isolation 5.1 times faster at degree 256, and `arb_fmpz_poly_real_roots` 2 to 3 times faster at degree 512;
+     - it fixes 3.6.0 bugs that could miss a root at a power-of-two root bound or loop for a very long time near an endpoint.
+
+     Neither 3.6.0 failure occurred in these measurements: every root count matched JacobiRoots'.
+2. **Complex roots of the exact polynomial.** `arb_fmpz_poly_complex_roots` (python-flint `fmpq_poly.complex_roots`) isolates all complex roots. In 3.6.0 this was slower than the real-root route; the development branch isolates real roots first.
+3. **Eigenvalues of the Jacobi matrix.**
+   - `acb_mat_eig_simple` (van der Hoeven–Mourrain) costs $O(n^3)$.
+   - `acb_mat_eig_simple_rump` costs $O(n^4)$.
+
+   Both prove that the eigenvalues are simple and return isolating complex balls in no particular order. FLINT has no real symmetric or tridiagonal ball eigensolver.
+4. **A user-written interval Newton.** `arb_hypgeom_jacobi_p` evaluates the polynomial in ball arithmetic, and interval Newton can be built on it. This proves that exactly one zero lies in an interval, but not *which* zero it is.
+   - **Near $x=1$** it was very fast. There the hypergeometric series in $(1-x)/2$ converges in a few terms. Points near $x=-1$ were not measured; one would use the reflection $P_n^{(\alpha,\beta)}(x)=(-1)^nP_n^{(\beta,\alpha)}(-x)$.
+   - **At interior zeros** for large $n$, the ball enclosure of $P_n'$ over the starting interval was so wide that it contained 0, so the plain interval-Newton step failed. Extra precision did not help (tried up to 3,152 bits at $n=1000$).
+   - **An adaptive variant** first takes point Newton steps, then one interval step on a tight interval. It worked, but needed precision growing with $n$, because the point evaluation itself loses about $2.9n\thinspace\mathrm{asinh}\sqrt{(1-x)/2}$ bits to cancellation. For $\alpha=7/3$, $\beta=-9/10$, $k=n/4$ and $d=50$ it took:
+
+     | $n$ | Precision | Time | JacobiRoots |
+     |---|---|---|---|
+     | $10^3$ | 3,152 bits | 50 ms | 11 ms |
+     | $10^4$ | 25,216 bits | 10 s | 54 ms |
+     | $10^5$ | unresolved at 201,728 bits after 15 minutes | | 0.5 s |
+
+`acb_poly_find_roots` and `arb_calc_isolate_roots` are further generic routes that were not measured. The exact polynomial's integer coefficients grow with $n$ at a rate that depends on the parameters. At $n=400$ the largest coefficient of the primitive integer polynomial has about 900 bits for Legendre, 510 for $\alpha=\beta=3/2$, 2,100 for $\alpha=1/2$, $\beta=-1/3$, and 3,500 for $\alpha=7/3$, $\beta=-9/10$.
+
+### Decimal output and rounding ties
+
+In 3.6.0, `arb_get_str` prints a midpoint that is correct to within one unit in the last printed place, followed by the radius. It does not round the exact value correctly. Two kinds of tests show what that means in practice:
+
+- **At matching precision.** Arb balls computed at the decimal precision and printed with `arb.str` had a wrong last digit for 2 or 3 of the 50 positive Legendre zeros at $n=100$.
+- **With 30 or more guard bits.** All printed digits were right. Nothing guarantees that, though.
+
+Correct rounding from balls means refining until both ends of the ball round the same way. That always terminates for an irrational zero, and never for an exact tie. A ball that contains a decimal midpoint cannot prove which side the zero is on, unless the ball shrinks to the midpoint exactly.
+
+- **A non-dyadic tie.** $P_2^{(0,4/7)}=\frac{1}{49}(20x-13)(5x+2)$ has the zero $13/20=0.65$. No Arb route decided its one-place rounding at any precision up to 16,384 bits. JacobiRoots prints `0.7`, and for the reflected parameters `-0.7`.
+- **A dyadic tie.** For the zero $1/4$ of $P_2^{(7/10,-1/2)}$, the complex-root route sometimes returned the exact ball `0.25 +/- 0`. Whether it did depended on where Newton's midpoint happened to land. The real-root route returned an inexact ball containing $1/4$.
+
+Ties can occur only at rational zeros. So exact rational root finding (`fmpz_poly_factor`, or python-flint `fmpq_poly.roots()`) or FLINT's exact algebraic numbers (`qqbar`) can settle them with user code. FLINT's development branch adds a [decimal module](https://flintlib.org/doc/decimal.html), committed 2026-09-29 and not yet released:
+
+- **`decfloat_set_round_qqbar`** converts an exact algebraic number to a correctly rounded decimal, checking exact ties. It counts significant digits.
+- **`arb_get_str`** now rounds the ball's midpoint with ties away from zero. That still does not correctly round the enclosed value.
+
+FLINT recommends `qqbar` for moderate degrees, up to about 100. JacobiRoots rounds to a fixed number of decimal places. It decides ties with an exact integer Sturm sequence at the midpoint, which is limited to $2^{24}$ bits.
+
+For Legendre polynomials exact ties cannot occur. By parity, a rational zero $\pm r\ne0$ would give $P_n$ a factor $x^2-r^2$. CH, citing Wahab, rule out such quadratic factors for the large degrees they treat [CH]. Small degrees can be checked directly: an exact rational-root search finds no nonzero rational zero of $P_n$ for $n\le60$.
+
+### What JacobiRoots could take from Arb
+
+- **Asymptotic evaluation with rigorous bounds.** Arb evaluates $P_n$ by asymptotic series with rigorous error bounds. That is why its single-root advantage grows with $n$.
+- **Certified weights.** Arb certifies Gauss–Legendre weights; JacobiRoots computes no weights at all ([directions](#directions-suggested-by-the-comparison)).
+
+## MPSolve
+
+MPSolve approximates all complex roots of a univariate polynomial. Bini and Fiorentino introduced it [BF00], and Bini and Robol rebuilt it around secular equations for version 3 [BR14]. It is a C library and command-line tool, licensed GPL-3.0-or-later, and the [current version](https://numpi.dm.unipi.it/software/mpsolve) is 3.2.3. It accepts four kinds of input:
+
+- monomial coefficients, dense or sparse;
+- the Chebyshev basis (since 3.1.0);
+- secular equations;
+- user-defined polynomials, supplied as C callbacks.
+
+Coefficients can be integer, rational or floating point, real or complex.
+
+**Method.** MPSolve runs Ehrlich–Aberth simultaneous iteration, starting from circles given by the Newton polygon. Precision rises in stages: double, then double with an extended exponent, then GMP floats. Only roots and clusters that are not yet resolved get more precision. The command line's default algorithm for dense input is "secsolve"; the library's default is "unisolve". Secsolve keeps rebuilding a secular equation whose nodes $b_i$ are the current approximations. Gerschgorin's theorem then gives discs $B(b_i,n|a_i|)$, where $a_i$ are the secular equation's coefficients.
+
+**Guarantee.** The output is a set of inclusion discs. Their union contains all roots, and every connected component of $k$ discs contains exactly $k$ roots. The discs come from an a-posteriori argument about the computed approximations: Gerschgorin's theorem for the secular equation, or Newton radii. The rounding errors made in computing them are covered by floating-point bounds derived in advance, with no interval arithmetic or directed rounding. Kobel, Rouillier and Sagraloff describe it this way and note that it depends on a carefully matched round-off analysis [KRS16]. Two cases are weaker still:
+
+- for user-defined polynomials, the guarantee rests on error bounds that the user supplies;
+- the Chebyshev evaluator's error estimate ignores the size of the coefficients.
+
+The radii are therefore less robust than Arb's or JacobiRoots', whose arithmetic is itself rigorous. MPSolve is nonetheless widely regarded as reliable in practice.
+
+**Which root.** MPSolve always solves for all roots at once and sorts them by real part. There is no mode that certifies just the $k$-th root. It can detect real roots (`-Dr`) only for isolated discs of polynomials with integer monomial coefficients. Rational, floating-point, Chebyshev and user-defined inputs are rejected.
+
+**Output.**
+
+- **Default format.** Each real and imaginary part is printed with about $-\log_{10}(r/|c|)+1.5$ significant digits, truncated and capped by the output precision. Here $r$ is the radius and $c$ the component. The conversion goes through GMP floats.
+- **`-Of` format.** Every stored digit is printed, together with the radius.
+- **Rounding.** There is no correctly rounded output and no handling of rounding midpoints.
+- **Accuracy.** Under the "approximate" goal (`-Ga -o d`) the relative radius is brought below about half of $10^{-d}$. Under the default "isolate" goal, `-o` only limits how far refinement goes. MPSolve's accuracy is relative and JacobiRoots' is absolute; neither subsumes the other.
+
+**Failures.** The command line exits with status 0 even when the solver reports an error. It then prints the error and no roots. Library callers can check `mps_context_has_errors`. Secsolve has no cap on precision, so hard inputs can run for a very long time or exhaust memory (issue [#50](https://github.com/robol/MPSolve/issues/50)).
+
+**Jacobi polynomials.** MPSolve has no Legendre or Jacobi basis. Its own Legendre, Chebyshev, Hermite and Laguerre test polynomials (degrees 20 to 320) are monomial expansions. There are three ways to supply a Jacobi polynomial.
+
+- **The monomial form.** It loses about $\log_{10}\bigl(\sum_k|c_k|/\max_{[-1,1]}|P_n|\bigr)$ decimal digits to cancellation, which must be carried as extra working precision:
+
+  | | $n=20$ | $n=80$ | $n=320$ |
+  |---|---|---|---|
+  | Legendre | 6.7 | 29.4 | 121.0 |
+  | $\alpha=7/10$, $\beta=-1/2$ | 5.9 | 28.2 | 119.3 |
+
+  That is about $0.38n$ digits.
+- **The Chebyshev basis.** For rational parameters the Chebyshev coefficients are rational. In every case checked (four parameter pairs, $n$ up to 160) they all had one sign, so there is no cancellation at all. However, MPSolve's Chebyshev error estimate ignores the coefficient sizes, the type is single-threaded, and real-root detection is rejected.
+- **A C callback** that evaluates the three-term recurrence, as MPSolve's Mandelbrot example does for its own recurrence. The user must derive and code a rigorous error bound, and real-root detection is not available.
+
+**Speed.** Bini and Robol solved their degree-320 Legendre test polynomial to 10 significant digits in 1.57 s with single-threaded secsolve [BR14, Table 5]. Multithreaded secsolve took 0.28 s, on the paper's machine with two 6-core processors. JacobiRoots needs 78 ms for the 160 positive zeros to 10 decimal places, on the machine described below. The two figures are not comparable, for four reasons:
+
+- the hardware differs;
+- MPSolve finds all complex roots from the coefficients;
+- it does not use parity;
+- relative and absolute digits differ.
+
+The project page reports a Mandelbrot polynomial of degree 2,097,151 solved in about ten days.
+
+**Relation to JacobiRoots.** MPSolve is far more general: complex and multiple roots, clusters, degrees in the millions, threads, and several language bindings. JacobiRoots exploits structure that MPSolve cannot see:
+
+- the zeros are real, simple and interlaced;
+- the symmetric tridiagonal matrix is known exactly;
+- Sturm counts are available.
+
+This lets it identify single roots, round decimals correctly, and avoid any polynomial basis. There is little in MPSolve's algorithm that JacobiRoots needs; MPSolve shows the price of generality for this problem.
+
+## Gil–Segura–Temme
+
+Gil, Segura and Temme have developed two families of methods for Gauss–Jacobi nodes and weights. A 2026 paper combines them, with public code.
+
+- **Iteration-free asymptotics** [GST19]. Write $x=\cos\theta$ and $\kappa=n+(\alpha+\beta+1)/2$.
+  - **Interior nodes:** an expansion in elementary functions, whose leading term is the Gatteschi–Pittaluga approximation $\theta_0$.
+  - **Near the endpoints:** a Bessel-type expansion, $\theta\approx j_{\alpha,m}/\kappa$.
+
+  Each node costs $O(1)$. GST19 report nearly double-precision relative accuracy for $n\ge100$ and $-1<\alpha,\beta\le5$. A separate paper [GST21b] gives elementary expansions for large degree *and* large parameters. They are meant as starting values for iteration (absolute errors of about $10^{-8}$ to $10^{-12}$ in its examples), and `GJ` does not use them.
+- **Iteration** [GST21a]. Segura's fourth-order fixed-point method [Seg10] is applied to the Jacobi differential equation written as $Y''+\Omega(z)Y=0$ (Liouville normal form), in the variable $x=\tanh z$. Each step is $T_j(z)=z-\arctan_j\bigl(\sqrt{\Omega}\thinspace Y/Y'\bigr)/\sqrt{\Omega}$. The branch $\arctan_j$ shifts by $j\pi$ for nonpositive arguments, where $j$ is the sweep direction.
+  - $Y/Y'$ comes from local Taylor series generated by the differential equation.
+  - Sweeps start at the maximum of $\Omega$.
+  - When $\alpha$ or $\beta$ is negative, the nodes nearest that endpoint are refined in $\theta$, using a continued fraction.
+  - A theorem guarantees that, starting from one zero, the iteration converges monotonically to the next one, so no zero is skipped. The authors call this "certified convergence". It holds in exact arithmetic.
+- **Combined algorithm and software** [GST26]. The GPL-3.0 repository [NumericalQuadrature/GaussQuadrature](https://github.com/NumericalQuadrature/GaussQuadrature) (v1.0.0, 2025) provides three things.
+  - **MATLAB `[x,w,ie]=GJ(n,a,b,me)`** in double precision, for $\alpha,\beta$ in $(-1,1000]$ and $n\le10^6$. Some weights underflow to zero when the parameters exceed about 30 at large $n$. By default `GJ` chooses its method as follows:
+    - a table and Bogaert's formulas for Legendre;
+    - closed forms when $|\alpha|=|\beta|=1/2$;
+    - Golub–Welsch for $n<10$;
+    - the asymptotic expansions when $n>250$ and $\alpha^2+\beta^2<\min(4(n-195)/55,2400)$;
+    - the iteration otherwise.
+  - **Maple `gegenbauer.mpl`** in arbitrary precision, for $\alpha=\beta$ only.
+  - **Gauss–Hermite and Gauss–Laguerre codes.**
+
+**Guarantee.** The evidence for accuracy is empirical: comparisons with quadruple precision, Chebfun's `jacpts`, and Golub–Welsch in Maple at 40 to 140+ digits. The code stops iterations and joins sweeps by relative and absolute tolerances. On the iterative path, nothing checks that exactly $n$ distinct nodes were produced. There is no enclosure.
+
+**Accuracy.**
+
+- **Nodes** reach nearly double-precision relative accuracy, except possibly one node at or near 0.
+- **Weights.** The iterative method's weight accuracy degrades slowly with $n$, which is why `GJ` switches to asymptotics for large $n$. For the combined `GJ`, the worst relative weight error is about $10^{-10}$ to $10^{-9}$ ($n<10^4$, $\alpha,\beta\le100$). It occurs mostly in the smallest extreme weights.
+- **Arbitrary precision.** For the Gegenbauer case $\alpha=\beta=-0.8$, up to 1,024 digits and $n=10^5$, the iteration averaged 2 to 6.4 steps per node.
+
+**Speed.** `GJ` takes about 1 to 2.5 µs per node and weight for $100\le n\le2000$ and $\alpha,\beta\le10$, in MATLAB on an Intel i7-1355U. That is about 4 to 40 times faster than Chebfun's `jacpts` [GST26, Fig. 6]. For orientation only, since the hardware and language differ, JacobiRoots needs about 2.0 ms per zero at $n=1000$, $d=16$, $\alpha=1/2$, $\beta=-1/3$. That is about three orders of magnitude slower per zero at this $n$, and the gap grows with $n$, because JacobiRoots' cost per zero is $O(n)$. It also gives no weights. In exchange, JacobiRoots proves its values correctly rounded to 16 decimal places.
+
+**Relation to JacobiRoots.** The two are complementary.
+
+- **Shared starting value.** JacobiRoots' double-precision start $\cos\bigl(\pi(4l+2\alpha+3)/(4n+2\alpha+2\beta+2)\bigr)$, where $l$ is its 0-based index from the largest zero, equals $\cos\theta_0$, GST's leading term. Here $l=n-k$, where $k$ is GST's 1-based index counted from the smallest zero. The exceptions are $\alpha=\beta=\pm1/2$, where JacobiRoots uses exact Chebyshev starts.
+- **Better starts.** For moderate $\alpha$ and $\beta$, GST's next term $\theta_1$ and their Bessel-type endpoint values could supply better double-precision starts. JacobiRoots' Sturm-safeguarded search costs $O(n)$ per iteration and would stay as the fallback for large parameters.
+- **Fast candidates, rigorous checks.** JacobiRoots' certificate accepts any candidate, so GST nodes could serve as candidates. They could be certified as they stand to about double precision, or refined by multiprecision Newton for larger $d$. The certificate itself costs $O(n)$ per zero, so certifying all zeros remains $O(n^2)$.
+- **Reference values.** JacobiRoots can produce certified reference values for testing codes like GST's at chosen $n$, $\alpha$ and $\beta$.
+
+## Other related work
+
+**Fast double-precision methods.** These run in $O(n)$ or $O(n^2)$, and their accuracy is established empirically:
+
+- Golub–Welsch eigenvalues of the Jacobi matrix [GW69];
+- Glaser–Liu–Rokhlin ODE stepping [GLR07];
+- Hale–Townsend asymptotics with Newton [HT13], the default for $n\ge100$ in Chebfun's `jacpts`;
+- Bogaert's iteration-free Gauss–Legendre formulas [Bog14].
+
+**Rigorous Gauss–Legendre.**
+
+- **Petras** proved error bounds for Newton iterates [Pet99].
+- **Fousse** isolates the zeros with the Uspensky method and refines them by multiple-precision interval Newton [Fou07]. His error analysis requires nodes and weights rounded to nearest in binary. That makes his work the closest precedent for correctly rounded rigorous Gauss nodes, for Legendre and in binary.
+- **Johansson and Mezzarobba** wrote the routine in Arb [JM18].
+
+**Rigorous Gauss–Jacobi.**
+
+- **Storck** (1993) encloses Gauss nodes and weights for general weight functions, via enclosures of the orthonormal polynomials [Sto93]. Only a summary of the paper could be checked, so it is unknown how it treats Jacobi weights.
+- **Cadiot, Jaquette, Lessard and Takayasu** enclose the eigenpairs of the Jacobi matrix with a Newton–Kantorovich argument [CJLT]. Their framework allows real exponents, but their weight normalisation and all their computations use non-negative integer exponents, and they aim at about $10^{-16}$. They report that evaluating the recurrence in interval arithmetic overestimates badly. JacobiRoots avoids this for its enclosures by bounding the residual with exact integer arithmetic. Its Sturm counts do run the pivot recurrence with outward rounding, with extra precision and an "undecided" outcome if the intervals grow too wide.
+- **Brzeziński** computes Gauss–Jacobi rules in MPFR without a certificate [Brz18].
+
+**Verified eigenvalues.** Two results underlie JacobiRoots' certificates:
+
+- **The residual bound** $\min_j|\lambda_j-c|\le\Vert Av-cv\Vert/\Vert v\Vert$ for symmetric $A$. JacobiRoots bounds this rigorously with exact integer arithmetic, using integer enclosures of the irrational off-diagonal entries.
+- **Sylvester's law of inertia** for Sturm (pivot) counts. JacobiRoots makes these counts with outward rounding. Demmel, Dhillon and Ren analyse when such counts are monotonic in plain floating point [DDR95]; outward rounding sidesteps that question.
+
+For general matrices, Rump's verification methods enclose eigenpairs by fixed-point (Krawczyk-type) arguments rather than residual bounds. INTLAB's `verifyeig` encloses one eigenpair or cluster in $O(n^3)$ [Rum10]; `verifyeigall` encloses all of them in $O(n^3)$ [Rum22]. No published work was found that certifies Jacobi-matrix eigenvalues with an exact-integer residual of JacobiRoots' kind.
+
+**Exact real-root isolation.** Several methods isolate all real roots of an exact polynomial rigorously:
+
+- Descartes/Uspensky [RZ04];
+- ANewDsc [SM16, KRS16];
+- PARI's `polrootsreal`, Sage's `real_roots`, Mathematica's `RootIntervals`, and Maple's `RootFinding:-Isolate`.
+
+None of them documents correctly rounded decimal output:
+
+- Maple documents at most 0.6 units in the last place.
+- Sage's `?` notation means the last digit may be off by one.
+- PARI documents relative accuracy.
+
+Exact algebraic numbers can be rounded exactly with user code:
+
+- **Sage:** `round` on `AA` values is exact and rounds ties away from zero. Scaling by $10^d$ gives JacobiRoots' rule.
+- **FLINT:** `qqbar_floor`.
+- **Mathematica:** `Round` on a `Root` object breaks ties toward even, and for exact input relies on numerical approximation bounded by `$MaxExtraPrecision`.
+
+All of these need exact arithmetic on $P_n$, whose coefficients grow with $n$.
+
+**Conclusion of the search.** No ready-made tool or paper was found that produces rigorously certified, correctly rounded decimal zeros of $P_n^{(\alpha,\beta)}$ for general rational $\alpha,\beta$, with exact ties decided, beyond moderate degree. The closest are:
+
+- **Exact-arithmetic routes.** Sage's exact algebraic numbers, or FLINT's exact polynomial isolation plus a rational-root check for ties, give the same output with a little user code. Their cost grows quickly with the degree.
+- **Arb for Legendre.** It certifies enclosures, but has no built-in correct decimal rounding in either the released or the development version. A short refinement loop in user code suffices, because Legendre zeros cannot be decimal ties.
+- **Fousse for Legendre.** It gives rigorous correct rounding in binary.
+- **GST.** They are fast, but their guarantee is convergence in exact arithmetic on the iterative path.
+
+## Directions suggested by the comparison
+
+1. **Index brackets beyond Legendre.** [DLMF 18.16.2](https://dlmf.nist.gov/18.16#ii) gives $(m-\tfrac12)\pi/(n+\tfrac12)\le\theta_{n,m}\le m\pi/(n+\tfrac12)$, where $x_{n,m}=\cos\theta_{n,m}$ and $m=k+1$. This holds for $\alpha,\beta$ in $[-\tfrac12,\tfrac12]$ only; outside that square DLMF gives only one-sided bounds.
+   - **What it gives.** The brackets are pairwise disjoint, so an enclosure inside bracket $m$ proves its index without Sturm counts, as the Bruns shortcut now does for Legendre.
+   - **A limit at the corners.** At $(\alpha,\beta)=(\mp\tfrac12,\pm\tfrac12)$ the bounds hold with equality, so near those corners the test can fail and Sturm counts remain the fallback.
+   - **Expected gain.** Inside the square, Sturm certification took about 1.3 times the Bruns time ($\alpha=1/2$, $\beta=-1/3$ against Legendre, $n=1000$, $d=10^4$, single zero).
+2. **Asymptotic evaluation with rigorous bounds.** This is Arb's approach for Legendre, and error bounds for Jacobi expansions now exist [Nem, HLWW], within parameter and region limits. To make a single interior zero at large $n$ cost nearly the same for every $n$, two more pieces are needed: a certificate that avoids the $O(n)$ recurrence, such as interval Newton on the asymptotic evaluation, and an a-priori index bracket such as item 1. This is the largest change on this list.
+3. **Certified weights.** The certificate already builds an approximate eigenvector $v$ with $v_0=1$. For the exact eigenvector so normalised, the Gauss weight is $\mu_0/\Vert v\Vert^2$, where $\mu_0=\int_{-1}^1(1-x)^\alpha(1+x)^\beta\thinspace dx$. A rigorous enclosure needs one of two things:
+   - an eigenvector error bound, for example a Davis–Kahan-type bound from the proved gap to the neighbouring enclosures. In `-k` mode that gap must be proved first.
+   - an interval evaluation of the Christoffel function $1/\sum_k p_k(x)^2$ over the enclosure, where the $p_k$ are the orthonormal polynomials. This needs extra precision that grows with $n$, or an a-priori recurrence error bound as in Arb.
+
+   Arb provides certified Gauss–Legendre weights and GST provide Gauss–Jacobi weights; JacobiRoots provides none.
+4. **Better starting values.** GST's $\theta_1$ correction and Bessel-type endpoint values could supply starts in $O(1)$ per zero for moderate parameters, with the present search as fallback. The certificate dominates all-roots runs (67 to 86% of the time), so the overall gain is moderate.
+5. **Parallel roots.** The zeros are certified independently, and the program is single-threaded.
+6. **Relative accuracy.** All the other systems work to relative accuracy. An option to certify a given number of significant digits would serve zeros near 0, which now get few significant digits or fail to certify.
+
+## Measurements
+
+**Setup.**
+
+- **Hardware and system:** Intel i9-11900K, 32 GB, Windows 11.
+- **JacobiRoots:** commit `c4fb7c0`, built with GCC 15.2 `-O3`, GMP 6.3.0 and MPFR 4.2.2.
+- **Arb:** python-flint 0.9.0 (FLINT 3.6.0) on Python 3.14. FLINT's `arb_fmpz_poly_real_roots` was called through ctypes on the FLINT library that python-flint bundles.
+- **Threads:** both programs run single-threaded.
+- **JacobiRoots times:** a fresh process for every run, including about 6 ms of process start-up.
+- **Arb times:** the first call in a fresh Python process after `import flint`. They exclude the roughly 80 ms of Python start-up and import, and the exact construction of the input polynomial.
+- **Statistics:** times are the minimum over several runs.
+  - Cases under about 1 s have five to seven samples, except JacobiRoots at $n=200$ and $400$, which has four.
+  - Arb routes taking longer have one to three.
+
+  This biases the slowest ratios slightly in JacobiRoots' favour.
+- **The `real_roots` pass:** three samples per case, including cases under 1 s. FLINT's library was loaded through ctypes, without `import flint`. The precision stayed at its starting value, and every rounding was decided there.
+- **Load:** the machine was not idle. During the logged re-timing pass, load was 11–36% CPU and single runs varied by up to a factor of 2. Load during the first grid run was not logged; its times differ from the re-runs by up to a factor of 2.6.
+- **Arb precision:** it started at $\lceil d\log_2 10\rceil+30$ bits and was doubled when some zero's $d$-place rounding was undecided or the route failed.
+
+Every Arb enclosure was converted exactly to rationals and compared with JacobiRoots' printed value and radius. All 7,454 comparisons in the grid, 17,265 more in a second timing pass, and 1,540 for `real_roots` overlapped. Wherever an Arb ball decided the correctly rounded value, it matched JacobiRoots' digits exactly. The harness scripts are not part of this repository.
+
+**Legendre, positive zeros, all-roots mode** (Arb: `legendre_p_root`):
+
+| $n$ | $d$ | JacobiRoots | Arb | Ratio |
+|---|---|---|---|---|
+| 100 | 100 | 19.6 ms | 2.25 ms | 8.7× |
+| 1000 | 16 | 0.69 s | 18.6 ms | 37× |
+| 1000 | 100 | 1.21 s | 59.5 ms | 20× |
+| 1000 | 1000 | 11.33 s | 0.493 s | 23× |
+
+Adding Arb's certified Gauss–Legendre weights at $n=1000$, $d=100$ raised Arb's time to 83 ms.
+
+**Legendre, one zero, $d=50$** (JacobiRoots `-k`):
+
+| $n$ | $k$ | JacobiRoots | Arb | Ratio |
+|---|---|---|---|---|
+| $10^4$ | 0 | 31.1 ms | 0.51 ms | 61× |
+| $10^6$ | 0 | 2.41 s | 14.3 ms | 168× |
+| $10^6$ | 250000 | 2.38 s | 0.45 ms | 5,300× (4,900× by medians) |
+
+**$\alpha=1/2$, $\beta=-1/3$, all $n$ zeros** (Arb's generic routes):
+
+| $n$ | $d$ | JacobiRoots | `real_roots` | `complex_roots` | `eig` (vdH–M) | `eig` (Rump) |
+|---|---|---|---|---|---|---|
+| 20 | 16 | 6.8 ms | 0.90 ms | 3.9 ms | 4.6 ms | 9.2 ms |
+| 50 | 100 | 14.5 ms | 8.9 ms | 18.4 ms | 149 ms | 345 ms |
+| 100 | 100 | 38.8 ms | 54.9 ms | 181 ms | 1.14 s | 4.58 s |
+| 200 | 100 | 133 ms | 0.49 s | 2.46 s | 8.79 s | 60.0 s |
+| 400 | 16 | 318 ms | 3.62 s | 33.7 s | 21.9 s | 316 s |
+| 400 | 100 | 515 ms | 4.35 s | 34.0 s | 78.7 s | 685 s |
+
+The `real_roots` column was timed in a later pass that covered both $d=16$ and $d=100$ at every $n$ above, with three fresh-process samples each, interleaved with JacobiRoots. The JacobiRoots times in that pass were within about 15% of those shown. The ratios quoted in the Arb section use that pass's own JacobiRoots times and span both values of $d$.
+
+Three further results complete the general-parameter picture:
+
+- **Gegenbauer.** For $\alpha=\beta=3/2$, $n=100$, $d=100$, the 50 positive zeros took JacobiRoots 18.8 ms. The `complex_roots` route took 48.6 ms and the default `eig` route 1.13 s.
+- **Small $n$.** At $n=20$, JacobiRoots' process start-up dominates its time.
+- **Interval Newton** with `arb.jacobi_p` near $x=1$ ($\alpha=7/3$, $\beta=-9/10$, $k=0$, $d=50$) took about 0.6 to 0.9 ms at $n$ from $10^3$ to $10^5$, against 10 to 517 ms for JacobiRoots. That time covers certification only: the starting values came from JacobiRoots, and the route proves that the interval contains exactly one zero, not that it is zero 0.
+
+**Randomised cross-validation.** JacobiRoots was checked against an independent oracle:
+
+- **The oracle:** Arb's eigenvalue enclosures, each re-checked by an exact sign change of the independently constructed exact polynomial. These were supplemented by `complex_roots` (for $n\le40$) and `legendre_p_root`. Rounding midpoints were decided exactly.
+- **Size:** 29,878 cases: 233 rejected inputs with $n=1$, and 29,645 executed runs covering 28,441 distinct problems. They printed 432,896 zeros.
+- **Coverage:**
+  - about 69 constructed exact ties;
+  - 24 zeros exactly at $\pm0.5\cdot10^{-d}$;
+  - near-ties within $10^{-(d+22)}$ to $10^{-(d+34)}$;
+  - parameters from $-1+10^{-12}$ to about $2\cdot10^{10}$;
+  - $d$ up to 1000;
+  - fixed `-B` values down to 1 bit.
+
+No certified output was wrong. Every run with exit code 0 printed the right number of zeros, in the right order, correctly rounded, with radii containing the zeros. The 399 uncertified outcomes occurred only with a forced small `-B`, and all exited with code 1. In two of them (NOT_CERTIFIED), six printed intervals missed the zero their label names, although each held some other zero. Since then the program states on stderr when root indices are unproven. The test has these limits:
+
+- $n\le81$;
+- exact ties only for $n\le3$;
+- the Legendre Sturm fallback was never exercised, because Bruns always succeeded.
+
+## References
+
+- [BF00] D. A. Bini, G. Fiorentino. Design, analysis, and implementation of a multiprecision polynomial rootfinder. *Numer. Algorithms* 23 (2000) 127–173. [doi:10.1023/A:1019199917103](https://doi.org/10.1023/A:1019199917103)
+- [BR14] D. A. Bini, L. Robol. Solving secular and polynomial equations: a multiprecision algorithm. *J. Comput. Appl. Math.* 272 (2014) 276–292. [doi:10.1016/j.cam.2013.04.037](https://doi.org/10.1016/j.cam.2013.04.037)
+- [Bog14] I. Bogaert. Iteration-free computation of Gauss–Legendre quadrature nodes and weights. *SIAM J. Sci. Comput.* 36(3) (2014) A1008–A1026. [doi:10.1137/140954969](https://doi.org/10.1137/140954969)
+- [Brz18] D. W. Brzeziński. Computation of Gauss–Jacobi quadrature nodes and weights with arbitrary precision. *FedCSIS 2018*, ACSIS 15, 297–306. [doi:10.15439/2018F107](https://doi.org/10.15439/2018F107)
+- [CH] J. Cullinan, F. Hajir. On the Galois groups of Legendre polynomials. *Indag. Math.* 25(3) (2014) 534–552. [doi:10.1016/j.indag.2014.01.004](https://doi.org/10.1016/j.indag.2014.01.004). Cites Wahab, *Duke Math. J.* 19 (1952) 165–176, Cor. 3.5, for the absence of quadratic factors.
+- [CJLT] M. Cadiot, J. Jaquette, J.-P. Lessard, A. Takayasu. Validated matrix multiplication transform for orthogonal polynomials with applications to computer-assisted proofs for PDEs. *Commun. Nonlinear Sci. Numer. Simul.* 151 (2025) 109063. [doi:10.1016/j.cnsns.2025.109063](https://doi.org/10.1016/j.cnsns.2025.109063), [arXiv:2411.18361](https://arxiv.org/abs/2411.18361)
+- [DDR95] J. Demmel, I. Dhillon, H. Ren. On the correctness of some bisection-like parallel eigenvalue algorithms in floating point arithmetic. *Electron. Trans. Numer. Anal.* 3 (1995) 116–149.
+- [Fou07] L. Fousse. Accurate multiple-precision Gauss–Legendre quadrature. *ARITH-18* (2007) 150–160. [doi:10.1109/ARITH.2007.8](https://doi.org/10.1109/ARITH.2007.8)
+- [GLR07] A. Glaser, X. Liu, V. Rokhlin. A fast algorithm for the calculation of the roots of special functions. *SIAM J. Sci. Comput.* 29(4) (2007) 1420–1438. [doi:10.1137/06067016X](https://doi.org/10.1137/06067016X)
+- [GST19] A. Gil, J. Segura, N. M. Temme. Noniterative computation of Gauss–Jacobi quadrature. *SIAM J. Sci. Comput.* 41(1) (2019) A668–A693. [doi:10.1137/18M1179006](https://doi.org/10.1137/18M1179006)
+- [GST21a] A. Gil, J. Segura, N. M. Temme. Fast and reliable high-accuracy computation of Gauss–Jacobi quadrature. *Numer. Algorithms* 87 (2021) 1391–1419. [doi:10.1007/s11075-020-01012-6](https://doi.org/10.1007/s11075-020-01012-6)
+- [GST21b] A. Gil, J. Segura, N. M. Temme. Asymptotic expansions of Jacobi polynomials and of the nodes and weights of Gauss–Jacobi quadrature for large degree and parameters in terms of elementary functions. *J. Math. Anal. Appl.* 494(2) (2021) 124642. [doi:10.1016/j.jmaa.2020.124642](https://doi.org/10.1016/j.jmaa.2020.124642)
+- [GST26] A. Gil, J. Segura, N. M. Temme. Fast and accurate computation of classical Gaussian quadratures. *SIAM J. Sci. Comput.* 48(3) (2026) B289–B316. [doi:10.1137/25M1755448](https://doi.org/10.1137/25M1755448), [arXiv:2509.16716](https://arxiv.org/abs/2509.16716)
+- [GW69] G. H. Golub, J. H. Welsch. Calculation of Gauss quadrature rules. *Math. Comp.* 23 (1969) 221–230. [doi:10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1)
+- [HLWW] X.-M. Huang, Y. Lin, X.-S. Wang, R. Wong. Error bounds for the asymptotic expansions of the Jacobi polynomials. [arXiv:2508.04520](https://arxiv.org/abs/2508.04520) (2025)
+- [HT13] N. Hale, A. Townsend. Fast and accurate computation of Gauss–Legendre and Gauss–Jacobi quadrature nodes and weights. *SIAM J. Sci. Comput.* 35(2) (2013) A652–A674. [doi:10.1137/120889873](https://doi.org/10.1137/120889873)
+- [JM18] F. Johansson, M. Mezzarobba. Fast and rigorous arbitrary-precision computation of Gauss–Legendre quadrature nodes and weights. *SIAM J. Sci. Comput.* 40(6) (2018) C726–C747. [doi:10.1137/18M1170133](https://doi.org/10.1137/18M1170133), [arXiv:1802.03948](https://arxiv.org/abs/1802.03948)
+- [Joh17] F. Johansson. Arb: efficient arbitrary-precision midpoint-radius interval arithmetic. *IEEE Trans. Comput.* 66(8) (2017) 1281–1292. [doi:10.1109/TC.2017.2690633](https://doi.org/10.1109/TC.2017.2690633)
+- [KRS16] A. Kobel, F. Rouillier, M. Sagraloff. Computing real roots of real polynomials ... and now for real! *ISSAC 2016*, 303–310. [doi:10.1145/2930889.2930937](https://doi.org/10.1145/2930889.2930937)
+- [Nem] G. Nemes. Large-degree asymptotic expansions for the Jacobi and related functions. *Math. Comp.* (published online 2025). [doi:10.1090/mcom/4145](https://doi.org/10.1090/mcom/4145), [arXiv:2411.10942](https://arxiv.org/abs/2411.10942)
+- [Pet99] K. Petras. On the computation of the Gauss–Legendre quadrature formula with a given precision. *J. Comput. Appl. Math.* 112 (1999) 253–267. [doi:10.1016/S0377-0427(99)00225-3](https://doi.org/10.1016/S0377-0427(99)00225-3)
+- [Rum10] S. M. Rump. Verification methods: rigorous results using floating-point arithmetic. *Acta Numerica* 19 (2010) 287–449. [doi:10.1017/S096249291000005X](https://doi.org/10.1017/S096249291000005X)
+- [Rum22] S. M. Rump. Verified error bounds for all eigenvalues and eigenvectors of a matrix. *SIAM J. Matrix Anal. Appl.* 43(4) (2022) 1736–1754. [doi:10.1137/21M1451440](https://doi.org/10.1137/21M1451440)
+- [RZ04] F. Rouillier, P. Zimmermann. Efficient isolation of polynomial's real roots. *J. Comput. Appl. Math.* 162(1) (2004) 33–50. [doi:10.1016/j.cam.2003.08.015](https://doi.org/10.1016/j.cam.2003.08.015)
+- [Seg10] J. Segura. Reliable computation of the zeros of solutions of second order linear ODEs using a fourth order method. *SIAM J. Numer. Anal.* 48(2) (2010) 452–469. [doi:10.1137/090747762](https://doi.org/10.1137/090747762)
+- [SM16] M. Sagraloff, K. Mehlhorn. Computing real roots of real polynomials. *J. Symbolic Comput.* 73 (2016) 46–86. [doi:10.1016/j.jsc.2015.03.004](https://doi.org/10.1016/j.jsc.2015.03.004), [arXiv:1308.4088](https://arxiv.org/abs/1308.4088)
+- [Sto93] U. Storck. Verified calculation of the nodes and weights for Gaussian quadrature formulas. *Interval Computations* 1993(4) 114–124.
