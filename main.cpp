@@ -370,7 +370,7 @@ static void trunc_fixed(mpz_t out, const mpfr_t x, unsigned long B, mpfr_t tmp) 
     mpfr_get_z(out, tmp, MPFR_RNDZ);              // truncation toward zero
 }
 
-static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M, mpq_t rho) {
+static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M, mpq_t rho, mpz_ptr Sv_out) {
     long n = co.n;
     mpfr_prec_t Tc = mpfr_get_prec(mu) + 64;
     mpfr_t muc, pp, pc, pn, bp, bi, ai, t, tmp; mpfr_inits2(Tc, muc, pp, pc, pn, bp, bi, ai, t, (mpfr_ptr)0);
@@ -433,6 +433,7 @@ static void certify(const Coeffs& co, const mpfr_t mu, unsigned long B, mpz_t M,
     mpz_sqrt(s1, Sr); mpz_add_ui(s1, s1, 1);
     mpz_sqrt(s2, Sv); mpz_mul_2exp(s2, s2, B);
     mpz_set(mpq_numref(rho), s1); mpz_set(mpq_denref(rho), s2); mpq_canonicalize(rho);
+    if (Sv_out) mpz_set(Sv_out, Sv);                              // 2^(2B) ||v||^2, v_0 = 1 exactly (weights, -k)
 
     mpq_clear(r);
     mpz_clears(num, den, qq, Li, Ui, Lp, Up, Alo, Ahi, Vp, Vc, Vn, lo, hi, Sr, Sv, s1, s2, NULL);
@@ -556,14 +557,15 @@ static long exact_count(const Coeffs& co, const mpq_t t, bool* zero) {
 // ---------------------------------------------------------------- roots and their decimal output
 struct Root {                           // one zero: candidate x, certified center c, radius rho, printed X
     mpfr_t x; mpq_t c, rho; mpz_t X;    // X / 10^d is the printed value
-    Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); mpz_init(X); }
-    ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); mpz_clear(X); }
+    mpz_t Sv; unsigned long B = 0;      // the certificate's 2^(2B) ||v||^2 and its fixed-point bits B
+    Root() { mpfr_init2(x, MPFR_PREC_MIN); mpq_inits(c, rho, NULL); mpz_inits(X, Sv, NULL); }
+    ~Root() { mpfr_clear(x); mpq_clears(c, rho, NULL); mpz_clears(X, Sv, NULL); }
     Root(const Root&) = delete; Root& operator=(const Root&) = delete;
 };
 
 static void certify_root(const Coeffs& co, Root& r, unsigned long B) {
     mpz_t M; mpz_init(M);
-    certify(co, r.x, B, M, r.rho);
+    certify(co, r.x, B, M, r.rho, r.Sv); r.B = B;
     mpq_set_z(r.c, M); mpq_div_2exp(r.c, r.c, B);
     mpz_clear(M);
 }
