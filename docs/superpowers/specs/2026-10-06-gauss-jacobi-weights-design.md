@@ -84,9 +84,13 @@ ln μ₀ = (s+1) ln 2 + lnΓ(α+1) + lnΓ(β+1) − lnΓ(s+2), evaluated with MP
   and in all-roots mode also K. If either is out of range it exits 2 with only the message
   `-w: the weights are out of range for these parameters` (no summary line), before the start
   values and the timer. A huge lnΓ term alone is not a reason to refuse. α = β = 10²⁰ works
-  (μ₀ ≈ 1.77·10⁻¹⁰); α = 10⁴⁰⁰ with β = 0 (log₂ μ₀ ≈ 10⁴⁰⁰) is refused on every platform. With a
-  32-bit `mpfr_exp_t` (MinGW, where the default range is already the maximum) the limit is about
-  2³⁰ in log₂; with a 64-bit one about 2⁶².
+  (μ₀ ≈ 1.77·10⁻¹⁰); α = 10⁴⁰⁰ with β = 0 (log₂ μ₀ ≈ 10⁴⁰⁰) is refused on every platform.
+- **Exponent cap.** Weights are decided on exact rationals, so μ₀, K and every weight enclosure are
+  kept within 2^(±2²⁴) on every platform (below MPFR's own limit of about 2³⁰ in log₂ with a 32-bit
+  `mpfr_exp_t`, 2⁶² with a 64-bit one). μ₀ or K beyond the cap is refused as above (α = 10⁸, β = 0
+  exits 2 at once; α = 10⁶ certifies, with weights near 10³⁰¹⁰²⁴); a weight beyond it is undecided.
+  Without the cap, rationals of 2³⁰ bits made the decision slow, and on 64-bit platforms could
+  exhaust memory inside GMP.
 - **Flags.** The overflow, underflow and NaN flags are cleared before and checked after every step;
   a hit refuses (μ₀, K) or makes the affected weight undecided (products below).
 
@@ -105,7 +109,9 @@ Computed only after completeness is proven (status not NOT_CERTIFIED).
   interval ends first and subtracting afterwards is not allowed: for 1 + α = 10⁻⁷⁰⁰ the upper end of
   I_0 rounds to 1 below about 2,330 bits.
 - **Products.** P_k = ∏_{j≠k} (x_k − x_j)² is enclosed with RNDD (lower) and RNDU (upper) at
-  p_w = ⌈3.33·d⌉ + 8 + 2·bitlen(n) + 32 bits, plus the bits of the current ladder round. K's product
+  p_w = ⌈3.33·d⌉ + 8 + 2·bitlen(n) + 32 bits, plus the bits of the current ladder round: the n − 1
+  unsquared factors |x_k − x_j| are multiplied, the result is scaled exactly by 2^(n−1), and squared
+  once (one rounding fewer per factor than squaring each). K's product
   of the n positive rationals b_i² uses directed rounding at p_μ. Factors may be scaled by powers of
   two (as the program's R_i = 2^i q_i are) to stay inside the exponent range; the scaling is exact.
 - **Enclosure.** w_k ∈ [K_lo / ((1 − x_k²)_hi · P_k,hi), K_hi / ((1 − x_k²)_lo · P_k,lo)].
@@ -136,9 +142,11 @@ Order in `run()`:
    completeness and digits. With `-w`, all-roots mode adds 2·bitlen(n) bits to T up front.
 2. **First weight pass**, if completeness holds.
 3. **Tiers** — only if some weight is undecided. With r_j = 4n S_j ρ_j / ε, each zero with r_j > 1
-   is raised by D_j = ⌈log₂ r_j⌉ + 4 bits. If I_j reaches |x| ≥ 1 (S_j undefined; only I_0, I_{n−1}
-   or a mirror can, once completeness holds), D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8 with L = L₊ or
-   L₋ — the center is not used, since it can be exactly ±1. Deficits are rounded up to multiples of
+   is raised by D_j = ⌈log₂ r_j⌉ + 4 bits. In S_j, 1 − c_j² is formed as (1 − c_j)(1 + c_j) from the
+   exact factors (1 − c_j² itself cancels to 0 for 1 + α between about 10⁻⁶⁰ and 10⁻¹⁹). If I_j
+   reaches |x| ≥ 1 (S_j undefined; only I_0, I_{n−1} or a mirror can, once completeness holds), or S_j
+   or D_j is not finite, D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8 with L = L₊ or L₋ — the center is not
+   used, since it can be exactly ±1. Deficits are rounded up to multiples of
    64 and measured from each zero's **own current precision** p_j. Zeros are grouped by target
    precision (one Newton object per group), refined, and re-certified with B_j = p_j′ + 64; for
    them `raised` is set and `tie_done`/`tie_tried` are reset. Then one `assess()` and one full
@@ -158,20 +166,28 @@ The summary's `bits=` and `B=` report the largest precision and B used by any ze
 ### Single-root weights (`-k`)
 
 - **Candidate.** With `-w`, after every refinement of the `-k` root (first pass, deficit raise,
-  ladder) the program takes one Newton step at precision max(T_used, B_used) with a Newton object
-  **built at that precision** (its 4b_i² and 2a_i rounded to it; a step with the T-bit object gains
-  nothing). This costs O(n) and gains about 64 bits. The up-front 2·bitlen(n) bits do not apply.
+  ladder) the program takes one Newton step at precision max(T_used, B_used). The Newton object used
+  for the refinement has its coefficients (4b_i² and 2a_i) rounded to that higher precision, so the
+  same object takes the step (a step with T-bit coefficients gains nothing). This costs O(n) and
+  gains about 64 bits. The up-front 2·bitlen(n) bits do not apply.
 - **Certificate data.** `certify()` also returns S_v = 2^{2B} ‖v‖² (v₀ = 1 exactly), so
   1/‖v‖ ∈ [q_lo, q_hi] = [2^B / (isqrt(S_v) + 1), 2^B / isqrt(S_v)].
-- **Gap.** δ ≤ min_{j≠k} |x_j − c|. Sturm counts at c ± g, in the same `sturm_counts` pass as the
-  index check: N(c+g) = k and N(c−g) = k+1 (N(t) = number of eigenvalues > t) prove exactly one
-  eigenvalue in (c−g, c+g], hence δ ≥ g (also when c ± g is itself an eigenvalue). Separate g₊ and
-  g₋ are allowed (δ = min). For k = 0 only the lower side is needed (N(c−g) = 1), for the smallest
-  zero only the upper side.
+- **Gap.** δ ≤ min_{j≠k} |x_j − c|. Sturm counts N(c+g₊) = k and N(c−g₋) = k+1 (N(t) = number of
+  eigenvalues > t) prove exactly one eigenvalue in (c−g₋, c+g₊], hence δ ≥ min(g₊, g₋) (also when
+  c ± g is itself an eigenvalue). For k = 0 only the lower side is needed (N(c−g₋) = 1), for the
+  smallest zero only the upper side.
+  - **The counts also prove the index.** Both sides are at least 4ρ, so the certified enclosure
+    [c − ρ, c + ρ] lies in (c−g₋, c+g₊] and its eigenvalue is λ_k. With `-w` these two counts
+    replace `sturm_isolates` (which stays the fallback when they fail, so the index can still be
+    proven with the weight undecided). Bruns' brackets are tried first for Legendre.
+  - **Reuse.** The proven interval (c−g₋, c+g₊] is kept. After a precision raise the new enclosure
+    normally lies inside it; then the index and δ (the distance from the new center to the
+    interval's finite ends) follow without new counts.
   - **Seeds.** g₀ = max(half the estimated neighbour distance, 64ρ). The estimates come from the
     double-precision start values for k ± 1 (computed before the start-value object is freed), from
     the closed forms for the Chebyshev starts, and for the smallest positive zero in the symmetric
-    case from the distance x_k to 0 (odd n) or 2x_k to −x_k (even n).
+    case from its distance to 0 (odd n: g₋ = x_k/2) or to −x_k (even n: g₋ = 63/64·x_k, not x_k —
+    for the zero-diagonal matrix, t = 0 gives a structurally zero pivot).
   - **Legendre.** Bruns' brackets give δ directly, with directed rounding:
     δ ≥ c − cos(3π/(2n+1)) for k = 0, and δ ≥ min(cos(2kπ/(2n+1)) − c, c − cos((2k+3)π/(2n+1)))
     for k ≥ 1.
@@ -184,11 +200,15 @@ The summary's `bits=` and `B=` report the largest precision and B used by any ze
   s_hi < q_lo (s_hi = ρ/δ rounded up), otherwise the weight is undecided (a non-positive lower bound
   is never squared). Then
   w_k ∈ [μ₀,lo (q_lo − s_hi)², μ₀,hi (q_hi + s_hi)² / (1 − s_hi²)_lo], all with outward rounding.
-- **Precision.** The relative error is about 2ρ‖v‖/δ, so this bound pays log₂(‖v‖/δ) bits (large
-  for tiny endpoint weights, e.g. about 152 for `-n 100 -a 100 -b 0 -k 0`). After the first
-  certificate the deficit is measured and the precision raised once to
-  T_k = max(T, ⌈log₂(‖v‖/δ) + 3.33·d⌉ + 16 − 64) (the −64 from the Newton step), then the ladder.
-  A fixed `-B` disables the raise and the ladder.
+- **Precision.** The bound is evaluated at p_w + 448 bits (as μ₀ carries the ladder's bits). Its
+  relative half-width is about 2ρ‖v‖/δ, so it pays log₂(‖v‖/δ) bits (large for tiny endpoint
+  weights, e.g. about 152 for `-n 100 -a 100 -b 0 -k 0`). After the first certificate the deficit is
+  measured from the certificate itself:
+  miss = 1 + log₂ρ + log₂‖v‖ − log₂δ + ⌈3.33·d⌉ + 8 (the bits by which 2ρ‖v‖/δ exceeds ε). If miss
+  is finite and positive, B′ = B + ⌈miss⌉ + 16: the root is refined at B′ − 64, takes one Newton step
+  at B′ and is certified with B = B′. Otherwise (the weight is near a rounding boundary) this raise
+  is skipped. Then the ladder (+64, +128, +256 bits, each as above). A fixed `-B` disables the raise
+  and the ladder.
 
 ### Rounding to d significant digits
 
@@ -254,11 +274,13 @@ output error, out of memory).
 
 ## Cost
 
-- All-roots: one O(n) product per weight per pass, so O(n²) like the certificate (a C++ prototype
-  measured +4–8% at n = 1000–3000), plus deficit tiers when needed — mainly α or β near −1. Tiny
+- All-roots: one O(n) product per weight per pass, so O(n²) like the certificate (measured 1.10–1.19×
+  the time without `-w` at n = 500–2000), plus deficit tiers when needed — mainly α or β near −1. Tiny
   endpoint weights for large α, β cost no extra bits here.
-- `-k`: one Newton step at B per refinement, two to four extra Sturm counts in the existing pass, and
-  for tiny weights (large α, β) a deficit raise of about log₂(‖v‖/δ) bits.
+- `-k`: one Newton step at B per refinement; the two gap counts replace the index check's counts
+  (more only after a wrong seed); for tiny weights (large α, β) a deficit raise of about
+  log₂(‖v‖/δ) bits. Measured: 1.06–1.16× the time without `-w`, 1.9× for the tiny weight of
+  `-n 2000 -a 100 -b 0 -k 0 -d 50`.
 
 ## Testing
 
@@ -321,8 +343,11 @@ only, sharing nothing with `main.cpp`.
 - WEIGHTS_NOT_CERTIFIED: a named command, chosen during planning, whose zeros certify and whose
   weights do not. The combined DIGITS_NOT_CERTIFIED case lists undecided weights on stderr; an index
   failure prints no weight lines, the stderr note and `weights=0 max_weight_relradius<=inf`.
-- Out of range: α = 10⁴⁰⁰, β = 0 exits 2 with the message and no summary (every platform); a
-  borderline platform-dependent case may be added as optional.
+- Out of range: α = 10⁴⁰⁰, β = 0 and α = 10⁸, β = 0 (the 2²⁴ cap) exit 2 with the message and no
+  summary (every platform); α = 10⁶, β = 0 certifies.
+- Endpoint cancellation (all written out in digits): 1 + α = 10⁻²⁰ (n = 2, d = 5) and 1 + β = 10⁻³⁶
+  (n = 4, d = 10) certify in all-roots mode; 1 + α = 10⁻³⁰, β = 0 (n = 5, d = 10) gives the weight
+  1.000000000e+30 both in all-roots mode and with `-k 0`.
 - α = β = 10²⁰ certifies zeros and weights.
 - Deficits, each asserting that a refinement actually ran (the stderr note or `bits=`), not only the
   final status:
