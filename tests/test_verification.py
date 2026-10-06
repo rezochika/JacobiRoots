@@ -61,6 +61,17 @@ class AdversarialVerifierSelfTest(unittest.TestCase):
             with self.subTest(mutation=name):
                 self.assertTrue(verifier.check_rows(rows, 10, [0, 1]))
 
+    def test_weights_of_legendre_n3(self):
+        verifier = JacobiVerifier(3, F(0), F(0))
+        roots = [(0, '0.7745966692', '5e-11'), (1, '0.0000000000', '0'), (2, '-0.7745966692', '5e-11')]
+        weights = [(0, '5.555555556e-01', '5e-11'), (1, '8.888888889e-01', '5e-11'), (2, '5.555555556e-01', '5e-11')]
+        self.assertEqual(verifier.check_weights(roots, weights, 10, F(0), F(0)), ([], 3))
+        for name, bad in {'wrong digit': [weights[0], (1, '8.888888888e-01', '5e-11'), weights[2]],
+                          'small radius': [(0, '5.555555556e-01', '1e-12')] + weights[1:],
+                          'wrong width': [(0, '5.55555556e-01', '5e-11')] + weights[1:]}.items():
+            with self.subTest(mutation=name):
+                self.assertTrue(verifier.check_weights(roots, bad, 10, F(0), F(0))[0])
+
     def test_rounding_to_zero_has_open_tie_endpoints(self):
         verifier = JacobiVerifier(1, F(0), F(0))
         self.assertEqual(verifier.check_rows([(0, '0.0', '0')], 1, [0]), [])
