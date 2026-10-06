@@ -23,7 +23,9 @@
 // printed value is the correctly rounded (half away from zero) zero; an enclosure containing one rounding
 // tie is decided by a Sturm count at the tie (exact integer arithmetic if need be).  Roots failing a check
 // are recomputed with more precision (at most 3 times, not with a fixed -B).  The printed radius
-// bounds |printed value - zero|.
+// bounds |printed value - zero l| for root[l] whenever the index is proven (a certified status or DIGITS_NOT_CERTIFIED,
+// even if an output error makes the exit code 2).  After NOT_CERTIFIED, STURM_FAILED or BRUNS_AND_STURM_FAILED each
+// printed interval only contains some zero of P_n, maybe not zero l; stderr then says so.
 //
 // Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
 //         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
@@ -892,6 +894,7 @@ static int run(int argc, char** argv) {
     mpz_t pw, pw5, X5; mpz_inits(pw, pw5, X5, NULL); mpz_ui_pow_ui(pw, 10, digits); mpz_ui_pow_ui(pw5, 10, digits + 5);
     std::unique_ptr<mpz_t[]> tie_lo(new mpz_t[cnt]); for (size_t j = 0; j < cnt; j++) mpz_init(tie_lo[j]);
     std::vector<char> digit_ok(cnt), tie(cnt), tie_tried(cnt, 0), tie_done(cnt, 0), raised(cnt, 0);
+    std::vector<char> overlap(cnt), nonpos(cnt);                     // why completeness failed, per root
     bool complete = false, index_ok = false, bruns = k >= 0 && cheb == 0 && a_is_zero;
     const char* index_how = "";
     mpq_t x, y; mpq_inits(x, y, NULL);
@@ -900,12 +903,13 @@ static int run(int argc, char** argv) {
         std::vector<char> mark(cnt, 0);
         if (k < 0) {
             complete = true;   // enclosures in decreasing order (index 0 largest), pairwise disjoint: n distinct eigenvalues
+            std::fill(overlap.begin(), overlap.end(), 0); std::fill(nonpos.begin(), nonpos.end(), 0);
             for (size_t j = 0; j < cnt; j++) {
                 mpq_sub(x, roots[j].c, roots[j].rho);                                  // center - rho
-                if (co.symmetric && mpq_sgn(x) <= 0) { complete = false; mark[j] = 1; }   // positive zeros only
+                if (co.symmetric && mpq_sgn(x) <= 0) { complete = false; mark[j] = nonpos[j] = 1; }   // positive zeros only
                 if (j + 1 < cnt) {                                                     // next (smaller) root
                     mpq_add(y, roots[j + 1].c, roots[j + 1].rho);                      // center' + rho'
-                    if (mpq_cmp(y, x) >= 0) { complete = false; mark[j] = mark[j + 1] = 1; }
+                    if (mpq_cmp(y, x) >= 0) { complete = false; mark[j] = mark[j + 1] = overlap[j] = overlap[j + 1] = 1; }
                 }
             }
         } else {
@@ -988,6 +992,25 @@ static int run(int argc, char** argv) {
             }
         }
     } else if (outfile) errorf("%s not written: the result is not certified\n", outfile);
+    if (!(k < 0 ? complete : index_ok)) {        // the labels root[l] are not proven; each enclosure still holds a zero
+        if (k < 0) {
+            std::string why;
+            auto list = [&](const std::vector<char>& f, const char* what) {
+                std::string s; size_t c = 0;
+                for (size_t j = 0; j < cnt; j++)
+                    if (f[j] && ++c <= 5) s += (c > 1 ? ", root[" : "root[") + std::to_string(idx[j]) + "]";
+                if (c > 5) s += " and " + std::to_string(c - 5) + " more";
+                if (c > 0) why += (why.empty() ? "" : "; ") + std::string(what) + ": " + s;
+            };
+            list(overlap, "enclosures overlapping a neighbour"); list(nonpos, "enclosures not above 0");
+            errorf("completeness not proven (%s)\n", why.c_str());
+            if (!quiet) errorf("each printed interval contains a zero of P_n, but not necessarily the zero with its index\n");
+        } else {
+            errorf("index not proven: %s the enclosure of root[%ld]\n",
+                   bruns ? "neither Bruns' bounds nor Sturm counts isolate" : "Sturm counts do not isolate", k);
+            if (!quiet) errorf("the printed interval contains a zero of P_n, but not necessarily the zero with index %ld\n", k);
+        }
+    }
     size_t shown = 0, undecided = 0;
     for (size_t j = 0; j < cnt; j++) {
         if (digit_ok[j]) continue;

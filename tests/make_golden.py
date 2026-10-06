@@ -27,6 +27,13 @@ CASES = [
     ('bad_a_and_k', ['-n', '3', '-a', '-96/26', '-k', '1']),       # -k is reported first, as before -b existed
 ]
 
+# Runs whose root indices are not proven; their stderr explains this since the root[k] label clarification, so the
+# pre-feature binary cannot reproduce them (they are checked by tests/test_uncertified.py, not test_symmetric.py).
+UNPROVEN_INDEX_CASES = [
+    ('small_B_completeness_not_proven', ['-n', '13', '-a', '-1/2', '-d', '5', '-B', '1']),
+    ('small_B_index_not_proven_k0', ['-n', '4', '-d', '5', '-k', '0', '-B', '1']),
+]
+
 
 def record(name, args):
     with tempfile.TemporaryDirectory() as tmp:
@@ -40,6 +47,6 @@ def record(name, args):
 
 if __name__ == '__main__':
     GOLDEN.mkdir(exist_ok=True)
-    for name, args in CASES:
+    for name, args in CASES + UNPROVEN_INDEX_CASES:
         (GOLDEN / (name + '.txt')).write_text(record(name, args), encoding='utf-8', newline='\n')
         print('wrote', name)
