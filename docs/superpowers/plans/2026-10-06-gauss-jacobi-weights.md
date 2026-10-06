@@ -2911,7 +2911,7 @@ with
 
 ```markdown
 - **DIGITS_NOT_CERTIFIED.** Completeness or the index is proven, so `root[k]` names the root with index $k$, and its radius bounds $|\lambda_k-z|$. Only the rounding of the roots reported on standard error is unproven. Standard error names the first five and counts the rest. With -w the weights are still printed.
-- **WEIGHTS_NOT_CERTIFIED** (with -w). The zeros are certified; only some weights' rounding is unproven. Their radii are still valid.
+- **WEIGHTS_NOT_CERTIFIED** (with -w). The zeros are certified. A weight whose enclosure does not fix $d$ significant digits is printed as its enclosure midpoint, rounded to $d$ significant digits, with a valid radius about that value. A weight without an enclosure (for example in -k mode with a small fixed -B) is printed as `weight[k] = undecided`, with the reason on standard error.
 ```
 
 The new bullet makes the index-failure bullet the third one, so in the paragraph after the list replace `In the second case, standard error says so.` with `When the index is not proven, standard error says so.`
@@ -2929,7 +2929,7 @@ w_k=\mu_0\thinspace(u_k)_0^2,
 \mu_0=\int_{-1}^1(1-x)^\alpha(1+x)^\beta\thinspace dx=\frac{2^{s+1}\Gamma(\alpha+1)\Gamma(\beta+1)}{\Gamma(s+2)}.
 $$
 
-Each weight is printed correctly rounded to $d$ significant digits, again half away from zero, in scientific notation. Its radius is absolute and refers to the printed value; the summary's `max_weight_relradius` is the largest ratio of a printed radius to the lower end of its weight's enclosure, which bounds the relative error. For Gauss–Legendre with $n=5$ and $d=10$:
+Each weight is printed correctly rounded to $d$ significant digits, again half away from zero, in scientific notation. Its radius is absolute and refers to the printed value; the summary's `max_weight_relradius` is the largest ratio of a printed radius to the lower end of its weight's enclosure, which bounds the relative error. It is `inf` when a weight is printed as `undecided`, and when the root indices are not proven, so that no weights are computed. For Gauss–Legendre with $n=5$ and $d=10$:
 
     root[0] = 0.9061798459  radius <= 3.87e-11
     weight[0] = 2.369268851e-01  radius <= 4.39e-11
