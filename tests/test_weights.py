@@ -238,5 +238,28 @@ class Behaviour(unittest.TestCase):
                 self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('1', 'inf'))
 
 
+try:
+    import flint
+except ImportError:
+    flint = None
+
+
+@unittest.skipUnless(flint, 'python-flint is not installed (optional Arb comparison)')
+class ArbComparison(unittest.TestCase):
+    def test_legendre_weights_digit_for_digit(self):
+        from tests.jacobi_check import round_sig, parse_weight
+        for n, d in [(5, 10), (20, 30), (64, 50)]:
+            flint.ctx.prec = int(3.33 * d) + 64
+            weights = run_w('-n', n, '-d', d, '-w')[4]
+            for l, text, _ in weights:
+                _, w = flint.arb.legendre_p_root(n, l, weight=True)
+                mid, rad = w.mid().man_exp(), w.rad().man_exp()
+                m = Fraction(int(mid[0])) * Fraction(2) ** int(mid[1])
+                r = Fraction(int(rad[0])) * Fraction(2) ** int(rad[1])
+                if round_sig(m - r, d) == round_sig(m + r, d):
+                    with self.subTest(n=n, l=l):
+                        self.assertEqual(parse_weight(text, d)[0], round_sig(m - r, d))
+
+
 if __name__ == '__main__':
     unittest.main()
