@@ -2914,6 +2914,8 @@ with
 - **WEIGHTS_NOT_CERTIFIED** (with -w). The zeros are certified; only some weights' rounding is unproven. Their radii are still valid.
 ```
 
+The new bullet makes the index-failure bullet the third one, so in the paragraph after the list replace `In the second case, standard error says so.` with `When the index is not proven, standard error says so.`
+
 Insert before the paragraph beginning `Each Newton pass and each residual certificate takes $O(n)$ arithmetic operations for one root.`:
 
 ````markdown
@@ -3017,7 +3019,7 @@ JacobiRoots packages this for arbitrary rational parameters ([Other related work
 4. Replace the line `  - There are no weights.` with
 
 ```markdown
-  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$. Each weight is decided on an exact rational about $|\log_2 w|$ bits long, so huge parameters cost time per weight: about 0.13 s at $\alpha=10^7$ ($|\log_2 w|\approx2\cdot10^7$), against 0.01 s at $\alpha=10^6$.
+  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$. Each weight is decided on an exact rational about $|\log_2 w|$ bits long, so huge parameters cost time per weight: about 0.13 s at $\alpha=10^7$, $\beta=0$ ($|\log_2 w|\approx10^7$), against 0.01 s at $\alpha=10^6$.
 ```
 
 5. Replace
