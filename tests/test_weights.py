@@ -250,15 +250,19 @@ class ArbComparison(unittest.TestCase):
         from tests.jacobi_check import round_sig, parse_weight
         for n, d in [(5, 10), (20, 30), (64, 50)]:
             flint.ctx.prec = int(3.33 * d) + 64
-            weights = run_w('-n', n, '-d', d, '-w')[4]
+            rc, _, _, _, weights, _, status = run_w('-n', n, '-d', d, '-w')
+            self.assertEqual((rc, [w[0] for w in weights]), (0, list(range((n + 1) // 2))), status)
+            compared = 0
             for l, text, _ in weights:
                 _, w = flint.arb.legendre_p_root(n, l, weight=True)
                 mid, rad = w.mid().man_exp(), w.rad().man_exp()
                 m = Fraction(int(mid[0])) * Fraction(2) ** int(mid[1])
                 r = Fraction(int(rad[0])) * Fraction(2) ** int(rad[1])
                 if round_sig(m - r, d) == round_sig(m + r, d):
+                    compared += 1
                     with self.subTest(n=n, l=l):
                         self.assertEqual(parse_weight(text, d)[0], round_sig(m - r, d))
+            self.assertEqual(compared, len(weights))   # prec leaves Arb's balls about 20 digits tighter than d needs
 
 
 if __name__ == '__main__':
