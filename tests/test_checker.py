@@ -93,6 +93,8 @@ class WeightOracleSelfTest(unittest.TestCase):
         self.assertEqual(round_sig(Fraction('9.995e-3'), 3), (100, -2))       # a midpoint, rounded away from zero
         self.assertEqual(round_sig(Fraction('1.0001e-2'), 3), (100, -2))
         self.assertEqual(round_sig(Fraction(1), 10), (10 ** 9, 0))
+        self.assertEqual(round_sig(Fraction(1, 3) + Fraction(1, 2 ** 20000), 5), (33333, -1))   # beyond 4300 digits
+        self.assertEqual(round_sig(Fraction(10 ** 5000 + 1, 3), 3), (333, 4999))
 
     def test_parse_weight(self):
         self.assertEqual(parse_weight('2.369268851e-01', 10), ((2369268851, -1), Fraction(2369268851, 10 ** 10)))
@@ -112,6 +114,12 @@ class WeightOracleSelfTest(unittest.TestCase):
         self.assertTrue(check_weight(5, 0, 0, 0, '2.369268852e-01', '4.39e-11', 10)[0])   # wrong last digit
         self.assertTrue(check_weight(5, 0, 0, 0, '2.369268851e-01', '1e-13', 10)[0])      # radius too small
         self.assertEqual(check_weight(4, Fraction(7, 3), Fraction(-1, 4), 0, '1.000000000e+00', '1', 10), ([], True))
+        # correct -w lines: the bracket ends straddle the radius interval; the minimum of w lies near the zero; the
+        # first bracket ends at 1; Chebyshev T, where every zero is a stationary point of w
+        self.assertEqual(check_weight(120, 0, 0, 0, '5.110e-04', '2.61e-08', 4), ([], False))
+        self.assertEqual(check_weight(120, 0, 0, 33, '2e-02', '9.25e-05', 1), ([], False))
+        self.assertEqual(check_weight(120, Fraction(-1, 2), Fraction(1, 2), 0, '5e-02', '2.15e-03', 1), ([], False))
+        self.assertEqual(check_weight(30, Fraction(-1, 2), Fraction(-1, 2), 0, '1e-01', '4.72e-03', 1), ([], True))
 
     def test_moments(self):
         exact = moments_exact(0, 6, 3)

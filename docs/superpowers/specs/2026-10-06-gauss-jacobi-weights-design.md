@@ -306,13 +306,17 @@ only, sharing nothing with `main.cpp`.
    by both ends of a 120-digit literal's enclosure [π₁₂₀ − 10⁻¹²⁰, π₁₂₀ + 10⁻¹²⁰]; these cases run
    only for d ≤ 110. x_k is refined by exact Sturm counts to width below 2^−4d, and w is evaluated
    exactly at both ends (four values in the π cases); all must round to the printed weight.
-   Agreement at the ends is rigorous only if w is monotone on the interval, which is fine for a test.
+   Agreement at the ends is rigorous only if w is monotone on the interval, which is checked below.
    - **Middle node** (α = β, odd n): w = C_n / P_n′(0)² exactly; w is even there, so a bracket would
      prove nothing.
-   - **Stationary points.** d ln w/dx vanishes at x = (β − α)/(s + 1); a bracket containing it is
-     refined further or reported inconclusive.
-   - If the ends round differently, refine further; after a cap the case is reported inconclusive,
-     never failed.
+   - **Stationary points.** g = (1 − x²) P_n′² has g′ = 2 P_n′ F with
+     F = ((s+1)x + α − β) P_n′ − n(n+s+1) P_n (by the differential equation). F has exactly one zero
+     between consecutive zeros of g (±1 and the zeros of P_n′); it lies near x_k, not at
+     (β − α)/(s + 1). The ends decide only if they lie in (−1, 1), P_n′ has no zero between them (Sturm
+     count) and F has the same sign at both; otherwise the bracket is refined further or reported
+     inconclusive. For α = β = −½, F vanishes at every zero, so those weights are inconclusive.
+   - If the ends round differently, or are neither all inside the radius interval nor all beyond the
+     same end of it, refine further; after a cap the case is reported inconclusive, never failed.
 5. **Sum rule.** Σ w = μ₀ within the summed radii (integer and π-rational cases).
 6. **Known values.** Legendre n = 5 to 10 digits (0.2369268851, 0.4786286705, 0.5688888889 = 128/225);
    n = 3 (5/9, 8/9); Chebyshev T: π/n.

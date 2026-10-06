@@ -164,7 +164,7 @@ The oracles share nothing with `main.cpp`:
 - Exact moments for integer α, β, and normalized moments for any rational pair (t = (1+x)/2 ~ Beta(β+1, α+1)).
 - Rounding half away from zero to d significant digits, with the carry 10^d → (10^{d−1}, e+1).
 
-`check_weight` evaluates the weight at both ends of a Sturm-refined bracket around the zero. If the ends disagree, it refines further, and after `cap` refinements it reports "inconclusive". It never reports a failure spuriously.
+`check_weight` evaluates the weight at both ends of a Sturm-refined bracket around the zero. The ends decide only where w is provably monotone: the bracket lies in (−1, 1), P_n′ has no zero in it (Sturm count), and F = ((s+1)x + α − β) P_n′ − n(n+s+1) P_n has the same sign at both ends (g = (1 − x²) P_n′² has g′ = 2 P_n′ F, and F has exactly one zero between consecutive zeros of g). The ends must also round alike and lie all inside the radius interval or all beyond the same end of it. Otherwise it refines further, and after `cap` refinements it reports "inconclusive"; for α = β = −½ (F vanishes at every zero) it reports "inconclusive" at once. It never reports a failure spuriously.
 
 **Files:**
 - Modify: `tests/jacobi_check.py`
@@ -193,6 +193,8 @@ class WeightOracleSelfTest(unittest.TestCase):
         self.assertEqual(round_sig(Fraction('9.995e-3'), 3), (100, -2))       # a midpoint, rounded away from zero
         self.assertEqual(round_sig(Fraction('1.0001e-2'), 3), (100, -2))
         self.assertEqual(round_sig(Fraction(1), 10), (10 ** 9, 0))
+        self.assertEqual(round_sig(Fraction(1, 3) + Fraction(1, 2 ** 20000), 5), (33333, -1))   # beyond 4300 digits
+        self.assertEqual(round_sig(Fraction(10 ** 5000 + 1, 3), 3), (333, 4999))
 
     def test_parse_weight(self):
         self.assertEqual(parse_weight('2.369268851e-01', 10), ((2369268851, -1), Fraction(2369268851, 10 ** 10)))
@@ -212,6 +214,12 @@ class WeightOracleSelfTest(unittest.TestCase):
         self.assertTrue(check_weight(5, 0, 0, 0, '2.369268852e-01', '4.39e-11', 10)[0])   # wrong last digit
         self.assertTrue(check_weight(5, 0, 0, 0, '2.369268851e-01', '1e-13', 10)[0])      # radius too small
         self.assertEqual(check_weight(4, Fraction(7, 3), Fraction(-1, 4), 0, '1.000000000e+00', '1', 10), ([], True))
+        # correct -w lines: the bracket ends straddle the radius interval; the minimum of w lies near the zero; the
+        # first bracket ends at 1; Chebyshev T, where every zero is a stationary point of w
+        self.assertEqual(check_weight(120, 0, 0, 0, '5.110e-04', '2.61e-08', 4), ([], False))
+        self.assertEqual(check_weight(120, 0, 0, 33, '2e-02', '9.25e-05', 1), ([], False))
+        self.assertEqual(check_weight(120, Fraction(-1, 2), Fraction(1, 2), 0, '5e-02', '2.15e-03', 1), ([], False))
+        self.assertEqual(check_weight(30, Fraction(-1, 2), Fraction(-1, 2), 0, '1e-01', '4.72e-03', 1), ([], True))
 
     def test_moments(self):
         exact = moments_exact(0, 6, 3)
@@ -343,7 +351,7 @@ def jacobi_value_and_derivative(n, alpha, beta, x):
 def round_sig(x, d):
     """(m, e) with x ~ m 10^(e-d+1), 10^(d-1) <= m < 10^d, rounded half away from zero (x > 0)."""
     x = Fraction(x)
-    e = len(str(x.numerator)) - len(str(x.denominator))
+    e = ((x.numerator.bit_length() - x.denominator.bit_length()) * 30103) // 100000      # not str(): 4300-digit cap
     while Fraction(10) ** e > x:
         e -= 1
     while Fraction(10) ** (e + 1) <= x:
@@ -380,8 +388,8 @@ def _zero_bracket(n, alpha, beta, l, width):
 
 def check_weight(n, alpha, beta, l, text, radius_text, d, middle=False, cap=6):
     """Verifies 'weight[l] = text  radius <= radius_text' (l = 0 the largest zero; middle: the zero 0 of odd n,
-    alpha = beta).  Returns (failures, inconclusive): inconclusive if mu_0 is not available here or the rounding could
-    not be decided after cap refinements (never a failure)."""
+    alpha = beta).  Returns (failures, inconclusive): inconclusive if mu_0 is not available here, for alpha = beta =
+    -1/2 off the middle, or if the result could not be decided after cap refinements (never a failure)."""
     alpha, beta = Fraction(alpha), Fraction(beta)
     parsed = parse_weight(text, d)
     if parsed is None:
@@ -397,20 +405,37 @@ def check_weight(n, alpha, beta, l, text, radius_text, d, middle=False, cap=6):
         _, dp = jacobi_value_and_derivative(n, alpha, beta, x)
         return [ratio * m / ((1 - x * x) * dp * dp) for m in mu]
 
-    def unanimous(vals):                                       # the rounding and the radius test agree at every end
-        inside = [abs(v - value) <= radius for v in vals]
-        return len({round_sig(v, d) for v in vals}) == 1 and (all(inside) or not any(inside))
+    def unanimous(vals):          # one rounding at every end, and all inside the radius or all outside on one side
+        v0, v1 = min(vals), max(vals)
+        return len({round_sig(v, d) for v in vals}) == 1 and (value - radius <= v0 and v1 <= value + radius
+                                                              or v1 < value - radius or v0 > value + radius)
+
+    A1, B1, Q1 = common(alpha + 1, beta + 1)                   # P_n' = (n+s+1)/2 P_{n-1}^(alpha+1,beta+1)
+
+    def slope(x):                                              # g = (1 - x^2) P'^2 has g' = 2 P' slope(x) by the ODE
+        p, dp = jacobi_value_and_derivative(n, alpha, beta, x)
+        return ((alpha + beta + 1) * x + alpha - beta) * dp - n * (n + alpha + beta + 1) * p
+
+    # w = C_n / g is monotone on [lo, hi] (lo == hi: the zero itself) if -1 < lo, hi < 1, P' has no zero there (Sturm)
+    # and slope(lo), slope(hi) agree in sign: g vanishes at -1, 1 and the n-1 zeros of P', so slope (degree n) has
+    # exactly one zero, a simple one, between consecutive ones.  slope(z) = ((s+1) z + alpha - beta) P'(z) at a zero z
+    # of P_n: for alpha = beta = -1/2 it vanishes at every zero, so no bracket around an (irrational) zero is decided.
+    def monotone(lo, hi):
+        return lo == hi or (-1 < lo and hi < 1 and slope(lo) * slope(hi) > 0 and
+                            count_at_least(n - 1, A1, B1, Q1, lo) == count_above(n - 1, A1, B1, Q1, hi))
 
     if middle:
         values = weights_at(Fraction(0))                       # w is even at 0: evaluate there, not on a bracket
+    elif alpha == beta == Fraction(-1, 2):                     # w is stationary at every zero: not decided here
+        return [], True
     else:
-        stationary = (beta - alpha) / (alpha + beta + 1) if alpha + beta + 1 != 0 else None
         width = Fraction(1, 2 ** (4 * d + 8))
         for _ in range(cap):
             lo, hi = _zero_bracket(n, alpha, beta, l, width)
-            values = weights_at(lo) + weights_at(hi)
-            if (stationary is None or not lo <= stationary <= hi) and unanimous(values):
-                break
+            if monotone(lo, hi):
+                values = weights_at(lo) + weights_at(hi)
+                if unanimous(values):
+                    break
             width /= 2 ** (4 * d)
         else:
             return [], True
