@@ -5,7 +5,7 @@ With alpha = A/Q, beta = B/Q and x = u/v the integer sequence T_0..T_n below equ
 integers, so the sign changes of T_0..T_n count the zeros of P_n above x, and T_n = 0 means x is a zero.
 """
 from fractions import Fraction
-from math import comb, factorial, lcm
+from math import comb, factorial, isqrt, lcm
 import re
 
 
@@ -126,13 +126,15 @@ def check_output(n, alpha, beta, roots, d, expected_indices=None, with_middle=Fa
 # ---------------------------------------------------------------- Gauss-Jacobi weights (-w)
 # Independent of main.cpp: Szego's classical form w = C_n / ((1 - x^2) P_n'(x)^2) with the standard normalisation of
 # P_n (classical recurrence, exact Fractions), exact mu_0 = int (1-x)^a (1+x)^b dx where it is rational or a rational
-# multiple of pi, exact moments, and rounding to d significant digits.
+# multiple of pi or of sqrt(2), exact moments, and rounding to d significant digits.
 
 # pi to 120 decimals; pi - PI120 is in (0, 10^-120)
 PI120 = Fraction('3.14159265358979323846264338327950288419716939937510'
                  '58209749445923078164062862089986280348253421170679'
                  '82148086513282306647')
 PI_BOUNDS = (PI120, PI120 + Fraction(1, 10 ** 120))
+_S2 = isqrt(2 * 10 ** 240)                                        # sqrt(2) in [_S2, _S2 + 1) / 10^120
+SQRT2_BOUNDS = (Fraction(_S2, 10 ** 120), Fraction(_S2 + 1, 10 ** 120))
 WEIGHT_RE = re.compile(r'(\d)(?:\.(\d+))?e([+-])(\d{2,})')
 
 
@@ -155,7 +157,7 @@ def _gamma_half(m):
 
 def mu0_bounds(alpha, beta):
     """(lo, hi) enclosing mu_0 = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2): exact for integer alpha, beta; from
-    PI_BOUNDS for half-integers with alpha + beta an integer; None otherwise."""
+    PI_BOUNDS for two half-integers; from SQRT2_BOUNDS for an integer and a half-integer; None otherwise."""
     alpha, beta = Fraction(alpha), Fraction(beta)
     s = alpha + beta
     if alpha.denominator == 1 and beta.denominator == 1:
@@ -165,6 +167,11 @@ def mu0_bounds(alpha, beta):
         r = Fraction(2) ** int(s + 1) * _gamma_half(int(alpha + Fraction(1, 2))) * _gamma_half(int(beta + Fraction(1, 2)))
         r /= factorial(int(s + 1))
         return r * PI_BOUNDS[0], r * PI_BOUNDS[1]
+    if {alpha.denominator, beta.denominator} == {1, 2}:              # 2^(s+1) = 2^(s+1/2) sqrt(2); sqrt(pi) cancels
+        a, b = (alpha, beta) if alpha.denominator == 1 else (beta, alpha)   # mu_0 is symmetric in alpha, beta
+        r = Fraction(2) ** int(s + Fraction(1, 2)) * factorial(int(a)) * _gamma_half(int(b + Fraction(1, 2)))
+        r /= _gamma_half(int(s + Fraction(3, 2)))                    # Gamma(s + 2) / sqrt(pi), s + 2 = (s + 3/2) + 1/2
+        return r * SQRT2_BOUNDS[0], r * SQRT2_BOUNDS[1]
     return None
 
 

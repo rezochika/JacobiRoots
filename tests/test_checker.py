@@ -3,7 +3,7 @@ from fractions import Fraction
 
 from tests.jacobi_check import parse_rational, common, count_above, is_zero, round_away, check_root, check_output
 from tests.jacobi_check import (szego_ratio, mu0_bounds, round_sig, parse_weight, check_weight, moments_exact,
-                                normalized_moments, check_moments, full_rule, PI120)
+                                normalized_moments, check_moments, full_rule, PI120, SQRT2_BOUNDS)
 
 
 class CheckerSelfTest(unittest.TestCase):
@@ -105,6 +105,9 @@ class WeightOracleSelfTest(unittest.TestCase):
         self.assertEqual(mu0_bounds(0, 6), (Fraction(128, 7), Fraction(128, 7)))
         lo, hi = mu0_bounds(Fraction(1, 2), Fraction(3, 2))                   # pi / 2
         self.assertTrue(lo < hi and lo == PI120 / 2)
+        lo, hi = mu0_bounds(0, Fraction(-1, 2))                               # 2 sqrt(2)
+        self.assertTrue(lo < hi and lo == 2 * SQRT2_BOUNDS[0])
+        self.assertEqual(mu0_bounds(Fraction(5, 2), 1), mu0_bounds(1, Fraction(5, 2)))
         self.assertIsNone(mu0_bounds(Fraction(7, 3), Fraction(-1, 4)))
         self.assertEqual(szego_ratio(3, Fraction(0), Fraction(0)), 1)         # Legendre: C_n = mu_0 = 2
 

@@ -630,6 +630,158 @@ static void printed(const Root& r, const mpz_t X, const mpz_t pw, long D, std::s
     mpq_sub(radius, radius, r.c); mpq_abs(radius, radius); mpq_add(radius, radius, r.rho);
 }
 
+// ---------------------------------------------------------------- quadrature weights (-w)
+// w_k = mu_0 (u_k)_0^2 (Golub-Welsch, u_k the unit eigenvector of J_n), mu_0 = int (1-x)^alpha (1+x)^beta dx
+// = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2), s = alpha + beta.
+// All-roots mode: the classical product form w_k = K / ((1 - x_k^2) prod_{j!=k} (x_k - x_j)^2), K = (2n+s+1) mu_0
+// prod_{i=1..n} b_i^2, over the certified enclosures of all n zeros; computed as K' / ((1 - x_k^2) prod (2(x_k - x_j))^2)
+// with K' = K 4^(n-1), which stays in range.  Single-root mode (-k): with the certificate's vector v (v_0 = 1) and a
+// proven gap delta to the other eigenvalues, sigma = rho/delta: |(u_k)_0| in [1/||v|| - sigma, (1/||v|| + sigma) / sqrt(1 - sigma^2)].
+
+// weights, mu_0 and K' are kept within 2^(+-2^24): they are decided on exact rationals of about that many bits
+static const mpfr_exp_t W_EXP_MAX = (mpfr_exp_t)1 << 24;
+static bool exp_capped(mpfr_t x) { return mpfr_zero_p(x) || (mpfr_get_exp(x) <= W_EXP_MAX && mpfr_get_exp(x) >= -W_EXP_MAX); }
+
+struct MpfrVec {                        // MPFR numbers, cleared on destruction
+    std::unique_ptr<mpfr_t[]> v; size_t n = 0;
+    void init(size_t count, mpfr_prec_t p) { clear(); v.reset(new mpfr_t[count]); n = count; for (size_t i = 0; i < n; i++) mpfr_init2(v[i], p); }
+    void clear() { for (size_t i = 0; i < n; i++) mpfr_clear(v[i]); n = 0; v.reset(); }
+    ~MpfrVec() { clear(); }
+    mpfr_ptr operator[](size_t i) { return v[i]; }
+};
+
+// an L >= 0 with |lnGamma(a)| < 2^L for the rational a > 0 (also |a| < 2^L); it only chooses a precision, so it comes
+// from the bit lengths (alpha = 10^400 is inf as a double)
+static long lngamma_log2(const mpq_t a) {
+    long e = (long)mpz_sizeinbase(mpq_numref(a), 2) - (long)mpz_sizeinbase(mpq_denref(a), 2);   // 2^(e-1) < a < 2^(e+1)
+    long big = std::max(e, 0L) + 1;
+    return big + bitlen(big + 2) + 2 + (e < 0 ? bitlen(2 - e) : 0);
+}
+
+// lnGamma over the enclosure of the rational a > 0, rounded outward into [lo, hi] (at their precision).  lnGamma decreases
+// on (0, x0] and increases on [x0, inf), x0 = 1.4616321449683623... in (1.461632144968362, 1.461632144968363); an
+// enclosure across x0 lies in [1, 2], where |psi| <= gamma < 0.58 (mean value: lower bound) and lnGamma is convex.
+static void lngamma_enclose(const mpq_t a, mpfr_t lo, mpfr_t hi) {
+    mpfr_prec_t p = mpfr_get_prec(lo);
+    mpfr_t al, ah, t, u; mpfr_inits2(p, al, ah, t, u, (mpfr_ptr)0);
+    mpfr_set_q(al, a, MPFR_RNDD); mpfr_set_q(ah, a, MPFR_RNDU);
+    if (mpfr_cmp_d(ah, 1.461632144968362) <= 0) { mpfr_lngamma(lo, ah, MPFR_RNDD); mpfr_lngamma(hi, al, MPFR_RNDU); }
+    else if (mpfr_cmp_d(al, 1.461632144968363) >= 0) { mpfr_lngamma(lo, al, MPFR_RNDD); mpfr_lngamma(hi, ah, MPFR_RNDU); }
+    else {
+        mpfr_lngamma(t, al, MPFR_RNDD); mpfr_lngamma(u, ah, MPFR_RNDD); mpfr_min(lo, t, u, MPFR_RNDD);
+        mpfr_sub(t, ah, al, MPFR_RNDU); mpfr_mul_d(t, t, 0.58, MPFR_RNDU); mpfr_sub(lo, lo, t, MPFR_RNDD);
+        mpfr_lngamma(t, al, MPFR_RNDU); mpfr_lngamma(u, ah, MPFR_RNDU); mpfr_max(hi, t, u, MPFR_RNDU);
+    }
+    mpfr_clears(al, ah, t, u, (mpfr_ptr)0);
+}
+
+// precision of mu_0 and K: the weights' bits, the ladder's 448 = 64 + 128 + 256, and the size of the cancelling terms
+static mpfr_prec_t mu0_prec(long n, long digits, const mpq_t alpha, const mpq_t beta) {
+    mpq_t a, one; mpq_inits(a, one, NULL); mpq_set_ui(one, 1, 1);
+    long L = 0;
+    mpq_add(a, alpha, one); L = std::max(L, lngamma_log2(a));
+    mpq_add(a, beta, one); L = std::max(L, lngamma_log2(a));
+    mpq_add(a, alpha, beta); mpq_add(a, a, one); mpq_add(a, a, one); L = std::max(L, lngamma_log2(a));      // s + 2
+    mpq_sub(a, a, one); if (mpq_sgn(a) != 0) { mpq_abs(a, a); L = std::max(L, lngamma_log2(a)); }          // |s + 1|
+    mpq_clears(a, one, NULL);
+    return (mpfr_prec_t)(std::ceil((double)digits * 3.3219280948873626) + 8 + 448 + bitlen(n) + L + 64);
+}
+
+// mu_0 in [lo, hi] (at their precision) through ln mu_0 = (s+1) ln 2 + lnGamma(alpha+1) + lnGamma(beta+1) - lnGamma(s+2);
+// false if it is out of range (MPFR's, or beyond 2^(+-2^24))
+static bool mu0_enclose(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
+    mpfr_prec_t p = mpfr_get_prec(lo);
+    mpq_t a, s1; mpq_inits(a, s1, NULL);
+    mpfr_t l, h, gl, gh, ll, lh, tl, th; mpfr_inits2(p, l, h, gl, gh, ll, lh, tl, th, (mpfr_ptr)0);
+    mpfr_clear_flags();
+    mpq_add(s1, alpha, beta); mpq_set_ui(a, 1, 1); mpq_add(s1, s1, a);                         // s + 1
+    mpfr_const_log2(ll, MPFR_RNDD); mpfr_const_log2(lh, MPFR_RNDU);                           // (s+1) ln 2, sign-aware
+    mpfr_set_q(tl, s1, MPFR_RNDD); mpfr_set_q(th, s1, MPFR_RNDU);
+    if (mpfr_sgn(tl) >= 0)      { mpfr_mul(l, tl, ll, MPFR_RNDD); mpfr_mul(h, th, lh, MPFR_RNDU); }
+    else if (mpfr_sgn(th) <= 0) { mpfr_mul(l, tl, lh, MPFR_RNDD); mpfr_mul(h, th, ll, MPFR_RNDU); }
+    else                        { mpfr_mul(l, tl, lh, MPFR_RNDD); mpfr_mul(h, th, lh, MPFR_RNDU); }
+    for (int i = 0; i < 3; i++) {                                    // + lnGamma(alpha+1) + lnGamma(beta+1) - lnGamma(s+2)
+        mpq_set_ui(a, 1, 1); mpq_add(a, a, i == 0 ? alpha : i == 1 ? beta : s1);
+        lngamma_enclose(a, gl, gh);
+        if (i < 2) { mpfr_add(l, l, gl, MPFR_RNDD); mpfr_add(h, h, gh, MPFR_RNDU); }
+        else       { mpfr_sub(l, l, gh, MPFR_RNDD); mpfr_sub(h, h, gl, MPFR_RNDU); }
+    }
+    mpfr_exp(lo, l, MPFR_RNDD); mpfr_exp(hi, h, MPFR_RNDU);
+    bool ok = !mpfr_overflow_p() && !mpfr_underflow_p() && !mpfr_nanflag_p() && mpfr_sgn(lo) > 0 && mpfr_number_p(hi)
+              && exp_capped(lo) && exp_capped(hi);
+    mpfr_clears(l, h, gl, gh, ll, lh, tl, th, (mpfr_ptr)0); mpq_clears(a, s1, NULL);
+    return ok;
+}
+
+// mu_0 in closed form when 2 alpha and 2 beta are integers, both at most 2^16 (Legendre, Chebyshev, Gegenbauer with
+// integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi), so mu_0
+// is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a half-integer
+// exponent).  R is exact; R and the constant are rounded outward into [lo, hi] (at their precision).  MPFR's lnGamma
+// would cost a one-time setup that grows steeply with the precision (about 40 s at 34,000 bits).  False if not applicable.
+static bool mu0_exact(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
+    const unsigned long LIM = 1UL << 16;
+    unsigned long twice[2];                                          // 2 alpha + 2, 2 beta + 2: 2 Gamma arguments
+    for (int i = 0; i < 2; i++) {
+        mpq_srcptr v = i == 0 ? alpha : beta;
+        bool half = mpz_cmp_ui(mpq_denref(v), 2) == 0;
+        if ((!half && mpz_cmp_ui(mpq_denref(v), 1) != 0) || mpz_cmp_ui(mpq_numref(v), half ? 2 * LIM : LIM) > 0) return false;
+        twice[i] = (unsigned long)(mpz_get_si(mpq_numref(v)) * (half ? 1 : 2) + 2);   // alpha > -1: numerator >= -1, so >= 1
+    }
+    mpz_t num, den, f; mpz_inits(num, den, f, NULL);
+    mpz_set_ui(num, 1); mpz_set_ui(den, 1);
+    int halves = 0;                                                  // sqrt(pi) factors in the numerator minus the denominator
+    auto gamma_half = [&](unsigned long t, mpz_t into_num, mpz_t into_den) {   // Gamma(t/2) / sqrt(pi)^(t odd)
+        if (t % 2 == 0) { mpz_fac_ui(f, t / 2 - 1); mpz_mul(into_num, into_num, f); return 0; }
+        unsigned long j = (t - 1) / 2;                               // Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi)
+        mpz_fac_ui(f, 2 * j); mpz_mul(into_num, into_num, f);
+        mpz_fac_ui(f, j); mpz_mul(into_den, into_den, f); mpz_mul_2exp(into_den, into_den, 2 * j);
+        return 1;
+    };
+    halves += gamma_half(twice[0], num, den);                        // Gamma(alpha + 1)
+    halves += gamma_half(twice[1], num, den);                        // Gamma(beta + 1)
+    halves -= gamma_half(twice[0] + twice[1], den, num);             // / Gamma(s + 2), 2(s + 2) = 2 alpha + 2 beta + 4
+    unsigned long two_s1 = twice[0] + twice[1] - 2;                  // 2 (s + 1) >= 0
+    mpz_mul_2exp(num, num, two_s1 / 2);                              // 2^(s+1) = 2^floor(s+1) (* sqrt(2) if s + 1 is a half)
+    mpq_t R; mpq_init(R); mpz_set(mpq_numref(R), num); mpz_set(mpq_denref(R), den); mpq_canonicalize(R);
+    mpfr_t c; mpfr_init2(c, mpfr_get_prec(lo));
+    mpfr_set_q(lo, R, MPFR_RNDD); mpfr_set_q(hi, R, MPFR_RNDU);
+    if (halves == 2) { mpfr_const_pi(c, MPFR_RNDD); mpfr_mul(lo, lo, c, MPFR_RNDD); mpfr_const_pi(c, MPFR_RNDU); mpfr_mul(hi, hi, c, MPFR_RNDU); }
+    if (two_s1 % 2) { mpfr_sqrt_ui(c, 2, MPFR_RNDD); mpfr_mul(lo, lo, c, MPFR_RNDD); mpfr_sqrt_ui(c, 2, MPFR_RNDU); mpfr_mul(hi, hi, c, MPFR_RNDU); }
+    mpfr_clear(c); mpq_clear(R); mpz_clears(num, den, f, NULL);
+    return true;
+}
+
+// K' = (2n+s+1) mu_0 prod_{i=1..n} (4 b_i^2) / 4 in [lo, hi] (at their precision), mu_0 in [ml, mh]; false if out of range
+static bool kprime_enclose(const Coeffs& co, const mpq_t alpha, const mpq_t beta, mpfr_t ml, mpfr_t mh, mpfr_t lo, mpfr_t hi) {
+    long n = co.n; mpfr_prec_t p = mpfr_get_prec(lo);
+    mpz_t num, den; mpz_inits(num, den, NULL); mpq_t c, t; mpq_inits(c, t, NULL);
+    mpfr_t tl, th; mpfr_inits2(p, tl, th, (mpfr_ptr)0);
+    mpfr_clear_flags();
+    mpq_add(c, alpha, beta); mpq_set_si(t, 2 * n + 1, 1); mpq_add(c, c, t);                    // 2n + s + 1 > 0
+    mpfr_set_q(lo, c, MPFR_RNDD); mpfr_set_q(hi, c, MPFR_RNDU);
+    mpfr_mul(lo, lo, ml, MPFR_RNDD); mpfr_mul(hi, hi, mh, MPFR_RNDU);
+    for (long i = 1; i <= n; i++) {
+        co.offdiag2(i, num, den); mpz_mul_2exp(num, num, 2);                                    // 4 b_i^2 = num/den
+        mpfr_set_z(tl, num, MPFR_RNDD); mpfr_div_z(tl, tl, den, MPFR_RNDD); mpfr_mul(lo, lo, tl, MPFR_RNDD);
+        mpfr_set_z(th, num, MPFR_RNDU); mpfr_div_z(th, th, den, MPFR_RNDU); mpfr_mul(hi, hi, th, MPFR_RNDU);
+    }
+    mpfr_div_2ui(lo, lo, 2, MPFR_RNDD); mpfr_div_2ui(hi, hi, 2, MPFR_RNDU);
+    bool ok = !mpfr_overflow_p() && !mpfr_underflow_p() && !mpfr_nanflag_p() && mpfr_sgn(lo) > 0 && mpfr_number_p(hi)
+              && exp_capped(lo) && exp_capped(hi);
+    mpfr_clears(tl, th, (mpfr_ptr)0); mpq_clears(c, t, NULL); mpz_clears(num, den, NULL);
+    return ok;
+}
+
+// 1 - x_0 >= Lp = 2(alpha+1) / (n(n+s+1)) and 1 + x_{n-1} >= Lm = 2(beta+1) / (n(n+s+1)), from sum_j 1/(1 - x_j) =
+// P_n'(1)/P_n(1) = n(n+s+1) / (2(alpha+1)) with positive terms (and the mirror identity at -1)
+static void endpoint_bounds(long n, const mpq_t alpha, const mpq_t beta, mpq_t Lp, mpq_t Lm) {
+    mpq_t d, one; mpq_inits(d, one, NULL); mpq_set_ui(one, 1, 1);
+    mpq_add(d, alpha, beta); mpq_add(d, d, one); mpq_set_si(Lp, n, 1); mpq_add(d, d, Lp); mpq_mul(d, d, Lp);   // n(n+s+1)
+    mpq_add(Lp, alpha, one); mpq_mul_2exp(Lp, Lp, 1); mpq_div(Lp, Lp, d);
+    mpq_add(Lm, beta, one); mpq_mul_2exp(Lm, Lm, 1); mpq_div(Lm, Lm, d);
+    mpq_clears(d, one, NULL);
+}
+
 // ---------------------------------------------------------------- files, messages, memory, command line
 #ifdef _WIN32                           // arguments and file names are UTF-8; Windows APIs get UTF-16
 static std::wstring wide(const char* s, UINT cp = CP_UTF8) {
@@ -805,18 +957,19 @@ static bool parse_rational(const char* str, mpq_t a) {
 }
 
 static int usage(const char* prog) {
-    errorf("usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-o FILE]\n", prog);
+    errorf("usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]\n", prog);
     return 2;
 }
 
 // ---------------------------------------------------------------- main
 static int run(int argc, char** argv) {
-    long n = 100, k = -1, digits = 100, Bopt = 0; bool quiet = false; const char* outfile = NULL;
+    long n = 100, k = -1, digits = 100, Bopt = 0; bool quiet = false, want_w = false; const char* outfile = NULL;
     const char* astr = "0"; const char* bstr = NULL;
     const long N_MAX = LONG_MAX / 4, D_MAX = 100000000, B_MAX = 400000000;   // keeps 2n+1, precisions, 2B in range
     for (int i = 1; i < argc; i++) {
         const char* opt = argv[i];
         if (!strcmp(opt, "-q")) { quiet = true; continue; }
+        if (!strcmp(opt, "-w")) { want_w = true; continue; }
         if (i + 1 >= argc) return usage(argv[0]);
         const char* val = argv[++i];
         if      (!strcmp(opt, "-n")) { if (!get_long(opt, val, 2, N_MAX, &n)) return 2; }
@@ -854,6 +1007,20 @@ static int run(int argc, char** argv) {
         else if (!valid_file_name(outfile)) why = "invalid file name";
         else if (!is_dir_utf8(parent_dir(outfile).c_str())) why = "no such directory";
         if (why) { errorf("cannot write %s: %s\n", outfile, why); mpq_clears(aq, bq, NULL); return 2; }
+    }
+    // -w: mu_0 (and in all-roots mode K') up front, in MPFR's widest exponent range; refused if out of range
+    MpfrVec wc;                                                      // mu_0 in [wc[0], wc[1]], K' in [wc[2], wc[3]]
+    mpq_t Lp, Lm; mpq_inits(Lp, Lm, NULL);                           // 1 - x_0 >= Lp, 1 + x_{n-1} >= Lm
+    if (want_w) {
+        mpfr_set_emax(mpfr_get_emax_max()); mpfr_set_emin(mpfr_get_emin_min());
+        wc.init(4, mu0_prec(n, digits, aq, bq));
+        bool inrange = (mu0_exact(aq, bq, wc[0], wc[1]) || mu0_enclose(aq, bq, wc[0], wc[1]))
+                       && (k >= 0 || kprime_enclose(co, aq, bq, wc[0], wc[1], wc[2], wc[3]));
+        endpoint_bounds(n, aq, bq, Lp, Lm);
+        if (!inrange) {
+            errorf("-w: the weights are out of range for these parameters\n");
+            mpq_clears(aq, bq, Lp, Lm, NULL); return 2;
+        }
     }
     auto canon = [](const mpq_t v) {
         std::string s(mpz_sizeinbase(mpq_numref(v), 10) + mpz_sizeinbase(mpq_denref(v), 10) + 3, '\0');
@@ -1029,7 +1196,7 @@ static int run(int argc, char** argv) {
                 *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert, status);
     if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
     for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
-    mpq_clears(x, y, rad, rmax, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, NULL);
+    mpq_clears(x, y, rad, rmax, Lp, Lm, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, NULL);
     return rc;
 }
 
