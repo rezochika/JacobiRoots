@@ -20,6 +20,66 @@ def values(rows):
     return [row[1] for row in rows]
 
 
+class KnownValues(unittest.TestCase):
+    def test_legendre_n5(self):
+        rc, _, _, roots, weights, summary, status = run_w('-n', '5', '-d', '10', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertEqual(values(weights), ['2.369268851e-01', '4.786286705e-01', '5.688888889e-01'])
+        self.assertEqual(weights[0][2], '4.39e-11')
+        self.assertEqual(roots[-1], (2, '0.0000000000', '0.00e+00'))           # the exact middle node
+        self.assertEqual((summary['roots'], summary['weights']), ('3', '3'))
+
+    def test_exact_weights_one_and_four(self):
+        # Legendre n = 2: w = 1 sits on a decade boundary; (0, 6), n = 2: nodes 13/15, 1/3, weights 100/7, 4
+        self.assertEqual(values(run_w('-n', '2', '-d', '10', '-w')[4]), ['1.000000000e+00'])
+        rc, _, _, roots, weights, _, _ = run_w('-n', '2', '-a', '0', '-b', '6', '-d', '10', '-w')
+        self.assertEqual(rc, 0)
+        self.assertEqual(values(roots), ['0.8666666667', '0.3333333333'])
+        self.assertEqual(values(weights), ['1.428571429e+01', '4.000000000e+00'])
+
+    def test_legendre_n3_rational_weights(self):
+        self.assertEqual(values(run_w('-n', '3', '-d', '12', '-w')[4]), ['5.55555555556e-01', '8.88888888889e-01'])
+
+    def test_chebyshev_t_weights_are_pi_over_n(self):
+        self.assertEqual(values(run_w('-n', '4', '-a', '-1/2', '-d', '15', '-w')[4]), ['7.85398163397448e-01'] * 2)
+
+    def test_one_digit_format(self):
+        self.assertEqual(values(run_w('-n', '5', '-d', '1', '-w')[4]), ['2e-01', '5e-01', '6e-01'])
+
+    def test_three_digit_exponents(self):
+        weights = run_w('-n', '200', '-a', '200', '-d', '10', '-w')[4]
+        self.assertEqual(weights[0][1], '8.391279827e-115')
+        self.assertTrue(any(w[1].endswith('e-99') for w in weights))
+        weights = run_w('-n', '10', '-a', '400', '-b', '0', '-d', '10', '-w')[4]
+        self.assertTrue(all(re.search(r'e\+1\d\d$', w[1]) for w in weights))
+
+
+class Oracles(unittest.TestCase):
+    # integer, half-integer (mu_0 a rational multiple of pi) and general pairs; odd and even n
+    CASES = [(5, '0', '0'), (6, '0', '0'), (7, '1/2', '1/2'), (4, '-1/2', '-1/2'), (5, '1/2', '3/2'), (6, '-1/2', '5/2'),
+             (5, '3', '1'), (4, '0', '6'), (6, '7/3', '-1/4'), (5, '-99/100', '1/2'), (7, '2', '2'), (8, '3/2', '3/2'),
+             (5, '0', '-1/2'), (4, '5/2', '1')]
+
+    def test_weights_against_szego_and_moments(self):
+        decided = 0
+        for n, a, b in self.CASES:
+            for d in (10, 30):
+                with self.subTest(n=n, a=a, b=b, d=d):
+                    alpha, beta = Fraction(a), Fraction(b)
+                    sym = alpha == beta
+                    rc, _, _, roots, weights, _, status = run_w('-n', n, '-a', a, '-b', b, '-d', d, '-w')
+                    self.assertEqual(rc, 0, status)
+                    middle = sym and n % 2 == 1
+                    self.assertEqual(check_output(n, alpha, beta, roots, d, with_middle=middle), [])
+                    self.assertEqual([w[0] for w in weights], [r[0] for r in roots])
+                    for (l, text, radius), is_middle in zip(weights, [False] * (len(weights) - middle) + [True] * middle):
+                        fails, inconclusive = check_weight(n, alpha, beta, l, text, radius, d, middle=is_middle)
+                        self.assertEqual(fails, [])
+                        decided += not inconclusive
+                    self.assertEqual(check_moments(full_rule(roots, weights, sym), alpha, beta, n), [])
+        self.assertGreaterEqual(decided, 92)              # of the 98 with a known mu_0 (Chebyshev T's 4: never decided)
+
+
 class Behaviour(unittest.TestCase):
     def test_out_of_range_is_refused(self):
         refused = (2, '', '-w: the weights are out of range for these parameters\n')
@@ -38,6 +98,54 @@ class Behaviour(unittest.TestCase):
             with self.subTest(args=args):
                 rc, so, _ = run('-n', '2', *args, '-d', '10000', '-w', '-q', timeout=20)
                 self.assertEqual(rc, 0, so)
+
+    def test_quiet_prints_the_summary_fields_only(self):
+        rc, so, _ = run('-n', '5', '-d', '10', '-w', '-q')
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(so.splitlines()), 1)
+        self.assertIn(' weights=3 max_weight_relradius<=', so)
+
+    def test_o_file_has_five_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / 'w.txt'
+            rc, _, _ = run('-n', '5', '-d', '10', '-w', '-o', str(out))
+            self.assertEqual(rc, 0)
+            lines = out.read_text(encoding='utf-8').splitlines()
+            self.assertEqual([line.split()[0] for line in lines], ['0', '1', '2'])
+            self.assertRegex(lines[0], r'^0 0\.\d{15} \S+ 2\.\d{14}e-01 \S+$')
+            self.assertRegex(lines[2], r'^2 0\.0{15} 0\.00e\+00 5\.\d{14}e-01 \S+$')
+
+    def test_weights_not_certified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / 'w.txt'
+            rc, so, se, roots, weights, _, status = run_w('-n', '50', '-d', '30', '-B', '115', '-w', '-o', str(out))
+            self.assertEqual((rc, status), (1, 'WEIGHTS_NOT_CERTIFIED'))
+            self.assertFalse(out.exists())
+        self.assertEqual(len(weights), len(roots))
+        self.assertRegex(se, r'weight\[\d+\]: the certified enclosure \(relative radius \S+\) does not fix significant digit 30')
+
+    def test_undecided_digits_also_list_weights(self):
+        rc, _, se, _, _, _, status = run_w('-n', '50', '-d', '30', '-B', '100', '-w')
+        self.assertEqual((rc, status), (1, 'DIGITS_NOT_CERTIFIED'))
+        self.assertIn('does not fix decimal 30', se)
+        self.assertIn('does not fix significant digit 30', se)
+
+    def test_unproven_indices_print_no_weights(self):
+        rc, so, se, _, weights, summary, status = run_w('-n', '4', '-d', '5', '-k', '0', '-B', '1', '-w')
+        self.assertEqual((rc, status), (1, 'BRUNS_AND_STURM_FAILED'))
+        self.assertEqual(weights, [])
+        self.assertIn('weights not computed: the root indices are not proven', se)
+        self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('0', 'inf'))
+
+    def test_huge_equal_parameters(self):
+        rc, _, _, _, weights, _, status = run_w('-n', '10', '-a', '1' + '0' * 20, '-d', '20', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertEqual(weights[0][1], '7.6404328552326206330e-16')
+
+    def test_huge_weights_below_the_cap(self):
+        rc, _, _, _, weights, _, status = run_w('-n', '2', '-a', '1000000', '-b', '0', '-d', '10', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertEqual(weights[0][1], '2.899842673e+301023')
 
 
 if __name__ == '__main__':

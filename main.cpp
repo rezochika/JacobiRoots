@@ -639,6 +639,10 @@ static void printed(const Root& r, const mpz_t X, const mpz_t pw, long D, std::s
 // prod_{i=1..n} b_i^2, over the certified enclosures of all n zeros; computed as K' / ((1 - x_k^2) prod (2(x_k - x_j))^2)
 // with K' = K 4^(n-1), which stays in range.  Single-root mode (-k): with the certificate's vector v (v_0 = 1) and a
 // proven gap delta to the other eigenvalues, sigma = rho/delta: |(u_k)_0| in [1/||v|| - sigma, (1/||v|| + sigma) / sqrt(1 - sigma^2)].
+enum { WT_OK = 0, WT_EDGE, WT_WIDE, WT_RANGE, WT_GAP, WT_VECTOR };
+static const char* const weight_why[] = {
+    "", "the enclosure of its zero reaches -1 or 1", "the enclosures of the zeros are too wide",
+    "out of the exponent range 2^(+-2^24)", "no gap to the other zeros proven", "rho/delta >= 1/||v||: the eigenvector bound is void" };
 
 // weights, mu_0 and K' are kept within 2^(+-2^24): they are decided on exact rationals of about that many bits
 static const mpfr_exp_t W_EXP_MAX = (mpfr_exp_t)1 << 24;
@@ -782,6 +786,120 @@ static void endpoint_bounds(long n, const mpq_t alpha, const mpq_t beta, mpq_t L
     mpq_add(Lp, alpha, one); mpq_mul_2exp(Lp, Lp, 1); mpq_div(Lp, Lp, d);
     mpq_add(Lm, beta, one); mpq_mul_2exp(Lm, Lm, 1); mpq_div(Lm, Lm, d);
     mpq_clears(d, one, NULL);
+}
+
+// All-roots weight at position p of the n zeros in decreasing order (symmetric: the positive zeros, 0 for odd n, the
+// mirror images): zc the exact dyadic centers (precision pd), zr the radii rounded up.  Each difference and 1 -+ x is
+// formed exactly at precision pd and rounded outward once to pw (no cancellation near +-1); 1 - x_0 >= Lp and
+// 1 + x_{n-1} >= Lm.  Sets [wl, wh], the sensitivity S = sum_j 1/|x_p - x_j| + 2|x_p|/(1 - x_p^2) (an estimate) and
+// *edge (the enclosure reaches -1 or 1); returns WT_OK or why there is no positive enclosure.
+static int weight_product(long p, long n, mpfr_t* zc, mpfr_t* zr, mpfr_t Kl, mpfr_t Kh, const mpq_t Lp, const mpq_t Lm,
+                          mpfr_prec_t pd, mpfr_prec_t pw, mpfr_t wl, mpfr_t wh, mpfr_t S, bool* edge) {
+    mpfr_t d, rs, t, fl, fh, ol, oh, Pl, Ph, u;
+    mpfr_init2(d, pd); mpfr_inits2(64, rs, t, (mpfr_ptr)0); mpfr_inits2(pw, fl, fh, ol, oh, Pl, Ph, u, (mpfr_ptr)0);
+    int why = WT_OK; *edge = false;
+    mpfr_clear_flags();
+    mpfr_set_ui(Pl, 1, MPFR_RNDN); mpfr_set_ui(Ph, 1, MPFR_RNDN); mpfr_set_ui(S, 0, MPFR_RNDN);
+    for (long j = 0; j < n; j++) {
+        if (j == p) continue;
+        mpfr_sub(d, zc[p], zc[j], MPFR_RNDN); mpfr_abs(d, d, MPFR_RNDN);                         // exact
+        mpfr_add(rs, zr[p], zr[j], MPFR_RNDU);
+        mpfr_sub(fl, d, rs, MPFR_RNDD); mpfr_add(fh, d, rs, MPFR_RNDU);
+        if (mpfr_sgn(fl) <= 0) { why = WT_WIDE; break; }
+        mpfr_mul(Pl, Pl, fl, MPFR_RNDD); mpfr_mul(Ph, Ph, fh, MPFR_RNDU);                        // prod |x_p - x_j|
+        mpfr_ui_div(t, 1, d, MPFR_RNDN); mpfr_add(S, S, t, MPFR_RNDN);
+    }
+    if (why == WT_OK) {
+        mpfr_mul_2ui(Pl, Pl, (unsigned long)(n - 1), MPFR_RNDD); mpfr_mul_2ui(Ph, Ph, (unsigned long)(n - 1), MPFR_RNDU);
+        mpfr_sqr(Pl, Pl, MPFR_RNDD); mpfr_sqr(Ph, Ph, MPFR_RNDU);                                // prod (2(x_p - x_j))^2
+        mpfr_ui_sub(d, 1, zc[p], MPFR_RNDN); mpfr_set(t, d, MPFR_RNDN);                         // 1 - c, exact (t: 64 bits)
+        mpfr_sub(fl, d, zr[p], MPFR_RNDD); mpfr_add(fh, d, zr[p], MPFR_RNDU);
+        if (mpfr_sgn(fl) <= 0) *edge = true;
+        if (p == 0) { mpfr_set_q(u, Lp, MPFR_RNDD); mpfr_max(fl, fl, u, MPFR_RNDD); }
+        mpfr_add_ui(d, zc[p], 1, MPFR_RNDN); mpfr_mul(t, t, d, MPFR_RNDN);                     // 1 + c, exact; t = 1 - c^2
+        mpfr_sub(ol, d, zr[p], MPFR_RNDD); mpfr_add(oh, d, zr[p], MPFR_RNDU);
+        if (mpfr_sgn(ol) <= 0) *edge = true;
+        if (p == n - 1) { mpfr_set_q(u, Lm, MPFR_RNDD); mpfr_max(ol, ol, u, MPFR_RNDD); }
+        if (mpfr_sgn(fl) <= 0 || mpfr_sgn(ol) <= 0) why = WT_EDGE;
+        else {
+            mpfr_mul(ol, ol, fl, MPFR_RNDD); mpfr_mul(oh, oh, fh, MPFR_RNDU);                  // 1 - x^2 in [ol, oh]
+            if (mpfr_sgn(t) > 0) {                                                               // S += 2|c| / (1 - c^2)
+                mpfr_abs(rs, zc[p], MPFR_RNDN); mpfr_mul_2ui(rs, rs, 1, MPFR_RNDN); mpfr_div(rs, rs, t, MPFR_RNDN);
+                mpfr_add(S, S, rs, MPFR_RNDN);
+            } else mpfr_set_inf(S, 1);
+            mpfr_mul(u, oh, Ph, MPFR_RNDU); mpfr_div(wl, Kl, u, MPFR_RNDD);
+            mpfr_mul(u, ol, Pl, MPFR_RNDD); mpfr_div(wh, Kh, u, MPFR_RNDU);
+        }
+    }
+    if (why == WT_OK && (mpfr_overflow_p() || mpfr_underflow_p() || mpfr_nanflag_p() || mpfr_sgn(wl) <= 0 || !mpfr_number_p(wh)
+                         || !exp_capped(wl) || !exp_capped(wh)))
+        why = WT_RANGE;
+    mpfr_clear(d); mpfr_clears(rs, t, fl, fh, ol, oh, Pl, Ph, u, (mpfr_ptr)0);
+    return why;
+}
+
+// x > 0 rounded half away from zero to d significant digits: m 10^(e-d+1), 10^(d-1) <= m < 10^d.  e = floor(log10 x) is
+// estimated from the bit lengths and corrected by exact comparisons; m = 10^d carries into the next decade.
+static void round_sig(const mpq_t x, long d, mpz_t m, long* e) {
+    long b = (long)mpz_sizeinbase(mpq_numref(x), 2) - (long)mpz_sizeinbase(mpq_denref(x), 2);   // 2^(b-1) < x < 2^(b+1)
+    long ee = (long)std::floor((double)(b - 1) * 0.30102999566398120);
+    mpz_t p, q, t; mpz_inits(p, q, t, NULL);
+    auto scaled = [&](long sh) {                                     // p / q = x 10^sh
+        mpz_set(p, mpq_numref(x)); mpz_set(q, mpq_denref(x));
+        if (sh >= 0) { mpz_ui_pow_ui(t, 10, (unsigned long)sh); mpz_mul(p, p, t); }
+        else         { mpz_ui_pow_ui(t, 10, (unsigned long)-sh); mpz_mul(q, q, t); }
+    };
+    for (;;) { scaled(-ee); if (mpz_cmp(p, q) >= 0) break; ee--; }          // x >= 10^ee
+    for (;;) { scaled(-ee - 1); if (mpz_cmp(p, q) < 0) break; ee++; }       // x < 10^(ee+1)
+    scaled(d - 1 - ee);                                                     // m = floor(x 10^(d-1-ee) + 1/2)
+    mpz_mul_2exp(p, p, 1); mpz_add(p, p, q); mpz_mul_2exp(q, q, 1); mpz_fdiv_q(m, p, q);
+    mpz_ui_pow_ui(t, 10, (unsigned long)d);
+    if (mpz_cmp(m, t) == 0) { mpz_ui_pow_ui(m, 10, (unsigned long)(d - 1)); ee++; }
+    *e = ee;
+    mpz_clears(p, q, t, NULL);
+}
+
+// m 10^(e-d+1) as a rational, and as text "D.DDDe+EE" (d = 1: "De+EE")
+static void sig_value(const mpz_t m, long e, long d, mpq_t W) {
+    long k = e - d + 1; mpz_t t; mpz_init(t); mpz_ui_pow_ui(t, 10, (unsigned long)(k < 0 ? -k : k));
+    mpq_set_z(W, m);
+    if (k >= 0) mpz_mul(mpq_numref(W), mpq_numref(W), t); else mpz_mul(mpq_denref(W), mpq_denref(W), t);
+    mpq_canonicalize(W); mpz_clear(t);
+}
+static std::string sig_string(const mpz_t m, long e, long d) {
+    std::string s(mpz_sizeinbase(m, 10) + 2, '\0'); mpz_get_str(&s[0], 10, m); s.resize(strlen(s.c_str()));
+    if (d > 1) s.insert(1, ".");
+    char buf[32]; snprintf(buf, sizeof buf, "e%c%02ld", e < 0 ? '-' : '+', e < 0 ? -e : e);
+    return s + buf;
+}
+
+struct Weight {                         // enclosure [lo, hi] (exact) or why there is none; printed value m 10^(e-d+1)
+    mpq_t lo, hi; mpz_t m; long e = 0; int why = WT_GAP; bool ok = false;
+    Weight() { mpq_inits(lo, hi, NULL); mpz_init(m); }
+    ~Weight() { mpq_clears(lo, hi, NULL); mpz_clear(m); }
+    Weight(const Weight&) = delete; Weight& operator=(const Weight&) = delete;
+};
+
+// ok if both ends of the enclosure round to the same d significant digits (round_sig is monotone); otherwise the
+// printed value is the midpoint rounded
+static void decide_weight(Weight& w, long d) {
+    w.ok = false;
+    if (w.why != WT_OK) return;
+    mpz_t m2; mpz_init(m2); long e2;
+    round_sig(w.lo, d, w.m, &w.e); round_sig(w.hi, d, m2, &e2);
+    w.ok = w.e == e2 && mpz_cmp(w.m, m2) == 0;
+    if (!w.ok) { mpq_t mid; mpq_init(mid); mpq_add(mid, w.lo, w.hi); mpq_div_2exp(mid, mid, 1); round_sig(mid, d, w.m, &w.e); mpq_clear(mid); }
+    mpz_clear(m2);
+}
+
+// the value m 10^(e-d+1) as text and the radius about it: max(|value - lo|, |hi - value|)
+static std::string sig_text(const Weight& w, const mpz_t m, long e, long d, mpq_t radius) {
+    mpq_t W, t; mpq_inits(W, t, NULL);
+    sig_value(m, e, d, W);
+    mpq_sub(t, W, w.lo); mpq_abs(radius, t);
+    mpq_sub(t, w.hi, W); mpq_abs(t, t); if (mpq_cmp(t, radius) > 0) mpq_set(radius, t);
+    mpq_clears(W, t, NULL);
+    return sig_string(m, e, d);
 }
 
 // ---------------------------------------------------------------- files, messages, memory, command line
@@ -1041,7 +1159,7 @@ static int run(int argc, char** argv) {
     // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart; plus the bits that zeros
     // clustered near +-1 need (alpha != beta only)
     mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil((double)digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n))
-                  + (mpfr_prec_t)(sv ? sv->extra : 0);
+                  + (mpfr_prec_t)(sv ? sv->extra : 0) + (want_w && k < 0 ? 2 * bitlen(n) : 0);
     unsigned long B = Bopt > 0 ? (unsigned long)Bopt : (unsigned long)(T + 64);
     std::vector<long> idx;
     if (k >= 0) idx.push_back(k);
@@ -1126,25 +1244,98 @@ static int run(int argc, char** argv) {
         t_cert += secs(t2);
     }
 
+    // -w: the weights once the indices are proven, raising the precision of the zeros while a weight is undecided
+    const long eps_bits = (long)std::ceil((double)digits * 3.3219280948873626) + 8;   // relative half-width that decides
+    const mpfr_prec_t pw0 = (mpfr_prec_t)eps_bits + 2 * bitlen(n) + 32;
+    const bool middle = want_w && k < 0 && co.symmetric && (n & 1);   // the exact zero 0 is printed too
+    const size_t nw = want_w ? cnt + (middle ? 1 : 0) : 0;            // weight i belongs to root line i (middle: m)
+    std::unique_ptr<Weight[]> wts(nw ? new Weight[nw] : nullptr);
+    if (want_w) {
+        auto t3 = Clock::now();
+        if (k < 0) {
+            // the zeros in decreasing order: root j at position j; symmetric: 0 at m (odd n), -x_j at n - 1 - j
+            auto root_at = [&](long q) -> long { return !co.symmetric || q < m ? q : (q == m && (n & 1)) ? -1 : n - 1 - q; };
+            MpfrVec zc, zr, S; std::vector<char> edge(nw);
+            mpfr_prec_t pd = 0;
+            auto weight_pass = [&](mpfr_prec_t pw) {
+                unsigned long Bmax = 0; for (size_t j = 0; j < cnt; j++) Bmax = std::max(Bmax, roots[j].B);
+                pd = (mpfr_prec_t)Bmax + 8;                              // exact dyadic centers and differences
+                zc.init((size_t)n, pd); zr.init((size_t)n, 64); S.init(nw, 64);
+                for (long q = 0; q < n; q++) {
+                    long j = root_at(q);
+                    if (j < 0) { mpfr_set_ui(zc[q], 0, MPFR_RNDN); mpfr_set_ui(zr[q], 0, MPFR_RNDN); continue; }
+                    mpfr_set_q(zc[q], roots[j].c, MPFR_RNDN); if (co.symmetric && q >= m) mpfr_neg(zc[q], zc[q], MPFR_RNDN);
+                    mpfr_set_q(zr[q], roots[j].rho, MPFR_RNDU);
+                }
+                mpfr_t wl, wh; mpfr_inits2(pw, wl, wh, (mpfr_ptr)0);
+                bool all = true;
+                for (size_t i = 0; i < nw; i++) {
+                    bool e; Weight& w = wts[i];
+                    w.why = weight_product((long)i, n, zc.v.get(), zr.v.get(), wc[2], wc[3], Lp, Lm, pd, pw, wl, wh, S[i], &e);
+                    edge[i] = e;
+                    if (w.why == WT_OK) { mpfr_get_q(w.lo, wl); mpfr_get_q(w.hi, wh); }
+                    decide_weight(w, digits); all = all && w.ok;
+                }
+                mpfr_clears(wl, wh, (mpfr_ptr)0);
+                return all;
+            };
+            bool all = complete && weight_pass(pw0);
+        }
+        t_cert += secs(t3);
+    }
+
     bool digits_ok = std::all_of(digit_ok.begin(), digit_ok.end(), [](char c) { return c != 0; });
-    bool ok = (k < 0 ? complete : index_ok) && digits_ok;
-    const char* status = k < 0 ? (!complete ? "NOT_CERTIFIED" : !digits_ok ? "DIGITS_NOT_CERTIFIED" : "COMPLETE_ENCLOSURE")
+    const bool proven = k < 0 ? complete : index_ok;
+    bool weights_ok = !want_w || proven;
+    for (size_t i = 0; i < nw && weights_ok; i++) weights_ok = wts[i].ok;
+    bool ok = proven && digits_ok && weights_ok;
+    const char* status = k < 0 ? (!complete ? "NOT_CERTIFIED" : !digits_ok ? "DIGITS_NOT_CERTIFIED"
+                                  : !weights_ok ? "WEIGHTS_NOT_CERTIFIED" : "COMPLETE_ENCLOSURE")
                                : (!index_ok ? (bruns ? "BRUNS_AND_STURM_FAILED" : "STURM_FAILED")
-                                            : !digits_ok ? "DIGITS_NOT_CERTIFIED" : index_how);
+                                            : !digits_ok ? "DIGITS_NOT_CERTIFIED" : !weights_ok ? "WEIGHTS_NOT_CERTIFIED" : index_how);
     int rc = ok ? 0 : 1;
 
     // output: the printed value X / 10^d, the radius is about the printed value; the -o text is prepared first,
     // so that an existing file is emptied only right before it is written
     mpfr_t rf; mpfr_init2(rf, 64); mpq_t rad, rmax; mpq_inits(rad, rmax, NULL); std::string text, ftext;
+    mpfr_t rel, relmax; mpfr_inits2(64, rel, relmax, (mpfr_ptr)0); mpfr_set_ui(relmax, 0, MPFR_RNDN);
+    bool rel_inf = !proven;                                          // max_weight_relradius: r / w_lo over the weights
+    auto weight_out = [&](size_t i, long index, const std::string& node5, mpfr_t noderad5) {
+        Weight& w = wts[i];
+        if (w.why != WT_OK) { if (!quiet) printf("weight[%ld] = undecided\n", index); rel_inf = true; return; }
+        std::string wt = sig_text(w, w.m, w.e, digits, rad);
+        mpfr_set_q(rf, rad, MPFR_RNDU);
+        if (!quiet) mpfr_printf("weight[%ld] = %s  radius <= %.2RUe\n", index, wt.c_str(), rf);
+        mpq_div(rad, rad, w.lo); mpfr_set_q(rel, rad, MPFR_RNDU); mpfr_max(relmax, relmax, rel, MPFR_RNDU);
+        if (outfile && ok) {                                         // the midpoint to d + 5 significant digits
+            mpq_t mid; mpq_init(mid); mpq_add(mid, w.lo, w.hi); mpq_div_2exp(mid, mid, 1);
+            mpz_t m5; mpz_init(m5); long e5; round_sig(mid, digits + 5, m5, &e5);
+            std::string w5 = sig_text(w, m5, e5, digits + 5, rad); mpfr_set_q(rf, rad, MPFR_RNDU);
+            char* line = NULL;
+            if (mpfr_asprintf(&line, "%ld %s %.2RUe %s %.2RUe\n", index, node5.c_str(), noderad5, w5.c_str(), rf) >= 0) { ftext += line; mpfr_free_str(line); }
+            mpz_clear(m5); mpq_clear(mid);
+        }
+    };
+    mpfr_t nr5; mpfr_init2(nr5, 64);
     for (size_t j = 0; j < cnt; j++) {
         printed(roots[j], roots[j].X, pw, digits, text, rad); if (mpq_cmp(rad, rmax) > 0) mpq_set(rmax, rad);
         mpfr_set_q(rf, rad, MPFR_RNDU);
         if (!quiet) mpfr_printf("root[%ld] = %s  radius <= %.2RUe\n", idx[j], text.c_str(), rf);
+        std::string text5;
         if (outfile && ok) {
-            round_scaled(X5, roots[j].c, pw5); printed(roots[j], X5, pw5, digits + 5, text, rad); mpfr_set_q(rf, rad, MPFR_RNDU);
-            char* line = NULL; if (mpfr_asprintf(&line, "%ld %s %.2RUe\n", idx[j], text.c_str(), rf) >= 0) { ftext += line; mpfr_free_str(line); }
+            round_scaled(X5, roots[j].c, pw5); printed(roots[j], X5, pw5, digits + 5, text5, rad); mpfr_set_q(nr5, rad, MPFR_RNDU);
+            char* line = NULL;
+            if (!want_w && mpfr_asprintf(&line, "%ld %s %.2RUe\n", idx[j], text5.c_str(), nr5) >= 0) { ftext += line; mpfr_free_str(line); }
         }
+        if (want_w && proven) weight_out(j, idx[j], text5, nr5);
     }
+    if (middle) {                                                    // the exact zero 0 (odd n, alpha = beta)
+        mpz_t z; mpz_init(z); std::string zt = fixed_string(z, digits), zt5 = fixed_string(z, digits + 5); mpz_clear(z);
+        mpfr_set_ui(nr5, 0, MPFR_RNDN);
+        if (!quiet) mpfr_printf("root[%ld] = %s  radius <= %.2RUe\n", m, zt.c_str(), nr5);
+        if (proven) weight_out(cnt, m, zt5, nr5);
+    }
+    mpfr_clear(nr5);
     fflush(stdout);                                                  // diagnostics after the root lines
     if (outfile && ok) {
         const char* why = NULL; FILE* fo = open_output(outfile, out_existed, true, &why);
@@ -1180,6 +1371,7 @@ static int run(int argc, char** argv) {
             if (!quiet) errorf("the printed interval contains a zero of P_n, but not necessarily the zero with index %ld\n", k);
         }
     }
+    if (want_w && !proven) errorf("weights not computed: the root indices are not proven\n");
     size_t shown = 0, undecided = 0;
     for (size_t j = 0; j < cnt; j++) {
         if (digit_ok[j]) continue;
@@ -1190,15 +1382,39 @@ static int run(int argc, char** argv) {
                                                             : "; it contains a rounding tie (not decided: index not proven)");
     }
     if (undecided > 5) errorf("... and %lu more\n", (unsigned long)(undecided - 5));
+    if (want_w && proven) {
+        size_t wshown = 0, wundecided = 0;
+        for (size_t i = 0; i < nw; i++) {
+            Weight& w = wts[i]; if (w.ok) continue;
+            wundecided++; if (++wshown > 5) continue;
+            long index = i < cnt ? idx[i] : m;
+            if (w.why != WT_OK) { errorf("weight[%ld]: no enclosure (%s)\n", index, weight_why[w.why]); continue; }
+            mpq_sub(rad, w.hi, w.lo); mpq_div(rad, rad, w.lo); mpq_div_2exp(rad, rad, 1); mpfr_set_q(rf, rad, MPFR_RNDU);
+            errorf("weight[%ld]: the certified enclosure (relative radius %.2RUe) does not fix significant digit %ld\n", index, rf, digits);
+        }
+        if (wundecided > 5) errorf("... and %lu more\n", (unsigned long)(wundecided - 5));
+    }
+    long bits_out = (long)Tused; unsigned long B_out = Bused;        // -w: zeros at their own precisions
+    if (want_w) for (size_t j = 0; j < cnt; j++) {
+        bits_out = std::max(bits_out, (long)mpfr_get_prec(roots[j].x)); B_out = std::max(B_out, roots[j].B);
+    }
     size_t n_raised = (size_t)std::count(raised.begin(), raised.end(), 1);
-    if (n_raised > 0 && !quiet) errorf("note: %lu root(s) recomputed with up to %ld bits\n", (unsigned long)n_raised, (long)Tused);
+    if (n_raised > 0 && !quiet) errorf("note: %lu root(s) recomputed with up to %ld bits\n", (unsigned long)n_raised, bits_out);
+    std::string wfields;                                             // -w: "weights=N max_weight_relradius<=R "
+    if (want_w) {
+        char* f = NULL;
+        if (rel_inf ? mpfr_asprintf(&f, "weights=%lu max_weight_relradius<=inf ", (unsigned long)(proven ? nw : 0)) >= 0
+                    : mpfr_asprintf(&f, "weights=%lu max_weight_relradius<=%.2RUe ", (unsigned long)nw, relmax) >= 0) { wfields = f; mpfr_free_str(f); }
+    }
     mpfr_set_q(rf, rmax, MPFR_RNDU);
     mpfr_printf("n=%ld %s digits=%ld bits=%ld B=%lu roots=%lu max_newton_steps=%d max_radius<=%.2RUe "
-                "newton=%.2fs certificate=%.2fs %s\n", n, params.c_str(), digits, (long)Tused, Bused, (unsigned long)cnt,
-                *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert, status);
+                "newton=%.2fs certificate=%.2fs %s%s\n", n, params.c_str(), digits, bits_out, B_out,
+                (unsigned long)(cnt + (middle ? 1 : 0)), *std::max_element(steps.begin(), steps.end()), rf, t_newton, t_cert,
+                wfields.c_str(), status);
     if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
     for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
-    mpq_clears(x, y, rad, rmax, Lp, Lm, NULL); mpfr_clear(rf); mpz_clears(pw, pw5, X5, NULL);
+    mpq_clears(x, y, rad, rmax, Lp, Lm, NULL); mpfr_clears(rf, rel, relmax, (mpfr_ptr)0);
+    mpz_clears(pw, pw5, X5, NULL);
     return rc;
 }
 
