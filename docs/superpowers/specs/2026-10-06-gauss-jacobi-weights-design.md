@@ -376,6 +376,9 @@ only, sharing nothing with `main.cpp`.
 - Deficits, each asserting that a refinement actually ran (the stderr note or `bits=`), not only the
   final status:
   - all-roots tier: α = −999999/1000000, β = 0, n = 100, d = 40;
+  - ladder: α = 82994019698360706364440853431438851521215197/(25·10⁴³), β = 0, n = 3, d = 3 puts w_0 at
+    0.4015 − 3·10⁻⁴⁷, next to a rounding tie; the tier raises nothing, and the ladder raises all three
+    zeros (the neighbours' terms too) and decides w_0 = 4.01e-01 in round 1 (174 bits);
   - endpoint step: 1 + α = 10⁻⁷⁰⁰ (written out in digits), β = 0, small n, d = 10;
   - `-k` raise: `-n 100 -a 100 -b 0 -k 0 -d 10` (log₂(‖v‖/δ) ≈ 152).
 - Without `-w`: the existing suite and golden records unchanged.

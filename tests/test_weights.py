@@ -152,6 +152,15 @@ class Behaviour(unittest.TestCase):
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertIn('1 root(s) recomputed with up to 243 bits', se)   # the tier alone; the ladder would raise 100 zeros to 307
 
+    def test_ladder_near_a_rounding_boundary(self):
+        # alpha puts weight[0] at 0.4015 - 3e-47, next to the rounding tie at d = 3: the tier raises nothing; the ladder
+        # raises all three zeros (the neighbours' terms too) and decides the weight in round 1
+        a = '82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000'
+        rc, _, se, _, weights, _, status = run_w('-n', '3', '-a', a, '-b', '0', '-d', '3', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertEqual(weights[0][1], '4.01e-01')
+        self.assertIn('3 root(s) recomputed with up to 174 bits', se)
+
     def test_endpoint_step(self):
         rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))

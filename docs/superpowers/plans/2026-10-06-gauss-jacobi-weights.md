@@ -1652,6 +1652,15 @@ In `class Behaviour`, insert after `test_huge_weights_below_the_cap` (after its 
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertIn('1 root(s) recomputed with up to 243 bits', se)   # the tier alone; the ladder would raise 100 zeros to 307
 
+    def test_ladder_near_a_rounding_boundary(self):
+        # alpha puts weight[0] at 0.4015 - 3e-47, next to the rounding tie at d = 3: the tier raises nothing; the ladder
+        # raises all three zeros (the neighbours' terms too) and decides the weight in round 1
+        a = '82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000'
+        rc, _, se, _, weights, _, status = run_w('-n', '3', '-a', a, '-b', '0', '-d', '3', '-w')
+        self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
+        self.assertEqual(weights[0][1], '4.01e-01')
+        self.assertIn('3 root(s) recomputed with up to 174 bits', se)
+
     def test_endpoint_step(self):
         rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
@@ -1672,7 +1681,7 @@ In `class Behaviour`, insert after `test_huge_weights_below_the_cap` (after its 
 - [ ] **Step 2: Run them to see them fail**
 
 Run: `python -m unittest tests.test_weights.Behaviour -v`
-Expected: `test_deficit_tier`, `test_endpoint_step` and both subtests of `test_endpoint_without_cancellation` FAIL with `(1, 'WEIGHTS_NOT_CERTIFIED') != (0, 'COMPLETE_ENCLOSURE')`.
+Expected: `test_deficit_tier`, `test_ladder_near_a_rounding_boundary`, `test_endpoint_step` and both subtests of `test_endpoint_without_cancellation` FAIL with `(1, 'WEIGHTS_NOT_CERTIFIED') != (0, 'COMPLETE_ENCLOSURE')`.
 
 - [ ] **Step 3: Add the raise helper**
 
@@ -1771,7 +1780,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 19 tests pass. The 1 + α = 10⁻⁷⁰⁰ case certifies at more than 2,330 bits (`bits=3590`).
+Expected: all 20 tests pass. The 1 + α = 10⁻⁷⁰⁰ case certifies at more than 2,330 bits (`bits=3590`).
 
 - [ ] **Step 6: Run the full suite**
 
@@ -2194,7 +2203,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 23 tests pass. Then:
+Expected: all 24 tests pass. Then:
 
 ```bash
 ./cmake-build-release/JacobiRoots.exe -n 4 -a 1/2 -b -1/3 -d 8 -w -k 2
@@ -2401,7 +2410,7 @@ If a record differs, find the cause in the code (Tasks 3–7) before going on. D
 - [ ] **Step 6: Run the weight tests and the full suite**
 
 Run: `python -m unittest tests.test_weights -v` and then `python -m unittest discover -s tests -t .`
-Expected: `OK` (24 tests in `tests.test_weights`).
+Expected: `OK` (25 tests in `tests.test_weights`).
 
 - [ ] **Step 7: Commit**
 
