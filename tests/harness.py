@@ -29,6 +29,7 @@ def run(*args, cwd=None, timeout=1200):
 
 
 ROOT_LINE = re.compile(r'^root\[(\d+)\] = (-?\d+\.\d+)  radius <= (\S+)$')
+WEIGHT_LINE = re.compile(r'^weight\[(\d+)\] = (\S+)(?:  radius <= (\S+))?$')
 
 
 def parse(stdout):
@@ -45,6 +46,16 @@ def parse(stdout):
                 key, _, val = tok.partition('=')
                 summary[key] = val
     return roots, summary, status
+
+
+def parse_weights(stdout):
+    """The -w weight lines [(index, value text, radius text)]; an undecided weight has the value 'undecided' and radius None."""
+    weights = []
+    for line in stdout.splitlines():
+        m = WEIGHT_LINE.match(line)
+        if m:
+            weights.append((int(m.group(1)), m.group(2), m.group(3)))
+    return weights
 
 
 def normalize(text):

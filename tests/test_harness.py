@@ -28,5 +28,14 @@ class ExecutableDiscovery(unittest.TestCase):
         self.assertEqual(harness.normalize(diagnostic), diagnostic)
 
 
+class WeightLines(unittest.TestCase):
+    def test_parse_weights(self):
+        out = ('root[0] = 0.9061798459  radius <= 3.87e-11\n'
+               'weight[0] = 2.369268851e-01  radius <= 4.39e-11\n'
+               'weight[1] = undecided\n'
+               'n=5 a=0 digits=10 COMPLETE_ENCLOSURE\n')
+        self.assertEqual(harness.parse_weights(out), [(0, '2.369268851e-01', '4.39e-11'), (1, 'undecided', None)])
+
+
 if __name__ == '__main__':
     unittest.main()
