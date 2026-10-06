@@ -227,6 +227,18 @@ struct StartValues {
         }
     }
 
+    // zero l in the scaled units of root() (from the guess x0), and the distance between two such zeros as a rational
+    // (-w -k: the seeds of the gap to the neighbouring zeros)
+    double scaled(long l, double x0) const {
+        return symmetric ? root(l, x0 * inv_scale) : root(l, ldexp_long(x0 - mpq_get_d(shift), -E));
+    }
+    void distance(double y1, double y2, mpq_t out) const {
+        mpfr_t t; mpfr_init2(t, 64); mpfr_set_d(t, std::fabs(y1 - y2), MPFR_RNDN);
+        if (symmetric) { mpfr_t sg; mpfr_init2(sg, 64); mpfr_set_q(sg, sigma2, MPFR_RNDN); mpfr_sqrt(sg, sg, MPFR_RNDN); mpfr_mul(t, t, sg, MPFR_RNDN); mpfr_clear(sg); }
+        else mpfr_mul_2si(t, t, E, MPFR_RNDN);
+        mpfr_get_q(out, t); mpfr_clear(t);
+    }
+
     // number of eigenvalues above s; with corr: the Newton correction Q_n(s)/Q_n'(s) (NaN if not finite)
     long count(double s, double* corr) const {
         double d = s - dg[1], e = 1, sum = 0; long neg = 0;
@@ -265,10 +277,11 @@ struct StartValues {
 struct Newton {
     long n; mpfr_prec_t T;
     std::unique_ptr<mpfr_t[]> fournu, twoa;   // 4 b_{i-1}^2 (i = 2..n) and, unless symmetric, 2 a_{i-1} (i = 1..n)
-    Newton(const Coeffs& co, mpfr_prec_t T_) : n(co.n), T(T_), fournu(new mpfr_t[co.n + 1]) {
+    // the coefficients are rounded to max(T, Tc): Tc is the precision of a later step (-w -k), T the iteration's
+    Newton(const Coeffs& co, mpfr_prec_t T_, mpfr_prec_t Tc = 0) : n(co.n), T(T_), fournu(new mpfr_t[co.n + 1]) {
         mpz_t num, den; mpz_inits(num, den, NULL); mpq_t r; mpq_init(r);
         for (long i = 2; i <= n; i++) {
-            mpfr_init2(fournu[i], T);
+            mpfr_init2(fournu[i], std::max(T, Tc));
             co.offdiag2(i - 1, num, den);
             mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
             mpfr_set_q(fournu[i], r, MPFR_RNDN); mpfr_mul_2ui(fournu[i], fournu[i], 2, MPFR_RNDN);
@@ -276,7 +289,7 @@ struct Newton {
         if (!co.symmetric) {
             twoa.reset(new mpfr_t[n + 1]);
             for (long i = 1; i <= n; i++) {
-                mpfr_init2(twoa[i], T);
+                mpfr_init2(twoa[i], std::max(T, Tc));
                 co.diag(i - 1, num, den);
                 mpz_set(mpq_numref(r), num); mpz_set(mpq_denref(r), den); mpq_canonicalize(r);
                 mpfr_set_q(twoa[i], r, MPFR_RNDN); mpfr_mul_2ui(twoa[i], twoa[i], 1, MPFR_RNDN);
@@ -361,6 +374,14 @@ struct Newton {
         return steps;
     }
 };
+
+// one Newton step on x at precision P (-w -k), with N's coefficients rounded to at least P; raises x to precision P
+static int extra_step(Newton& N, mpfr_t x, mpfr_prec_t P) {
+    if (mpfr_get_prec(x) < P) mpfr_prec_round(x, P, MPFR_RNDN);
+    mpfr_t c; mpfr_init2(c, P);
+    N.step(x, c); mpfr_sub(x, x, c, MPFR_RNDN); mpfr_clear(c);
+    return 1;
+}
 
 // ---------------------------------------------------------------- certificate (Algorithm 3)
 // Returns the certified center M/2^B and a rational upper bound rho of ||J v - mu v||/||v||, row i being
@@ -844,6 +865,82 @@ static int weight_product(long p, long n, mpfr_t* zc, mpfr_t* zr, mpfr_t Kl, mpf
     return why;
 }
 
+// Bruns (Legendre, -k): x_{k+1} < cos((2k+3)pi/(2n+1)) and x_{k-1} > cos(2k pi/(2n+1)), so the gap to the other zeros is
+// delta >= c - the first, and >= the second - c for k >= 1 (directed rounding; indices over all n zeros)
+static void bruns_gap(long n, long k, mpfr_prec_t T, const mpq_t c, mpq_t delta) {
+    mpfr_t ang, cs; mpfr_init2(ang, T); mpfr_init2(cs, T); mpq_t q; mpq_init(q);
+    mpfr_const_pi(ang, MPFR_RNDD); mpfr_mul_ui(ang, ang, (unsigned long)(2 * k + 3), MPFR_RNDD);
+    mpfr_div_ui(ang, ang, (unsigned long)(2 * n + 1), MPFR_RNDD);
+    mpfr_cos(cs, ang, MPFR_RNDU); mpfr_get_q(q, cs); mpq_sub(delta, c, q);
+    if (k >= 1) {
+        mpfr_const_pi(ang, MPFR_RNDU); mpfr_mul_ui(ang, ang, (unsigned long)(2 * k), MPFR_RNDU);
+        mpfr_div_ui(ang, ang, (unsigned long)(2 * n + 1), MPFR_RNDU);
+        mpfr_cos(cs, ang, MPFR_RNDD); mpfr_get_q(q, cs); mpq_sub(q, q, c);
+        if (mpq_cmp(q, delta) < 0) mpq_set(delta, q);
+    }
+    mpfr_clears(ang, cs, (mpfr_ptr)0); mpq_clear(q);
+}
+
+// -k: N(c + gu) = k and N(c - gd) = k + 1 (N(t) = eigenvalues > t) leave exactly the k-th eigenvalue in (c - gd, c + gu];
+// one side only at the ends (k = 0: nothing above; k = n - 1: nothing below).  gu, gd: the seeds in (raised to at least
+// 64 rho), the proven half-widths out (at least 4 rho, so the certified enclosure lies inside and its index is k).  A
+// wrong count halves that side (at most 4 times), an undecided one doubles the precision (at most twice).
+static bool sturm_gap(const Coeffs& co, long k, const mpq_t c, const mpq_t rho, mpq_t gu, mpq_t gd) {
+    long n = co.n;
+    bool up = k > 0, dn = k < n - 1;
+    mpq_t fl, su, sd; mpq_inits(fl, su, sd, NULL);
+    mpq_set_ui(fl, 64, 1); mpq_mul(fl, fl, rho);
+    if (mpq_cmp(gu, fl) < 0) mpq_set(gu, fl);
+    if (mpq_cmp(gd, fl) < 0) mpq_set(gd, fl);
+    mpq_set_ui(fl, 4, 1); mpq_mul(fl, fl, rho);
+    bool ok = false;
+    for (int h = 0; h <= 4; h++) {
+        if ((up && mpq_cmp(gu, fl) < 0) || (dn && mpq_cmp(gd, fl) < 0)) break;
+        mpq_add(su, c, gu); mpq_sub(sd, c, gd);
+        long cu = -1, cd = -1;
+        for (int a = 0; a < 3; a++) {
+            long long P = (long long)sturm_prec(n, rho) << a; if (P > MPFR_PREC_MAX) break;
+            std::vector<mpq_srcptr> pts; if (up) pts.push_back(su); if (dn) pts.push_back(sd);
+            long out[2] = {-1, -1}; sturm_counts(co, pts, (mpfr_prec_t)P, out);
+            if (up) cu = out[0];
+            if (dn) cd = out[up ? 1 : 0];
+            if ((!up || cu >= 0) && (!dn || cd >= 0)) break;
+        }
+        bool okup = !up || cu == k, okdn = !dn || cd == k + 1;
+        if (okup && okdn) { ok = true; break; }
+        if (!okup) mpq_div_2exp(gu, gu, 1);
+        if (!okdn) mpq_div_2exp(gd, gd, 1);
+    }
+    mpq_clears(fl, su, sd, NULL);
+    return ok;
+}
+
+// -k: the weight from the certificate's vector (1/||v|| in [q_lo, q_hi] = [2^B / (isqrt(S_v) + 1), 2^B / isqrt(S_v)])
+// and sigma = rho/delta rounded up: w in [mu_lo (q_lo - sigma)^2, mu_hi (q_hi + sigma)^2 / (1 - sigma^2)], at the precision of
+// wl, wh.  Valid only if sigma < q_lo (otherwise WT_VECTOR: a non-positive lower bound is never squared).
+static int weight_eigen(const Root& r, const mpq_t delta, mpfr_t ml, mpfr_t mh, mpfr_t wl, mpfr_t wh) {
+    mpfr_prec_t p = mpfr_get_prec(wl);
+    mpz_t s; mpz_init(s); mpz_sqrt(s, r.Sv);                     // >= 2^B, since v_0 = 1
+    mpq_t q; mpq_init(q);
+    mpfr_t ql, qh, sh, t; mpfr_inits2(p, ql, qh, sh, t, (mpfr_ptr)0);
+    mpfr_clear_flags();
+    mpz_add_ui(s, s, 1); mpfr_set_z(t, s, MPFR_RNDU); mpfr_ui_div(ql, 1, t, MPFR_RNDD); mpfr_mul_2ui(ql, ql, r.B, MPFR_RNDD);
+    mpz_sub_ui(s, s, 1); mpfr_set_z(t, s, MPFR_RNDD); mpfr_ui_div(qh, 1, t, MPFR_RNDU); mpfr_mul_2ui(qh, qh, r.B, MPFR_RNDU);
+    mpq_div(q, r.rho, delta); mpfr_set_q(sh, q, MPFR_RNDU);
+    int why = WT_OK;
+    if (mpfr_cmp(sh, ql) >= 0) why = WT_VECTOR;
+    else {
+        mpfr_sub(ql, ql, sh, MPFR_RNDD); mpfr_add(qh, qh, sh, MPFR_RNDU);
+        mpfr_sqr(t, sh, MPFR_RNDU); mpfr_ui_sub(t, 1, t, MPFR_RNDD);                                // 1 - s^2 > 0
+        mpfr_sqr(ql, ql, MPFR_RNDD); mpfr_mul(wl, ml, ql, MPFR_RNDD);
+        mpfr_sqr(qh, qh, MPFR_RNDU); mpfr_mul(wh, mh, qh, MPFR_RNDU); mpfr_div(wh, wh, t, MPFR_RNDU);
+        if (mpfr_overflow_p() || mpfr_underflow_p() || mpfr_nanflag_p() || mpfr_sgn(wl) <= 0 || !mpfr_number_p(wh)
+            || !exp_capped(wl) || !exp_capped(wh)) why = WT_RANGE;
+    }
+    mpfr_clears(ql, qh, sh, t, (mpfr_ptr)0); mpq_clear(q); mpz_clear(s);
+    return why;
+}
+
 // x > 0 rounded half away from zero to d significant digits: m 10^(e-d+1), 10^(d-1) <= m < 10^d.  e = floor(log10 x) is
 // estimated from the bit lengths and corrected by exact comparisons; m = 10^d carries into the next decade.
 static void round_sig(const mpq_t x, long d, mpz_t m, long* e) {
@@ -1175,8 +1272,24 @@ static int run(int argc, char** argv) {
     if (want_w && k >= 0) roots[0].keep_sv = true;                     // only the -k weight reads ||v||
 
     {
-        Newton N(co, T);
+        Newton N(co, T, want_w && k >= 0 ? std::max<mpfr_prec_t>(T, (mpfr_prec_t)B) : 0);
         for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], alpha, beta, cheb, sv.get(), roots[j].x); }
+        if (want_w && k >= 0) steps[0] += extra_step(N, roots[0].x, std::max<mpfr_prec_t>(T, (mpfr_prec_t)B));
+    }
+    mpq_t seed_up, seed_dn; mpq_inits(seed_up, seed_dn, NULL);      // -w -k: half the estimated distances to zeros k -+ 1
+    if (want_w && k >= 0) {
+        auto guess = [&](long l) { return std::cos(std::numbers::pi * (4.0 * (double)l + 2.0 * alpha + 3.0)
+                                                   / (4.0 * (double)n + 2.0 * (alpha + beta) + 2.0)); };
+        if (sv) {
+            double yk = sv->scaled(k, guess(k));
+            if (k > 0) { sv->distance(yk, sv->scaled(k - 1, guess(k - 1)), seed_up); mpq_div_2exp(seed_up, seed_up, 1); }
+            if (k + 1 < m) { sv->distance(yk, sv->scaled(k + 1, guess(k + 1)), seed_dn); mpq_div_2exp(seed_dn, seed_dn, 1); }
+        } else {                                                     // Chebyshev: closed forms
+            auto z = [&](long l) { return cheb < 0 ? std::cos(std::numbers::pi * (2.0 * (double)l + 1.0) / (2.0 * (double)n))
+                                                   : std::cos(std::numbers::pi * ((double)l + 1.0) / ((double)n + 1.0)); };
+            if (k > 0) mpq_set_d(seed_up, 0.5 * std::fabs(z(k) - z(k - 1)));
+            if (k + 1 < m) mpq_set_d(seed_dn, 0.5 * std::fabs(z(k) - z(k + 1)));
+        }
     }
     sv.reset();
     double t_newton = secs(t0);
@@ -1193,6 +1306,9 @@ static int run(int argc, char** argv) {
     const char* index_how = "";
     mpq_t x, y; mpq_inits(x, y, NULL);
     std::vector<size_t> bad;
+    // -w -k: a gap kdelta to the other eigenvalues; (kiv_lo, kiv_hi] (finite ends: kiv_dn, kiv_up) holds only lambda_k
+    bool kgap = false, kiv = false, kiv_up = false, kiv_dn = false;
+    mpq_t kdelta, kiv_lo, kiv_hi, ksu, ksd; mpq_inits(kdelta, kiv_lo, kiv_hi, ksu, ksd, NULL);
     auto assess = [&]() {
         std::vector<char> mark(cnt, 0);
         if (k < 0) {
@@ -1207,12 +1323,34 @@ static int run(int argc, char** argv) {
                 }
             }
         } else {
-            index_ok = false;
+            index_ok = false; kgap = false;
             if (bruns) {                                                               // a = 0: Bruns isolation
                 mpq_t lo, hi; mpq_inits(lo, hi, NULL); bruns_bounds(n, k, mpfr_get_prec(roots[0].x) + 64, lo, hi);
                 mpq_sub(x, roots[0].c, roots[0].rho); mpq_add(y, roots[0].c, roots[0].rho);
                 if (mpq_cmp(x, lo) > 0 && mpq_cmp(y, hi) < 0) { index_ok = true; index_how = "ISOLATED_BY_BRUNS"; }
                 mpq_clears(lo, hi, NULL);
+                if (index_ok && want_w) { bruns_gap(n, k, mpfr_get_prec(roots[0].x) + 64, roots[0].c, kdelta); kgap = mpq_sgn(kdelta) > 0; }
+            }
+            if (!index_ok && want_w) {                                                 // -w: the gap counts prove the index
+                mpq_sub(x, roots[0].c, roots[0].rho); mpq_add(y, roots[0].c, roots[0].rho);
+                bool inside = kiv && (!kiv_dn || mpq_cmp(x, kiv_lo) > 0) && (!kiv_up || mpq_cmp(y, kiv_hi) <= 0);
+                if (!inside) {                                                         // new counts, from the seeds
+                    mpq_set(ksu, seed_up); mpq_set(ksd, seed_dn);
+                    if (co.symmetric && k == m - 1) {                                  // below: 0 (odd n) or -x_k (even n)
+                        mpq_set(ksd, roots[0].c);
+                        if (n & 1) mpq_div_2exp(ksd, ksd, 1);
+                        else { mpq_set_ui(x, 63, 64); mpq_mul(ksd, ksd, x); }          // not the structural zero pivot at 0
+                    }
+                    if (sturm_gap(co, k, roots[0].c, roots[0].rho, ksu, ksd)) {
+                        kiv = inside = true; kiv_up = k > 0; kiv_dn = k < n - 1;
+                        mpq_add(kiv_hi, roots[0].c, ksu); mpq_sub(kiv_lo, roots[0].c, ksd);
+                    }
+                }
+                if (inside) {                                                          // delta to the interval's finite ends
+                    index_ok = kgap = true; index_how = "ISOLATED_BY_STURM";
+                    if (kiv_up) mpq_sub(kdelta, kiv_hi, roots[0].c);
+                    if (kiv_dn) { mpq_sub(x, roots[0].c, kiv_lo); if (!kiv_up || mpq_cmp(x, kdelta) < 0) mpq_set(kdelta, x); }
+                }
             }
             if (!index_ok && sturm_isolates(co, k, roots[0].c, roots[0].rho)) { index_ok = true; index_how = "ISOLATED_BY_STURM"; }
             if (!index_ok) mark[0] = 1;
@@ -1239,9 +1377,10 @@ static int run(int argc, char** argv) {
         Tused += (mpfr_prec_t)64 << r; Bused = (unsigned long)(Tused + 64);
         auto t2 = Clock::now();
         {
-            Newton N(co, Tused);
+            Newton N(co, Tused, want_w && k >= 0 ? std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused) : 0);
             for (size_t j : bad) {
                 mpfr_prec_round(roots[j].x, Tused, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
+                if (want_w && k >= 0) steps[j] += extra_step(N, roots[j].x, std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused));
                 raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
             }
         }
@@ -1349,6 +1488,41 @@ static int run(int argc, char** argv) {
                 raise(target);
                 all = complete && weight_pass(pw0 + (64L << r));
             }
+        } else if (index_ok) {
+            Weight& w = wts[0]; Root& r0 = roots[0];
+            mpfr_t wl, wh; mpfr_inits2(pw0 + 448, wl, wh, (mpfr_ptr)0);  // the ladder's bits, as mu_0 carries them
+            auto kpass = [&]() {                                         // the weight from the gap that assess() proved
+                w.why = kgap ? weight_eigen(r0, kdelta, wc[0], wc[1], wl, wh) : WT_GAP;
+                if (w.why == WT_OK) { mpfr_get_q(w.lo, wl); mpfr_get_q(w.hi, wh); }
+                decide_weight(w, digits);
+                return w.ok;
+            };
+            bool okw = kpass();
+            // the deficit measured from the certificate (2 rho ||v|| / delta <= 2^-eps_bits), then +64, +128, +256 bits;
+            // each raise refines at B' - 64, steps to B' and certifies with B = B'
+            for (int r = -1; r < 3 && !okw && Bopt == 0 && index_ok; r++) {
+                mpfr_prec_t cur = mpfr_get_prec(r0.x), Bn;
+                if (r < 0) {
+                    if (!kgap) continue;
+                    mpfr_t t; mpfr_init2(t, 64);
+                    mpfr_set_q(t, r0.rho, MPFR_RNDU); mpfr_log2(t, t, MPFR_RNDU); double lrho = mpfr_get_d(t, MPFR_RNDU);
+                    mpfr_set_q(t, kdelta, MPFR_RNDD); mpfr_log2(t, t, MPFR_RNDD); double ldelta = mpfr_get_d(t, MPFR_RNDD);
+                    mpfr_clear(t);
+                    double lv = ((double)mpz_sizeinbase(r0.Sv, 2) - 2.0 * (double)r0.B) / 2;      // log2 ||v||
+                    double miss = 1 + lrho + lv - ldelta + (double)eps_bits;
+                    if (!std::isfinite(miss) || miss <= 0) continue;        // near a rounding boundary: the ladder
+                    Bn = cur + (mpfr_prec_t)std::ceil(miss) + 16;
+                } else Bn = cur + (64L << r);
+                {
+                    Newton N(co, Bn - 64, Bn);
+                    if (Bn - 64 > cur) { mpfr_prec_round(r0.x, Bn - 64, MPFR_RNDN); steps[0] += N.refine(r0.x); }
+                    steps[0] += extra_step(N, r0.x, Bn);
+                }
+                certify_root(co, r0, (unsigned long)Bn); raised[0] = 1; tie_done[0] = tie_tried[0] = 0;
+                assess();
+                if (index_ok) okw = kpass();
+            }
+            mpfr_clears(wl, wh, (mpfr_ptr)0);
         }
         t_cert += secs(t3);
     }
@@ -1482,7 +1656,7 @@ static int run(int argc, char** argv) {
                 wfields.c_str(), status);
     if (fflush(stdout) != 0 || ferror(stdout)) { errorf("error writing standard output\n"); rc = 2; }
     for (size_t j = 0; j < cnt; j++) mpz_clear(tie_lo[j]);
-    mpq_clears(x, y, rad, rmax, Lp, Lm, NULL); mpfr_clears(rf, rel, relmax, (mpfr_ptr)0);
+    mpq_clears(x, y, rad, rmax, Lp, Lm, seed_up, seed_dn, kdelta, kiv_lo, kiv_hi, ksu, ksd, NULL); mpfr_clears(rf, rel, relmax, (mpfr_ptr)0);
     mpz_clears(pw, pw5, X5, NULL);
     return rc;
 }

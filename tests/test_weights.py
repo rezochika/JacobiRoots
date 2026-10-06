@@ -79,6 +79,16 @@ class Oracles(unittest.TestCase):
                     self.assertEqual(check_moments(full_rule(roots, weights, sym), alpha, beta, n), [])
         self.assertGreaterEqual(decided, 92)              # of the 98 with a known mu_0 (Chebyshev T's 4: never decided)
 
+    def test_single_root_weights_match_all_roots(self):
+        for n, a, b in [(6, '7/3', '-1/4'), (7, '1/2', '1/2'), (9, '0', '0'), (8, '3/2', '3/2'), (5, '-99/100', '1/2')]:
+            all_w = values(run_w('-n', n, '-a', a, '-b', b, '-d', 20, '-w')[4])
+            m = n // 2 if a == b else n
+            for k in range(m):
+                with self.subTest(n=n, a=a, b=b, k=k):
+                    rc, _, _, _, weights, _, status = run_w('-n', n, '-a', a, '-b', b, '-d', 20, '-w', '-k', k)
+                    self.assertEqual(rc, 0, status)
+                    self.assertEqual(values(weights), [all_w[k]])
+
 
 class Behaviour(unittest.TestCase):
     def test_out_of_range_is_refused(self):
@@ -184,6 +194,39 @@ class Behaviour(unittest.TestCase):
                 rc, _, _, _, _, summary, status = run_w(*args, '-w')
                 self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
                 self.assertEqual(summary['bits'], bits)
+
+    def test_node_values_unchanged_by_w(self):
+        for args in [('-n', 12, '-a', '7/3', '-b', '-1/4', '-d', 30), ('-n', 9, '-a', '3/2', '-d', 30),
+                     ('-n', 40, '-a', '1/2', '-b', '-1/3', '-d', 20, '-k', 7), ('-n', 30, '-d', 25, '-k', 3)]:
+            with self.subTest(args=args):
+                rc0, so0, _ = run(*args)
+                rc1, so1, _ = run(*args, '-w')
+                r0, _, s0 = parse(so0)
+                r1, _, s1 = parse(so1)
+                self.assertEqual((rc0, s0), (rc1, s1))
+                self.assertEqual([r[:2] for r in r0], [r[:2] for r in r1][:len(r0)])
+
+    def test_single_root_deficit(self):
+        rc, _, se, _, weights, summary, status = run_w('-n', '100', '-a', '100', '-b', '0', '-k', '0', '-d', '10', '-w')
+        self.assertEqual((rc, status), (0, 'ISOLATED_BY_STURM'))
+        self.assertIn('recomputed with up to', se)
+        self.assertEqual(weights[0][1], '9.828077664e-61')
+
+    def test_single_root_near_minus_one(self):
+        args = ('-n', '5', '-a', '-0.' + '9' * 30, '-b', '0', '-d', '10', '-w')
+        self.assertEqual(values(run_w(*args)[4])[0], '1.000000000e+30')
+        rc, _, _, _, weights, _, status = run_w(*args, '-k', '0')
+        self.assertEqual((rc, status, values(weights)), (0, 'ISOLATED_BY_STURM', ['1.000000000e+30']))
+
+    def test_undecided_single_root_weight(self):
+        # a small fixed -B: the zero is certified and its index proven, but the weight has no enclosure
+        for k, B, why in [(0, '5', 'no gap to the other zeros proven'),
+                          (7, '7', 'rho/delta >= 1/||v||: the eigenvector bound is void')]:
+            with self.subTest(k=k):
+                rc, so, se, _, weights, summary, status = run_w('-n', '8', '-a', '1/2', '-b', '1/3', '-k', k, '-d', '1', '-B', B, '-w')
+                self.assertEqual((rc, status, weights), (1, 'WEIGHTS_NOT_CERTIFIED', [(k, 'undecided', None)]))
+                self.assertIn('weight[%d]: no enclosure (%s)\n' % (k, why), se)
+                self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('1', 'inf'))
 
 
 if __name__ == '__main__':
