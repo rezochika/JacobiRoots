@@ -1821,7 +1821,7 @@ With `-k` the other zeros are unknown, so the weight comes from the certificate'
 
 - [ ] **Step 1: Write the failing tests**
 
-In `class Oracles`, insert after `test_weights_against_szego_and_moments` (after its line `self.assertGreaterEqual(decided, 75)  ...`), separated by one blank line:
+In `class Oracles`, insert after `test_weights_against_szego_and_moments` (after its line `self.assertGreaterEqual(decided, 92)  ...`), separated by one blank line:
 
 ```python
     def test_single_root_weights_match_all_roots(self):
@@ -1860,12 +1860,24 @@ In `class Behaviour`, insert after `test_endpoint_without_cancellation`, separat
         self.assertEqual(values(run_w(*args)[4])[0], '1.000000000e+30')
         rc, _, _, _, weights, _, status = run_w(*args, '-k', '0')
         self.assertEqual((rc, status, values(weights)), (0, 'ISOLATED_BY_STURM', ['1.000000000e+30']))
+
+    def test_undecided_single_root_weight(self):
+        # a small fixed -B: the zero is certified and its index proven, but the weight has no enclosure
+        for k, B, why in [(0, '5', 'no gap to the other zeros proven'),
+                          (7, '7', 'rho/delta >= 1/||v||: the eigenvector bound is void')]:
+            with self.subTest(k=k):
+                rc, so, se, _, weights, summary, status = run_w('-n', '8', '-a', '1/2', '-b', '1/3', '-k', k, '-d', '1', '-B', B, '-w')
+                self.assertEqual((rc, status, weights), (1, 'WEIGHTS_NOT_CERTIFIED', [(k, 'undecided', None)]))
+                self.assertIn('weight[%d]: no enclosure (%s)\n' % (k, why), se)
+                self.assertEqual((summary['weights'], summary['max_weight_relradius<']), ('1', 'inf'))
 ```
+
+(`test_undecided_single_root_weight` covers the output of a weight without an enclosure: the `weight[k] = undecided` line, the stderr reason, and `max_weight_relradius<=inf` with `weights=1`.)
 
 - [ ] **Step 2: Run them to see them fail**
 
 Run: `python -m unittest tests.test_weights -v`
-Expected: the four new tests fail. With `-k`, every weight is `undecided` and the status is WEIGHTS_NOT_CERTIFIED (`test_node_values_unchanged_by_w` fails only in its two `-k` subtests).
+Expected: the new tests fail. With `-k`, every weight is `undecided` with the reason "no gap to the other zeros proven", and the status is WEIGHTS_NOT_CERTIFIED. Two tests fail only partly: `test_node_values_unchanged_by_w` in its two `-k` subtests, and `test_undecided_single_root_weight` at least in its k = 7 subtest, whose reason differs.
 
 - [ ] **Step 3: Newton coefficient precision and the extra step**
 
@@ -2203,7 +2215,7 @@ export PATH="/c/Program Files/JetBrains/CLion 2026.2.3/bin/mingw/bin:/c/Program 
 cmake --build cmake-build-release && python -m unittest tests.test_weights -v
 ```
 
-Expected: all 24 tests pass. Then:
+Expected: all 25 tests pass. Then:
 
 ```bash
 ./cmake-build-release/JacobiRoots.exe -n 4 -a 1/2 -b -1/3 -d 8 -w -k 2
@@ -2410,7 +2422,7 @@ If a record differs, find the cause in the code (Tasks 3–7) before going on. D
 - [ ] **Step 6: Run the weight tests and the full suite**
 
 Run: `python -m unittest tests.test_weights -v` and then `python -m unittest discover -s tests -t .`
-Expected: `OK` (25 tests in `tests.test_weights`).
+Expected: `OK` (26 tests in `tests.test_weights`).
 
 - [ ] **Step 7: Commit**
 
@@ -2932,7 +2944,7 @@ JacobiRoots packages this for arbitrary rational parameters ([Other related work
 4. Replace the line `  - There are no weights.` with
 
 ```markdown
-  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$.
+  - Weights (`-w`) cost $O(n^2)$ like the zeros in all-roots mode. In `-k` mode, tiny endpoint weights need about $\log_2(\Vert v\Vert/\delta)$ extra bits. Unless $\alpha$ and $\beta$ are integers or half-integers, the integral $\mu_0$ comes from MPFR's lnGamma, a one-time cost of about 3 s at $d=5000$ and 40 s at $d=10^4$. Each weight is decided on an exact rational about $|\log_2 w|$ bits long, so huge parameters cost time per weight: about 0.13 s at $\alpha=10^7$ ($|\log_2 w|\approx2\cdot10^7$), against 0.01 s at $\alpha=10^6$.
 ```
 
 5. Replace
@@ -3023,7 +3035,7 @@ cmake --build cmake-build-release --clean-first 2>&1 | tail -3 && python -m unit
 Expected:
 - the build prints no warnings;
 - `OK (skipped=1)`, the one skip being `ArbComparison` when python-flint is absent;
-- the test count is the Task 0 count plus 32: 1 in `test_harness`, 5 in `test_checker`, 25 in `test_weights` and 1 in `test_verification`.
+- the test count is the Task 0 count plus 34: 1 in `test_harness`, 5 in `test_checker`, 27 in `test_weights` and 1 in `test_verification`.
 
 - [ ] **Step 2: Adversarial verification**
 
