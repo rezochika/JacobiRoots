@@ -150,7 +150,7 @@ class Behaviour(unittest.TestCase):
     def test_deficit_tier(self):
         rc, _, se, _, _, _, status = run_w('-n', '100', '-a', '-999999/1000000', '-b', '0', '-d', '40', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
-        self.assertIn('recomputed with up to', se)
+        self.assertIn('1 root(s) recomputed with up to 243 bits', se)   # the tier alone; the ladder would raise 100 zeros to 307
 
     def test_endpoint_step(self):
         rc, _, se, _, weights, summary, status = run_w('-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w')
