@@ -24,7 +24,7 @@ its report.)
 | `arb_reference.py` | The independent reference checker (below). Also usable on its own. |
 | `compare_arb.py` | Times the pinned build against Arb's certified Gauss–Legendre routine (Johansson–Mezzarobba) and, for general $\alpha,\beta$, against the closest certified generic routes: all zeros (route G: FLINT's real-root isolation of the exact polynomial plus Arb weights and correct rounding in user code) and one selected zero from scratch (route S: Sturm-count bracketing from $[-1,1]$, Newton with precision doubling, a Sturm proof, the Szegő weight and correct rounding, all with the machinery of `arb_reference.py`, no start value from JacobiRoots). Route S is Python user code on python-flint, in the same environment as the checker; its time per recurrence step is mostly interpreter and call overhead, so the report leads with its implementation-independent cost, the number of O(n) passes, and gives the time per step next to JacobiRoots' time per unit of $n$. Every compared value is cross-checked digit for digit. Writes `compare-arb.json` and `compare-arb.md`. |
 | `normalization_sweep.py` | Checks the normalization $\mu_0$ over about 100 distinct $(\alpha,\beta)$ chosen to exercise every branch of `main.cpp`'s normalization code (closed forms $R$, $R\pi$, $R\sqrt2$; MPFR lnGamma, including $s+1\le0$, parameters near $-1$, every region of lnGamma around its minimum, large parameters up to 2 bits below the exponent cap $2^{2^{24}}$; the `-w` range check from 2 bits above it). Runs the executable in all-roots mode with `-w` ($n\in\{3,8\}$, $d\in\{30,100\}$) and, for about 20 pairs, with `-k`; calls the Arb checker on every run (every node and weight, and the moment sum rule $\mu_0,\dots,\mu_4$ for complete rules). The cases beyond the cap must be refused (exit 2) and are reported separately; any other refusal, or an out-of-range case that is accepted, is a failure. Writes `normalization-sweep.json`, `normalization-sweep.md` and the raw output of every run. |
-| `paper_tables.py` | Formats the article's compact Tables 5 and 6 (LaTeX) from the saved JSON reports; no number is typed by hand. |
+| `paper_tables.py` | Formats the article's compact Tables 5 and 8 (LaTeX files `table5.tex`, `table6.tex`) from the saved JSON reports; no number is typed by hand. |
 | `test_*.py` | Unit tests of the scripts (`python -m unittest discover -s reproducibility -t .`). |
 
 ## The independent reference checker
@@ -85,14 +85,15 @@ records the load.
 | `results/2026-10-07-windows-repeats/`, `-repeats-hard/` | Three further timed runs (no checks) of each of the six native cases above 20 s; Table 5 shows the minimum of the four runs |
 | `results/2026-10-07-windows-sweep/` | Normalization sweep: 105 distinct $(lpha,eta)$, 451 runs, all checked |
 | `results/2026-10-07-windows-compare/` | Comparison with Arb/FLINT, routes L and G |
-| `results/2026-10-07-windows-compare-single/` | Comparison with the from-scratch single-node Arb route S (measured while another benchmark ran on the machine; see the load columns) |
+| `results/2026-10-07-windows-compare-single/` | Comparison with the from-scratch single-node Arb route S (measured while another benchmark ran on the machine; see the load columns); superseded by the quiet rerun below |
+| `results/2026-10-07-windows-compare-single-quiet/` | Route S again, on the idle machine (started after five minutes below 8 % load with no other benchmark, 10 % gate before each run; recorded load during the runs 6–25 %, including the measured process); the route S rows of the article's Table 8 |
 | `results/2026-10-07-linux/` | The Linux reproduction of tag `v1.0.0` by the GitHub Actions workflow (run 37643705397): verifier, native matrix with full checks, sweep, and the step log; all passed |
 
-The article's Tables 5 and 6 are formatted with
+The article's Tables 5 and 8 are formatted with
 
 ```sh
 python -m reproducibility.paper_tables native table5.tex reproducibility/results/2026-10-07-windows/native-results.json reproducibility/results/2026-10-07-windows-extra/native-results.json times=reproducibility/results/2026-10-07-windows-repeats/native-results.json times=reproducibility/results/2026-10-07-windows-repeats-hard/native-results.json
-python -m reproducibility.paper_tables compare table6.tex reproducibility/results/2026-10-07-windows-compare/compare-arb.json reproducibility/results/2026-10-07-windows-compare-single/compare-arb.json
+python -m reproducibility.paper_tables compare table6.tex reproducibility/results/2026-10-07-windows-compare/compare-arb.json reproducibility/results/2026-10-07-windows-compare-single-quiet/compare-arb.json
 ```
 
 
