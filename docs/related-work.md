@@ -34,7 +34,7 @@ The information is current as of 2026-10-06. It covers FLINT 3.6.0 (released 202
 
 The comparison leads to these conclusions:
 
-- **Legendre ($\alpha=\beta=0$).** Arb's dedicated routine is the stronger tool. It was 8.7 to 37 times faster for all zeros ($n\le1000$), and about 5,000 times faster for one interior zero at $n=10^6$ (4,900× comparing medians, 5,300× comparing minimum times). Both programs return certified weights; JacobiRoots (with `-w`) rounds them correctly. Arb prints only faithful digits. Correct rounding needs a short user loop, which always terminates for Legendre, because Legendre zeros are never decimal ties. JacobiRoots adds a ready-made correctly rounded output, an a-posteriori index proof and a failure exit status. On every case measured, the two agreed digit for digit.
+- **Legendre ($\alpha=\beta=0$).** Arb's dedicated routine is the stronger tool. It was 8.7 to 37 times faster for all zeros ($n\le1000$), and about 5,000 times faster for one interior zero at $n=10^6$ (4,900× comparing medians, 5,300× comparing minimum times). Both programs return certified weights; JacobiRoots (with `-w`) rounds them correctly. With the weights, Arb was 17 to 86 times faster for all zeros at $n=1000$ and $3000$, and 146 to 6,600 times faster for one zero at $n=10^5$ and $10^6$. Even perfect use of this machine's 8 cores would not close that gap ([Measurements](#measurements)). Arb prints only faithful digits. Correct rounding needs a short user loop, which always terminates for Legendre, because Legendre zeros are never decimal ties. JacobiRoots adds a ready-made correctly rounded output, an a-posteriori index proof and a failure exit status. On every case measured, the two agreed digit for digit.
 - **General $\alpha,\beta$.** None of the other systems has a dedicated certified routine. Arb's generic routes give certified enclosures of all zeros, and sorting them proves each index. Correct rounding from these enclosures needs user code and cannot settle exact ties.
   - **The fastest generic route** is FLINT 3.6.0's real-root isolation of the exact polynomial. It was 1.4 to 8.5 times faster than JacobiRoots up to $n=50$, and 1.4 to 11 times slower from $n=100$ to $n=400$. Its time grew faster with $n$ than JacobiRoots'.
   - **FLINT's development branch** has a faster real-root isolation, which was not measured.
@@ -321,7 +321,7 @@ For the weights, Storck (1993) and Cadiot, Jaquette, Lessard and Takayasu (integ
 2. **Asymptotic evaluation with rigorous bounds.** This is Arb's approach for Legendre, and error bounds for Jacobi expansions now exist [Nem, HLWW], within parameter and region limits. To make a single interior zero at large $n$ cost nearly the same for every $n$, two more pieces are needed: a certificate that avoids the $O(n)$ recurrence, such as interval Newton on the asymptotic evaluation, and an a-priori index bracket such as item 1. This is the largest change on this list.
 3. **Certified weights.** Implemented after this comparison as `-w`: the classical product formula over the certified enclosures in all-roots mode, and an eigenvector (sin θ) bound with a Sturm-proved gap in `-k` mode ([method](certified-jacobi-roots.md#quadrature-weights)).
 4. **Better starting values.** GST's $\theta_1$ correction and Bessel-type endpoint values could supply starts in $O(1)$ per zero for moderate parameters, with the present search as fallback. The certificate dominates all-roots runs (67 to 86% of the time), so the overall gain is moderate.
-5. **Parallel roots.** The zeros are certified independently, and the program is single-threaded.
+5. **Parallel roots.** The program is single-threaded. Newton and the certificate are independent across zeros, so they could run in threads, each with its own Newton state. In all-roots mode each weight is a product over all the other zeros, so `-w` would add a second parallel phase after the last zero is certified. For Legendre, even a perfect 8-fold speed-up would leave JacobiRoots 2 to 11 times slower than Arb on one core ([Measurements](#measurements)); the gain would matter more for general $\alpha,\beta$. In `-k` mode only the work inside one zero could be split, such as the $n$ independent terms of the certificate's residual, or the recurrence as products of 2×2 matrices. That might gain a few times.
 6. **Relative accuracy.** All the other systems work to relative accuracy. An option to certify a given number of significant digits would serve zeros near 0, which now get few significant digits or fail to certify.
 
 ## Measurements
@@ -354,7 +354,7 @@ Every Arb enclosure was converted exactly to rationals and compared with JacobiR
 | 1000 | 100 | 1.21 s | 59.5 ms | 20× |
 | 1000 | 1000 | 11.33 s | 0.493 s | 23× |
 
-Adding Arb's certified Gauss–Legendre weights at $n=1000$, $d=100$ raised Arb's time to 83 ms.
+Weights are timed in a later pass below.
 
 **Legendre, one zero, $d=50$** (JacobiRoots `-k`):
 
@@ -363,6 +363,47 @@ Adding Arb's certified Gauss–Legendre weights at $n=1000$, $d=100$ raised Arb'
 | $10^4$ | 0 | 31.1 ms | 0.51 ms | 61× |
 | $10^6$ | 0 | 2.41 s | 14.3 ms | 168× |
 | $10^6$ | 250000 | 2.38 s | 0.45 ms | 5,300× (4,900× by medians) |
+
+**Legendre with weights** (a later pass, 2026-10-07). JacobiRoots `-w` was timed against python-flint's `arb.legendre_p_root(n, k, weight=True)`, and both again without weights. The setup differs from the one above:
+
+- **JacobiRoots:** commit `5fb6e43`, with `-q`, which still computes every rounded value but prints only the summary. Times include about 12 ms of process start-up.
+- **Arb:** the first call in a fresh process, at $\lceil d\log_2 10\rceil+30$ bits. Every ball decided its rounding at that precision.
+- **Statistics:** medians of 5 fresh processes (3 for JacobiRoots at $n=3000$, $d=1000$). Before each run the script waited until total CPU load over 1 s was below 12%. Both programs used one core.
+
+| $n$ | $d$ | Zeros | JacobiRoots `-w` | without `-w` | Arb, weights | without | Ratio |
+|---|---|---|---|---|---|---|---|
+| 100 | 100 | all | 27.2 ms | 25.6 ms | 2.90 ms | 2.23 ms | 9.4× |
+| 1000 | 16 | all | 0.816 s | 0.702 s | 27.4 ms | 19.6 ms | 30× |
+| 1000 | 100 | all | 1.52 s | 1.24 s | 84.7 ms | 61.2 ms | 18× |
+| 1000 | 1000 | all | 12.36 s | 11.39 s | 0.708 s | 0.498 s | 17× |
+| 3000 | 16 | all | 7.31 s | 6.17 s | 85.1 ms | 57.8 ms | 86× |
+| 3000 | 100 | all | 13.37 s | 10.97 s | 0.257 s | 0.183 s | 52× |
+| 3000 | 1000 | all | 111 s | 102 s | 5.46 s | 3.38 s | 20× |
+| $10^4$ | 100 | $k=0$ | 48.2 ms | 43.5 ms | 0.60 ms | 0.57 ms | 80× |
+| $10^4$ | 100 | $k=2500$ | 48.6 ms | 43.5 ms | 0.69 ms | 0.58 ms | 71× |
+| $10^6$ | 16 | $k=0$ | 2.24 s | 1.92 s | 13.5 ms | 11.4 ms | 167× |
+| $10^6$ | 16 | $k=250000$ | 2.21 s | 1.89 s | 0.49 ms | 0.49 ms | 4,500× |
+| $10^6$ | 100 | $k=0$ | 3.54 s | 3.64 s | 19.6 ms | 17.9 ms | 180× |
+| $10^6$ | 100 | $k=250000$ | 3.45 s | 2.92 s | 0.53 ms | 0.53 ms | 6,600× |
+
+The ratio divides JacobiRoots' `-w` time by Arb's time with weights. It sets a whole JacobiRoots process against Arb's compute time alone, without Python start-up and `import flint`. Counted as whole processes (about 95 ms for Python with Arb), JacobiRoots was 2 to 7 times faster wherever it finished in under about 50 ms, as in `-k` mode at $n=10^4$. The interior ratios rest on Arb times of about 0.5 ms, mostly first-call overhead; a repeat measurement gave 5,800× instead of 6,600×. Arb balls were converted exactly to rationals, and both ends had to round alike: to $d$ places for zeros, to $d$ significant digits for weights. All printed digits agreed: 7,246 zeros with their weights from `-w` runs, including the zero 0 and its weight in five runs with odd $n$, and 7,241 zeros without `-w`. Every JacobiRoots run exited with code 0.
+
+**What the weights cost**, over the full grid:
+
+- **All zeros, $n\ge1000$:** they added 9 to 23% to JacobiRoots' time and 38 to 61% to Arb's.
+- **One zero, $n\ge10^5$:** they added 16 to 18% to JacobiRoots' time. Arb's rose 8 to 18% at $k=0$ and stayed within the noise (−1 to +7%) at $k=n/4$. One case ran 3% faster with `-w`: $n=10^6$, $d=100$, $k=0$. That zero lies $3.3\cdot10^{-104}$ from a rounding midpoint. Without `-w` its enclosure contained the midpoint, which then needed a Sturm count.
+- **JacobiRoots' extra precision:** `-w` raises the working precision. All-roots runs work 8 to 24 bits higher. In `-k` mode Newton runs at the certificate's precision $B$: 150 instead of 86 bits at $d=16$, 429 instead of 365 at $d=100$. $B$ itself is unchanged.
+
+**Interpretation.** For Legendre, Arb's dedicated routine is much faster with weights as without. At $n=1000$ and $3000$ it computed all zeros and weights 17 to 86 times faster. For one zero at $n=10^5$ and $10^6$ it was 146 to 180 times faster at $k=0$ and 495 to 6,600 times faster at $k=n/4$. Its interior zeros cost about the same at every $n$, while JacobiRoots' cost grows linearly. Threads would not change this ranking. JacobiRoots' Newton and certificate steps are independent across zeros, and the all-roots weights could follow as a second parallel phase. Even a perfect 8-fold speed-up on this 8-core CPU would leave about 14 s against Arb's single-core 5.46 s at $n=3000$, $d=1000$, and about 190 ms against 85 ms at $n=1000$, $d=100$. Arb's per-zero calls can be split the same way. What JacobiRoots offers is scope and packaging. It gives certified, correctly rounded zeros and weights for any rational $\alpha,\beta>-1$, where FLINT has no dedicated routine. It decides the rounding of each weight in the program, and reports a status when it cannot. Arb's routine returns balls, and rounding them correctly needs user code.
+
+**Reproduction.** One row, here $n=1000$, $d=100$:
+
+```
+JacobiRoots -n 1000 -d 100 -w -q
+python -c "import flint, time; flint.ctx.prec = 363; t = time.perf_counter(); [flint.arb.legendre_p_root(1000, k, weight=True) for k in range(500)]; print(time.perf_counter() - t)"
+```
+
+For one zero, add `-k K` and use `range(K, K + 1)`. For the times without weights, drop `-w` and `weight=True`. The harness, with its load checks and exact digit comparison, is not part of this repository.
 
 **$\alpha=1/2$, $\beta=-1/3$, all $n$ zeros** (Arb's generic routes):
 
