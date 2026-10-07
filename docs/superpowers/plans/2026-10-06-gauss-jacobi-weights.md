@@ -3140,3 +3140,11 @@ Expected (`real` times): all-roots `-w` costs about 1.1–1.2× the plain run. T
 
 Run: `git log --oneline general-jacobi..HEAD`
 Expected: the commits of Tasks 1–11, in order. Hand over to superpowers:finishing-a-development-branch. Do not push or merge without the user's go-ahead.
+
+---
+
+## Addendum: final review (Tasks 13–14)
+
+A final whole-branch review (five lenses, adversarial verification) found no false certificate in the shipped code, but one Important test gap (the `-k` weight enclosure was invisible to every test) and a set of minor test, robustness and documentation issues: statements in the docs, the `main.cpp` header and the design spec that were false, misleading, unhedged or incomplete.
+Task 13, commit `4369293`, fixed the code and tests: tests for the enclosed `-k` weight, status precedence in `-k` mode, `-q` diagnostics, refusal after the `-o` checks, the usage line, the diagnostics cap, the two-sided exponent cap and a slow refusal; the sum-rule oracle in `check_moments`; each lnΓ term of μ₀ at its own precision; the verifier's `significant()` without the 4300-digit `str()` limit; a `-w` golden record without `-q`.
+Task 14, the commit after it ("Final review: correct and hedge the -w documentation and spec"), corrected and hedged `docs/certified-jacobi-roots.md`, `docs/related-work.md`, `docs/verification.md`, the `main.cpp` header and usage comments (no code) and the design spec, with fresh measurements of the lnΓ setup and of the `-k` memory.

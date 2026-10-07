@@ -23,17 +23,18 @@
 // printed value is the correctly rounded (half away from zero) zero; an enclosure containing one rounding
 // tie is decided by a Sturm count at the tie (exact integer arithmetic if need be).  Roots failing a check
 // are recomputed with more precision (at most 3 times, not with a fixed -B).  The printed radius
-// bounds |printed value - zero l| for root[l] whenever the index is proven (a certified status or DIGITS_NOT_CERTIFIED,
-// even if an output error makes the exit code 2).  After NOT_CERTIFIED, STURM_FAILED or BRUNS_AND_STURM_FAILED each
-// printed interval only contains some zero of P_n, maybe not zero l; stderr then says so.
+// bounds |printed value - zero l| for root[l] whenever the index is proven (a certified status, DIGITS_NOT_CERTIFIED or
+// WEIGHTS_NOT_CERTIFIED, even if an output error makes the exit code 2).  After NOT_CERTIFIED, STURM_FAILED or
+// BRUNS_AND_STURM_FAILED each printed interval only contains some zero of P_n, maybe not zero l; stderr then says so.
 // Weights (-w): the Gauss-Jacobi weight of every printed zero, correctly rounded to d significant digits (half away from
 // zero) with a radius about the printed value.  All-roots mode: w_k = K / ((1 - x_k^2) prod_{j!=k} (x_k - x_j)^2),
 // K = (2n+s+1) mu_0 prod b_i^2, over the certified enclosures of all zeros; -k: an eigenvector (sin theta) bound with a gap
 // proven by Sturm counts (Bruns' brackets for Legendre).  mu_0 = 2^(s+1) Gamma(alpha+1) Gamma(beta+1) / Gamma(s+2) in
-// closed form for integer and half-integer alpha, beta, otherwise from MPFR's correctly rounded lnGamma (a one-time cost
-// of about 3 s at d = 5000, 40 s at d = 10^4).  An undecided weight raises the precision of the zeros (measured deficits,
-// then +64, +128, +256 bits); WEIGHTS_NOT_CERTIFIED if it stays undecided.  No weights unless the indices are proven.  With
-// alpha = beta and odd n the exact zero 0 is printed too, as root[n/2] with its weight.
+// closed form for integer and half-integer alpha, beta up to 2^16, otherwise from MPFR's correctly rounded lnGamma (its
+// setup, paid on every run, costs about 3-4 s at d = 5000 and 40 s at d = 10^4 for small arguments such as 1/3).  An
+// undecided weight raises the precision of the zeros (measured deficits, then +64, +128, +256 bits); WEIGHTS_NOT_CERTIFIED
+// if it stays undecided.  No weights unless the indices are proven.  With alpha = beta and odd n, all-roots mode also
+// prints the exact zero 0, as root[n/2], and its weight once completeness is proven.
 //
 // Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
 //         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
@@ -41,12 +42,13 @@
 //         CMake build does)
 // Usage:  JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
 //   -n  polynomial order                -a  alpha > -1: integer, fraction P/Q or decimal (default 0)
-//   -b  beta  > -1, same syntax (default: beta = alpha; then only the positive zeros are computed, by symmetry)
+//   -b  beta  > -1, same syntax (default: beta = alpha; then only the positive zeros are computed, by symmetry,
+//       and with -w and odd n also the zero 0)
 //   -d  target decimal digits (100)     -B  fixed-point bits of the certificate (default: target bits + 64)
 //   -k  certify only the root with index k (0 = largest)      -q  summary only     -o  write roots to file
 //   -w  also the quadrature weights (d significant digits)
-// Exit status: 0 certified, 1 not certified, 2 invalid arguments, -w weights out of range (mu_0 beyond 2^(+-2^24)),
-// output error or out of memory.
+// Exit status: 0 certified, 1 not certified, 2 invalid arguments, -w weights out of range (mu_0 or, in all-roots mode,
+// K' = 4^(n-1) K beyond 2^(+-2^24)), output error or out of memory.
 
 #include <cstdarg>                      // before gmp.h/mpfr.h: declares mpfr_vasprintf
 #include <gmp.h>

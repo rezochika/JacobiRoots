@@ -57,7 +57,9 @@ with the dyadic center c_j = M_j / 2^{B_j}.
       1 − x_0 ≥ L₊ = 2(α+1) / (n(n+s+1)),   1 + x_{n−1} ≥ L₋ = 2(β+1) / (n(n+s+1))   (exact rationals).
 
   (Equivalently: one Newton step from ±1 never passes the extreme zero.) L₊ is within a factor n of
-  1 − x_0 and matches it to 6 digits for 1 + α = 10⁻⁷⁰⁰.
+  1 − x_0, and much closer for α near −1: 1/(1 − x_0) = 1/L₊ − Σ_{j>0} 1/(1 − x_j), so the relative
+  gap (1 − x_0 − L₊)/(1 − x_0) = L₊ Σ_{j>0} 1/(1 − x_j) is O((1+α)n²) (measured: about (1+α)/2). For
+  1 + α = 10⁻⁷⁰⁰ (n = 3, β = 0) it is 4.4·10⁻⁷⁰¹: L₊ matches 1 − x_0 to about 700 digits.
 
 ### μ₀ enclosure
 
@@ -88,6 +90,12 @@ Otherwise ln μ₀ = (s+1) ln 2 + lnΓ(α+1) + lnΓ(β+1) − lnΓ(s+2), evaluat
   weight ladder (so μ₀ never limits a ladder round) and L_Γ bounds log₂ of the largest |term|. L_Γ
   is taken from the bit lengths of the exact rational arguments, never from doubles (α = 10⁴⁰⁰ is
   `inf` as a double, yet α = 10⁴⁰⁰, β = α + 1 has μ₀ ≈ 10⁻²⁰⁰ in range).
+- **Per-term precision** (Task 13). Each lnΓ term is evaluated at its own precision
+  q_i = max(64, p_μ − (L_Γ − L_i)), where L_i bounds log₂ of that term as L_Γ bounds the largest
+  (L_Γ also covers |s+1| for the (s+1) ln 2 term). Every term then has the same absolute error, about
+  2^(L_Γ − p_μ), and a small argument next to a huge one does not pay MPFR's lnΓ setup at the huge
+  one's precision: α = 10¹⁰⁰⁰⁰, β = 1/3 is refused in 0.03 s instead of about 38 s. The terms are
+  summed at p_μ with outward rounding.
 - **Range and refusal.** All existing argument and `-o` checks run first, unchanged. Then, with
   `-w` only, the program raises MPFR's exponent range to its maximum
   (`mpfr_set_emax(mpfr_get_emax_max())`, `mpfr_set_emin(mpfr_get_emin_min())`) and evaluates μ₀,
@@ -157,8 +165,9 @@ Order in `run()`:
    10⁻⁶⁰ and 10⁻¹⁹, and the resulting S_j = +∞ takes the endpoint branch below, which still raises
    the zero. If I_j
    reaches |x| ≥ 1 (S_j undefined; only I_0, I_{n−1} or a mirror can, once completeness holds), or S_j
-   is not finite (a non-finite D_j, i.e. ρ_j = 0, raises nothing), D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8
-   with L = L₊ or L₋ — the center is not used, since it can be exactly ±1. Deficits are rounded up to
+   is not finite, D_j = ⌈log₂(ρ_j / L)⌉ + ⌈3.33·d⌉ + 8 with L = L₊ or L₋ — the center is not used,
+   since it can be exactly ±1. Only a finite positive D_j raises zero j; the finiteness test is a
+   guard, since ρ_j > 0 always keeps D_j finite. Deficits are rounded up to
    multiples of 64 and measured from each zero's **own current precision** p_j. Zeros are grouped by
    target precision (one Newton object per group), refined, and re-certified with B_j = p_j′ + 64; for
    them `raised` is set and `tie_done`/`tie_tried` are reset. Then, if any zero was raised, one
@@ -261,8 +270,9 @@ The summary's `bits=` and `B=` report the largest precision and B used by any ze
 - **Summary line.** With `-w` only: `roots=` counts root lines (m + 1 with the middle node); after
   `certificate=…s` and immediately before the status come `weights=<count>` (weight lines, including
   the middle node and undecided weights) and `max_weight_relradius<=<x>`: the maximum over printed
-  weights of r / w_lo rounded up (r the printed radius, w_lo > 0 the enclosure's lower end), which
-  bounds |printed − w| / w; `inf` if any weight is printed as `undecided`. After an index failure:
+  weights of r / w_lo, rounded up (r the weight's exact radius about the printed value, before it is
+  rounded up for printing; w_lo > 0 the enclosure's lower end), which bounds |printed − w| / w; `inf`
+  if any weight is printed as `undecided`. After an index failure:
   `weights=0 max_weight_relradius<=inf`. Weight time counts in `certificate=`.
 - **`-o` with `-w`.** `k center radius weight wradius`: the center with d + 5 decimals (as now), the
   weight as the enclosure midpoint rounded to d + 5 significant digits (not correctly rounded, like
@@ -294,11 +304,18 @@ output error, out of memory).
   endpoint weights for large α, β cost no extra bits here.
 - μ₀: milliseconds in closed form (integer and half-integer α, β ≤ 2¹⁶); otherwise the one-time
   lnΓ setup above (0.35 s at d = 2500, 3.3 s at d = 5000, 38 s at d = 10⁴), not counted in
-  `newton=`/`certificate=`.
+  `newton=`/`certificate=`. It is paid on every run, and these figures hold whenever an argument is
+  small (α = 1/3, or α = 65537 with β = 1/3); with only large arguments (and the trivial
+  lnΓ(1) = lnΓ(2) = 0) it is cheaper (α = 65537, β = 0: 3.7–5.7 s at d = 10⁴).
 - `-k`: one Newton step at B per refinement; the two gap counts replace the index check's counts
   (more only after a wrong seed); for tiny weights (large α, β) a deficit raise of about
   log₂(‖v‖/δ) bits. Measured: 1.06–1.16× the time without `-w`, 1.9× for the tiny weight of
   `-n 2000 -a 100 -b 0 -k 0 -d 50`.
+- `-k` memory: the deficit raise keeps all n Newton coefficients (2n unless α = β) at the raised
+  precision B′ ≈ B + log₂(‖v‖/δ), O(n·B′) memory. Measured: `-n 200000 -a 1000 -b 0 -k 0 -d 20 -w -q`
+  reached B′ = 8753 and took 474 MB and 45–54 s, against 26 MB and 2–3 s without `-w`; n = 10⁶ would
+  need about 2.7 GB. An explicit large `-B` with `-w -k` has the same O(n·B) effect. Accepted and
+  documented (a decision of the user): a Newton refactor would also touch the path without `-w`.
 
 ## Testing
 
@@ -335,7 +352,10 @@ only, sharing nothing with `main.cpp`.
      inconclusive. For α = β = −½, F vanishes at every zero, so those weights are inconclusive.
    - If the ends round differently, or are neither all inside the radius interval nor all beyond the
      same end of it, refine further; after a cap the case is reported inconclusive, never failed.
-5. **Sum rule.** Σ w = μ₀ within the summed radii (integer and π-rational cases).
+5. **Sum rule** (implemented in Task 13, in `check_moments`). Σ w = μ₀ within the summed radii: the
+   full rule's interval for Σ w must meet μ₀'s enclosure, wherever the oracle knows μ₀ (integer pairs,
+   two half-integers: R·π, one of each: R·√2). It catches a common scale error, which the normalized
+   moments cannot see.
 6. **Known values.** Legendre n = 5 to 10 digits (0.2369268851, 0.4786286705, 0.5688888889 = 128/225);
    n = 3 (5/9, 8/9); Chebyshev T: π/n.
 7. **Arb (optional).** Digit-for-digit agreement with `arb.legendre_p_root(n, k, weight=True)`;
@@ -361,13 +381,27 @@ only, sharing nothing with `main.cpp`.
 - Same parameters with and without `-w` (all-roots and `-k`): equal node values and node statuses
   where the nodes certify; radii not compared. `-k` and all-roots with `-w` give the same weight
   digits.
-- `-q` summary fields; `-o` five-field lines, written only when everything is certified.
+- `-q` summary fields; `-o` five-field lines, written only when everything is certified. The usage
+  line for a malformed command line contains ` [-q] [-w] [-o FILE]` (`test_cli`, Task 13).
 - WEIGHTS_NOT_CERTIFIED: a named command, chosen during planning, whose zeros certify and whose
   weights do not. The combined DIGITS_NOT_CERTIFIED case lists undecided weights on stderr; an index
-  failure prints no weight lines, the stderr note and `weights=0 max_weight_relradius<=inf`.
+  failure prints no weight lines, the stderr note and `weights=0 max_weight_relradius<=inf`. Task 13
+  adds:
+  - `-k` precedence: DIGITS_NOT_CERTIFIED also takes precedence over WEIGHTS_NOT_CERTIFIED in `-k`
+    mode (`-n 30 -a 0 -b 1 -d 15 -B 40 -k 7 -w`), with both diagnostics on stderr;
+  - `-q` diagnostics: after an index failure with `-q`, stdout is the summary alone and stderr still
+    says `weights not computed: the root indices are not proven`;
+  - the diagnostics cap (`test_weight_diagnostics_are_capped`): 25 undecided weights
+    (`-n 50 -d 30 -B 110 -w -q`) give five `weight[k]: …` lines, then `... and 20 more`.
 - Out of range: α = 10⁴⁰⁰, β = 0 and α = 10⁸, β = 0 (the 2²⁴ cap) exit 2 with exactly the message on
   stderr and nothing on stdout (every platform); α = 10⁶, β = 0 certifies. K′ alone: α = β = 10⁴⁰⁰⁰,
-  n = 1300 is refused in all-roots mode, not with `-k 0` (K′ is not needed there).
+  n = 1300 is refused in all-roots mode, not with `-k 0` (K′ is not needed there). Task 13 adds:
+  - refusal after the `-o` checks: with an unwritable `-o` file, α = 10⁸ reports the file, not the
+    range;
+  - the two-sided cap: μ₀ = 2^(α+1)/(α+1) for β = 0, so α = 16777000 (μ₀ near 2^(2²⁴ − 239)) certifies
+    and α = 16777246 (near 2^(2²⁴ + 7)) is refused;
+  - the slow-refusal regression (`test_huge_parameter_with_a_small_general_one_is_refused_fast`):
+    α = 10¹⁰⁰⁰⁰, β = 1/3 is refused within 10 s (per-term lnΓ precision; it took about 38 s).
 - Closed-form μ₀: `-n 2 -d 10000 -w` with (α, β) = (−½, −½), (3, 1), (0, −½) each finish within 5 s
   (milliseconds; lnΓ would take about 38 s). The oracle's μ₀ also covers one integer and one
   half-integer parameter (rational × √2), and the oracle test includes (0, −½) and (5/2, 1).
@@ -383,11 +417,19 @@ only, sharing nothing with `main.cpp`.
     0.4015 − 3·10⁻⁴⁷, next to a rounding tie; the tier raises nothing, and the ladder raises all three
     zeros (the neighbours' terms too) and decides w_0 = 4.01e-01 in round 1 (174 bits);
   - endpoint step: 1 + α = 10⁻⁷⁰⁰ (written out in digits), β = 0, small n, d = 10;
-  - `-k` raise: `-n 100 -a 100 -b 0 -k 0 -d 10` (log₂(‖v‖/δ) ≈ 152);
+  - `-k` raise: `-n 100 -a 100 -b 0 -k 0 -d 10` (log₂(‖v‖/δ) ≈ 152).
+- `-k` weights at a small fixed `-B`, which allows no refinement:
   - undecided `-k` weight (`test_undecided_single_root_weight`, Task 7): `-n 8 -a 1/2 -b 1/3 -d 1 -w`
-    with `-k 0 -B 5` and `-k 7 -B 7`; the fixed `-B` allows no refinement, so the weight has no
-    enclosure (no gap proven; the eigenvector bound void): the line `weight[k] = undecided`, the
-    reason on stderr and `weights=1 max_weight_relradius<=inf`.
+    with `-k 0 -B 5` and `-k 7 -B 7`; the weight has no enclosure (no gap proven; the eigenvector
+    bound void): the line `weight[k] = undecided`, the reason on stderr and
+    `weights=1 max_weight_relradius<=inf`;
+  - the enclosed `-k` weight (`test_enclosed_single_root_weight`, Task 13): (α, β) = (0, 1), n = 8,
+    k = 0, 3, 6, 7 at `-B 8`, and Legendre n = 9, k = 0, 1 at `-B 12`, all with d = 30, end in
+    DIGITS_NOT_CERTIFIED with a weight enclosure wider than the printed digits. The printed weight and
+    radius must contain the true weight (Szegő's formula with exact μ₀ at both ends of a zero
+    bracket), the relative radius on stderr is pinned, and so is k = 3's printed midpoint line.
+    `-n 8 -a 0 -b 1 -k 3 -d 2 -B 9 -w` decides the zero's digits but not the weight:
+    WEIGHTS_NOT_CERTIFIED, `4.2e-01  radius <= 3.42e-02`, which holds the weight 0.4241894377….
 - Without `-w`: the existing suite and golden records unchanged.
 
 ## Documentation

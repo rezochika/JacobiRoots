@@ -1,7 +1,8 @@
 # Repeatable verification
 
 Run these commands from the repository root. Python 3.9+ and the GMP/MPFR C++ build
-are required. The scripts use only the Python standard library.
+are required. The scripts use only the Python standard library, except that the
+optional `ArbComparison` test imports python-flint when it is installed.
 
 ## Regression suite
 
@@ -22,10 +23,12 @@ and Windows/POSIX executable names. `JACOBI_EXE` overrides discovery.
 `tests/test_weights.py` covers the weights (`-w`): known values, the output format, statuses, the
 precision refinements, and two independent oracles from `tests/jacobi_check.py`. Szegő's classical
 weight formula is evaluated exactly at both ends of a Sturm-refined zero bracket where the integral
-`mu_0` is exact (integer parameters) or a rational multiple of pi (half-integers with an integer sum),
-and the rule's moments are checked for degrees up to `2n - 1`. Its optional `ArbComparison` test
-compares Gauss–Legendre weights digit for digit with Arb's certified weights; it runs only when
-python-flint is installed (`pip install python-flint`) and is skipped otherwise. Its four golden
+`mu_0` is known: exact for two integer parameters, a rational multiple of pi for two half-integers,
+and a rational multiple of sqrt(2) for one of each. The rule's moments are checked for degrees up to
+`2n - 1`, and in those three cases the sum rule checks the sum of the weights against `mu_0`.
+Its optional `ArbComparison` test compares Gauss–Legendre weights digit for digit with Arb's
+certified weights; it runs only when python-flint is installed (`pip install python-flint`) and
+is skipped otherwise. Its four golden
 records (`tests/golden/weights_*.txt`) are written by `tests/make_golden.py` with the others but are
 checked only by `tests/test_weights.py`.
 
@@ -54,7 +57,9 @@ ties at 1, 5, 20 and 100 digits in all-roots and single-root modes.
 
 With `-w` it also checks the weights of every regular grid case in both modes: the printed
 format, Szegő's formula on its own expanded polynomial where `mu_0` is known exactly, and the
-normalized moments of the full rule for every parameter pair.
+normalized moments of the full rule for every parameter pair. Every pair in that grid has
+alpha != beta, so the symmetric case (positive zeros only, and the middle node for odd n) is
+checked only by `tests/test_weights.py`.
 
 The JSON report records the executable hash, environment, coverage, per-run
 results and failures. A failed executable run or numerical check produces a
