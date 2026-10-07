@@ -1,0 +1,209 @@
+executable C:\Users\rezoc\CLionProjects\JacobiRoots-5fb6e43\build-release\JacobiRoots.exe (sha256 8db53f0be6e29100)
+[1/36] leg-1000-d100: -n 1000 -d 100 -w
+  run 1/3: 1.517 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 1.468 s, 5.9 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 1.467 s, 5.9 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 2.4 s
+[2/36] cheb1-1000-d100: -n 1000 -a -1/2 -d 100 -w
+  run 1/3: 1.246 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 1.242 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 1.234 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 2.1 s
+[3/36] geg-1001-d60: -n 1001 -a 3/2 -d 60 -w
+  run 1/3: 1.166 s, 5.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 1.158 s, 5.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 1.157 s, 5.6 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 2.1 s
+[4/36] int-1000-d100: -n 1000 -a 3 -b 1 -d 100 -w
+  run 1/3: 3.506 s, 6.4 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 3.441 s, 6.4 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 3.540 s, 6.5 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 4.1 s
+[5/36] gen-1000-d100: -n 1000 -a 1/3 -b -1/4 -d 100 -w
+  run 1/3: 3.553 s, 6.5 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 3.546 s, 6.5 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 3.571 s, 6.5 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 4.2 s
+[6/36] gen-100-d1000: -n 100 -a 1/3 -b -1/4 -d 1000 -w
+  run 1/3: 0.322 s, 6.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.325 s, 6.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.323 s, 6.6 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 0.4 s
+[7/36] gen-1000-d1000: -n 1000 -a 1/3 -b -1/4 -d 1000 -w
+  run 1/1: 28.943 s, 12.6 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 15.5 s
+[8/36] endpoint-500-d100: -n 500 -a -99/100 -b 1/2 -d 100 -w
+  run 1/3: 0.848 s, 5.9 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.855 s, 5.9 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.857 s, 5.9 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 1.2 s
+[9/36] sym-endpoint-1000-d50: -n 1000 -a -999/1000 -d 50 -w
+  run 1/3: 1.044 s, 5.7 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 1.055 s, 5.7 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 1.060 s, 5.7 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 2.1 s
+[10/36] large-alpha-500-d50: -n 500 -a 50 -b 1/7 -d 50 -w
+  run 1/3: 0.714 s, 5.7 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.757 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.713 s, 5.7 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 1.2 s
+[11/36] decimal-200-d60: -n 200 -a 0.7 -b -0.5 -d 60 -w
+  run 1/3: 0.147 s, 5.4 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.132 s, 5.4 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.131 s, 5.4 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 0.4 s
+[12/36] gen-3000-d100: -n 3000 -a 1/3 -b -1/4 -d 100 -w
+  run 1/1: 38.926 s, 9.3 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 40.3 s
+[13/36] gen-10000-d20: -n 10000 -a 1/3 -b -1/4 -d 20 -w
+  run 1/1: 258.250 s, 13.9 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 571.2 s
+[14/36] tie-n2-d1: -n 2 -a 7/10 -b -1/2 -d 1 -w
+  run 1/3: 0.017 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.016 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.014 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 0.2 s
+[15/36] tie-n2-d1-refl: -n 2 -a -1/2 -b 7/10 -d 1 -w
+  run 1/3: 0.016 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.014 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.014 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 0.2 s
+[16/36] exact-n2-d10: -n 2 -a 0 -b 6 -d 10 -w
+  run 1/3: 0.016 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 0.012 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 0.012 s, 5.2 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 0.2 s
+[17/36] leg-1e6-k250000-d50: -n 1000000 -k 250000 -d 50 -w
+  run 1/3: 3.626 s, 104.4 MB, exit 0, ISOLATED_BY_BRUNS
+  run 2/3: 3.207 s, 104.4 MB, exit 0, ISOLATED_BY_BRUNS
+  run 3/3: 2.851 s, 104.4 MB, exit 0, ISOLATED_BY_BRUNS
+  checking ...
+  check: passed in 12.3 s
+[18/36] gen-1e5-k0-d50: -n 100000 -a 1/3 -b -1/4 -k 0 -d 50 -w
+  run 1/3: 0.648 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.640 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.660 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 2.3 s
+[19/36] gen-1e5-k50000-d50: -n 100000 -a 1/3 -b -1/4 -k 50000 -d 50 -w
+  run 1/3: 0.602 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.621 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.635 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 1.0 s
+[20/36] gen-1e5-k99999-d50: -n 100000 -a 1/3 -b -1/4 -k 99999 -d 50 -w
+  run 1/3: 0.543 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.556 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.525 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.9 s
+[21/36] gen-1e6-k500000-d30: -n 1000000 -a 1/3 -b -1/4 -k 500000 -d 30 -w
+  run 1/3: 5.144 s, 158.2 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 5.101 s, 158.2 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 5.127 s, 158.2 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 11.0 s
+[22/36] gen-1e6-k0-d100: -n 1000000 -a 1/3 -b -1/4 -k 0 -d 100 -w
+  run 1/3: 6.166 s, 219.3 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 6.031 s, 219.3 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 6.055 s, 219.3 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 8.9 s
+[23/36] gen-1e7-k5000000-d20: -n 10000000 -a 1/3 -b -1/4 -k 5000000 -d 20 -w
+  run 1/1: 55.888 s, 1536.2 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 181.5 s
+[24/36] endpoint-1e5-k0-d50: -n 100000 -a -99/100 -b 1/2 -k 0 -d 50 -w
+  run 1/3: 0.523 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.525 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.520 s, 23.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 1.0 s
+[25/36] large-alpha-1e4-k0-d30: -n 10000 -a 50 -b 1/7 -k 0 -d 30 -w
+  run 1/3: 0.117 s, 7.5 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.116 s, 7.5 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.117 s, 7.5 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.3 s
+[26/36] int-1e5-k12345-d100: -n 100000 -a 3 -b 1 -k 12345 -d 100 -w
+  run 1/3: 0.601 s, 26.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.601 s, 26.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.599 s, 26.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.9 s
+[27/36] gen-1000-k10-d1000: -n 1000 -a 1/3 -b -1/4 -k 10 -d 1000 -w
+  run 1/3: 0.078 s, 6.7 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.076 s, 6.7 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.076 s, 6.7 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.2 s
+[28/36] gen-100-k0-d5000: -n 100 -a 1/3 -b -1/4 -k 0 -d 5000 -w
+  run 1/3: 3.265 s, 17.2 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 3.248 s, 17.2 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 3.331 s, 17.2 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.3 s
+[29/36] gen-50-k0-d10000: -n 50 -a 1/3 -b -1/4 -k 0 -d 10000 -w
+  run 1/1: 43.639 s, 48.4 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.4 s
+[30/36] tie-n2-k0-d1: -n 2 -a 7/10 -b -1/2 -k 0 -d 1 -w
+  run 1/3: 0.015 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.014 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.013 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.2 s
+[31/36] gen-1000-d100-nw: -n 1000 -a 1/3 -b -1/4 -d 100
+  run 1/3: 3.071 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 3.083 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 3.201 s, 5.8 MB, exit 0, COMPLETE_ENCLOSURE
+  checking ...
+  check: passed in 3.1 s
+[32/36] gen-1e6-k500000-d30-nw: -n 1000000 -a 1/3 -b -1/4 -k 500000 -d 30
+  run 1/3: 5.208 s, 158.1 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 5.089 s, 158.1 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 5.063 s, 158.1 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 10.2 s
+[33/36] fail-digits-B70: -n 20 -a 1/3 -b -1/4 -d 20 -B 70 -w
+  run 1/3: 0.018 s, 5.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+  run 2/3: 0.016 s, 5.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+  run 3/3: 0.016 s, 5.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+  checking ...
+  check: passed in 0.2 s
+[34/36] fail-weights-B115: -n 50 -d 30 -B 115 -w
+  run 1/3: 0.017 s, 5.2 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+  run 2/3: 0.015 s, 5.2 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+  run 3/3: 0.015 s, 5.2 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+  checking ...
+  check: passed in 0.2 s
+[35/36] fail-complete-B1: -n 13 -a -1/2 -d 5 -B 1 -w
+  run 1/3: 0.016 s, 5.1 MB, exit 1, NOT_CERTIFIED
+  run 2/3: 0.015 s, 5.2 MB, exit 1, NOT_CERTIFIED
+  run 3/3: 0.013 s, 5.1 MB, exit 1, NOT_CERTIFIED
+  checking ...
+  check: passed in 0.2 s
+[36/36] fail-index-k-B1: -n 6 -a 1/3 -b -1/4 -d 5 -k 2 -B 2 -w
+  run 1/3: 0.016 s, 5.2 MB, exit 1, STURM_FAILED
+  run 2/3: 0.014 s, 5.2 MB, exit 1, STURM_FAILED
+  run 3/3: 0.014 s, 5.2 MB, exit 1, STURM_FAILED
+  checking ...
+  check: passed in 0.2 s
+36/36 cases passed in 1440 s; wrote C:\Users\rezoc\CLionProjects\JacobiRoots-paper\reproducibility\results\2026-10-07-windows
+exit=0

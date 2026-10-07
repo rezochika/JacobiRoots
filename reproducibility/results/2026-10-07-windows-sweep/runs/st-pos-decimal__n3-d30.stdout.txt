@@ -1,0 +1,7 @@
+root[0] = 0.866025408514676487607112587728  radius <= 1.78e-31
+weight[0] = 1.04719759753440674066344189754e+00  radius <= 2.00e-30
+root[1] = 0.000000028888888014814843109281  radius <= 1.19e-31
+weight[1] = 1.04719753097027610915554787325e+00  radius <= 6.08e-32
+root[2] = -0.866025377403565702421931697010  radius <= 2.25e-31
+weight[2] = 1.04719730732656058233822656375e+00  radius <= 4.23e-30
+n=3 a=-1/2 b=-4999999/10000000 digits=30 bits=136 B=200 roots=3 max_newton_steps=3 max_radius<=2.25e-31 newton=0.00s certificate=0.00s weights=3 max_weight_relradius<=4.04e-30 COMPLETE_ENCLOSURE

@@ -1,0 +1,7 @@
+executable C:\Users\rezoc\CLionProjects\JacobiRoots-5fb6e43\build-release\JacobiRoots.exe (sha256 8db53f0be6e29100)
+[1/1] hard-alpha-2e5-k0-d20: -n 200000 -a 1000 -b 0 -k 0 -d 20 -w
+  run 1/3: 64.528 s, 462.7 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 61.377 s, 462.7 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 56.671 s, 462.7 MB, exit 0, ISOLATED_BY_STURM
+1/1 cases passed in 183 s; NOT independently checked: hard-alpha-2e5-k0-d20; wrote C:\Users\rezoc\CLionProjects\JacobiRoots-paper\reproducibility\results\2026-10-07-windows-repeats-hard
+note: 1 case(s) without an independent check: hard-alpha-2e5-k0-d20

@@ -1,0 +1,1024 @@
+{
+  "schema_version": 1,
+  "tool": "reproducibility/native_results.py",
+  "command_line": [
+    "C:\\Users\\rezoc\\AppData\\Local\\Temp\\jr-flint\\Scripts\\python.exe",
+    "-m",
+    "reproducibility.native_results",
+    "--exe",
+    "C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release/JacobiRoots.exe",
+    "--cases",
+    "gen-1000-d1000,gen-3000-d100,gen-10000-d20,gen-1e7-k5000000-d20,gen-50-k0-d10000",
+    "--repeat",
+    "3",
+    "--no-check",
+    "--outdir",
+    "reproducibility/results/2026-10-07-windows-repeats"
+  ],
+  "configuration": {
+    "selection": "cases",
+    "repeat": 3,
+    "repeat_threshold_s": 20.0,
+    "timeout_s": 3600,
+    "check": false,
+    "skip_check": [],
+    "full_limit": null,
+    "default_full_limit": 1000,
+    "case_full_limits": {
+      "gen-3000-d100": 3000
+    },
+    "check_timeout_s": 3600.0,
+    "strict": false,
+    "sample_seed": 12345,
+    "memory_unit": "MB = 2^20 bytes"
+  },
+  "environment": {
+    "generated_utc": "2026-10-07T13:01:55+00:00",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "machine": "AMD64"
+    },
+    "cpu": "11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz",
+    "logical_cores": 16,
+    "ram_bytes": 34150707200,
+    "python": {
+      "version": "3.14.0",
+      "implementation": "CPython",
+      "executable": "C:\\Users\\rezoc\\AppData\\Local\\Temp\\jr-flint\\Scripts\\python.exe",
+      "build": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "flint": {
+      "python_flint": "0.9.0",
+      "flint": "3.6.0"
+    },
+    "executable": {
+      "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe",
+      "sha256": "8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946",
+      "size_bytes": 1349980,
+      "mtime_utc": "2026-10-07T09:18:23.868350+00:00",
+      "pinned_path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe",
+      "is_pinned_path": true,
+      "sha256_matches_pinned_prefix": true,
+      "embedded_compiler_strings": [
+        "GCC: (GNU) 15.2.0",
+        "GCC: (xPack MinGW-w64 GCC x86_64) 15.2.0"
+      ],
+      "source_checkout": {
+        "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43",
+        "head": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+        "sources_match_pinned_commit": {
+          "main.cpp": {
+            "git_object_match": true,
+            "raw_bytes_identical": false,
+            "identical_after_crlf_to_lf": true
+          },
+          "CMakeLists.txt": {
+            "git_object_match": true,
+            "raw_bytes_identical": false,
+            "identical_after_crlf_to_lf": true
+          }
+        }
+      }
+    },
+    "git": {
+      "available": true,
+      "worktree": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-paper",
+      "head": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+      "branch": "paper-evidence",
+      "pinned_commit": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+      "sources": [
+        "main.cpp",
+        "CMakeLists.txt"
+      ],
+      "sources_identical_to_pinned": true,
+      "sources_comparison": {
+        "main.cpp": {
+          "git_object_match": true,
+          "raw_bytes_identical": false,
+          "identical_after_crlf_to_lf": true
+        },
+        "CMakeLists.txt": {
+          "git_object_match": true,
+          "raw_bytes_identical": false,
+          "identical_after_crlf_to_lf": true
+        }
+      },
+      "uncommitted_changes_in_sources_or_tests": []
+    }
+  },
+  "cases": [
+    {
+      "id": "gen-1000-d1000",
+      "args": "-n 1000 -a 1/3 -b -1/4 -d 1000 -w",
+      "argv": [
+        "-n",
+        "1000",
+        "-a",
+        "1/3",
+        "-b",
+        "-1/4",
+        "-d",
+        "1000",
+        "-w"
+      ],
+      "purpose": "high precision and moderate n (expect ~30 s)",
+      "group": "complete",
+      "quick_only": false,
+      "expected_status": "COMPLETE_ENCLOSURE",
+      "expected_exit": 0,
+      "n": 1000,
+      "alpha": "1/3",
+      "beta": "-1/4",
+      "beta_given": true,
+      "digits": 1000,
+      "k": null,
+      "B": null,
+      "weights": true,
+      "mode": "all",
+      "output": {
+        "summary": {
+          "line": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=8.22s certificate=20.35s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+          "status": "COMPLETE_ENCLOSURE",
+          "raw": {
+            "n": "1000",
+            "a": "1/3",
+            "b": "-1/4",
+            "digits": "1000",
+            "bits": "3374",
+            "B": "3438",
+            "roots": "1000",
+            "max_newton_steps": "8",
+            "max_radius": "5.00e-1001",
+            "newton": "8.22s",
+            "certificate": "20.35s",
+            "weights": "1000",
+            "max_weight_relradius": "4.49e-1000"
+          },
+          "n": 1000,
+          "digits": 1000,
+          "bits": 3374,
+          "B": 3438,
+          "roots": 1000,
+          "max_newton_steps": 8,
+          "weights": 1000,
+          "a": "1/3",
+          "b": "-1/4",
+          "newton_s": 8.22,
+          "certificate_s": 20.35,
+          "max_radius": "5.00e-1001",
+          "max_radius_value": 0.0,
+          "max_weight_relradius": "4.49e-1000",
+          "max_weight_relradius_value": 0.0
+        },
+        "root_lines": 1000,
+        "weight_lines": 1000,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 2001,
+        "stderr_lines": 0,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 28.728249799998594,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 13213696,
+            "peak_working_set_bytes": 13213696,
+            "peak_private_commit_bytes": 8908800,
+            "page_faults": 3519
+          },
+          "process_lifetime_s": 28.7261706,
+          "cpu_user_s": 28.625,
+          "cpu_kernel_s": 0.046875,
+          "system_cpu_busy_fraction": 0.1997349102773246,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "818dfcbdd3073514a8d7e41b7b2a4015db17ef1427c017875833f05bb9eb56af",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 29.133331000004546,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 13209600,
+            "peak_working_set_bytes": 13209600,
+            "peak_private_commit_bytes": 8904704,
+            "page_faults": 3518
+          },
+          "process_lifetime_s": 29.131349099999998,
+          "cpu_user_s": 29.015625,
+          "cpu_kernel_s": 0.03125,
+          "system_cpu_busy_fraction": 0.1870370990984953,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "818dfcbdd3073514a8d7e41b7b2a4015db17ef1427c017875833f05bb9eb56af",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 28.486168300005374,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 13213696,
+            "peak_working_set_bytes": 13213696,
+            "peak_private_commit_bytes": 8912896,
+            "page_faults": 3517
+          },
+          "process_lifetime_s": 28.484205799999998,
+          "cpu_user_s": 28.375,
+          "cpu_kernel_s": 0.046875,
+          "system_cpu_busy_fraction": 0.17128359846407026,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "818dfcbdd3073514a8d7e41b7b2a4015db17ef1427c017875833f05bb9eb56af",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 28.728249799998594,
+      "wall_min_s": 28.486168300005374,
+      "peak_memory_max_bytes": 13213696,
+      "peak_private_commit_max_bytes": 8912896,
+      "system_cpu_busy_fraction_max": 0.1997349102773246,
+      "status": "COMPLETE_ENCLOSURE",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/gen-1000-d1000.stdout.txt",
+      "stderr_file": "runs/gen-1000-d1000.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "gen-1000-d1000",
+        "n": "1000",
+        "alpha": "1/3",
+        "beta": "-1/4",
+        "d": "1000",
+        "mode": "all",
+        "status": "COMPLETE_ENCLOSURE",
+        "max_node_radius": "5.00e-1001",
+        "max_weight_relradius": "4.49e-1000",
+        "wall_median_s": "28.7",
+        "peak_memory_mb": "12.6",
+        "check": "not run (--no-check)"
+      }
+    },
+    {
+      "id": "gen-3000-d100",
+      "args": "-n 3000 -a 1/3 -b -1/4 -d 100 -w",
+      "argv": [
+        "-n",
+        "3000",
+        "-a",
+        "1/3",
+        "-b",
+        "-1/4",
+        "-d",
+        "100",
+        "-w"
+      ],
+      "purpose": "larger complete rule (every node and weight checked)",
+      "group": "complete",
+      "quick_only": false,
+      "expected_status": "COMPLETE_ENCLOSURE",
+      "expected_exit": 0,
+      "n": 3000,
+      "alpha": "1/3",
+      "beta": "-1/4",
+      "beta_given": true,
+      "digits": 100,
+      "k": null,
+      "B": null,
+      "weights": true,
+      "mode": "all",
+      "output": {
+        "summary": {
+          "line": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=8.35s certificate=24.63s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+          "status": "COMPLETE_ENCLOSURE",
+          "raw": {
+            "n": "3000",
+            "a": "1/3",
+            "b": "-1/4",
+            "digits": "100",
+            "bits": "389",
+            "B": "453",
+            "roots": "3000",
+            "max_newton_steps": "5",
+            "max_radius": "5.00e-101",
+            "newton": "8.35s",
+            "certificate": "24.63s",
+            "weights": "3000",
+            "max_weight_relradius": "4.91e-100"
+          },
+          "n": 3000,
+          "digits": 100,
+          "bits": 389,
+          "B": 453,
+          "roots": 3000,
+          "max_newton_steps": 5,
+          "weights": 3000,
+          "a": "1/3",
+          "b": "-1/4",
+          "newton_s": 8.35,
+          "certificate_s": 24.63,
+          "max_radius": "5.00e-101",
+          "max_radius_value": 5e-101,
+          "max_weight_relradius": "4.91e-100",
+          "max_weight_relradius_value": 4.91e-100
+        },
+        "root_lines": 3000,
+        "weight_lines": 3000,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 6001,
+        "stderr_lines": 0,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 33.0304604999983,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 9793536,
+            "peak_working_set_bytes": 9793536,
+            "peak_private_commit_bytes": 5582848,
+            "page_faults": 2687
+          },
+          "process_lifetime_s": 33.0286926,
+          "cpu_user_s": 32.8125,
+          "cpu_kernel_s": 0.109375,
+          "system_cpu_busy_fraction": 0.16239947965941348,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "5cb532d89d679f17c063ff889024c04002948ee814008d0847561fc74009f2a8",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 33.04390369998873,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 9789440,
+            "peak_working_set_bytes": 9789440,
+            "peak_private_commit_bytes": 5574656,
+            "page_faults": 2689
+          },
+          "process_lifetime_s": 33.0420766,
+          "cpu_user_s": 32.796875,
+          "cpu_kernel_s": 0.0625,
+          "system_cpu_busy_fraction": 0.16858248869714254,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "5cb532d89d679f17c063ff889024c04002948ee814008d0847561fc74009f2a8",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 33.058226499997545,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 9793536,
+            "peak_working_set_bytes": 9793536,
+            "peak_private_commit_bytes": 5586944,
+            "page_faults": 2687
+          },
+          "process_lifetime_s": 33.056413299999996,
+          "cpu_user_s": 32.859375,
+          "cpu_kernel_s": 0.046875,
+          "system_cpu_busy_fraction": 0.15763823251417775,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "5cb532d89d679f17c063ff889024c04002948ee814008d0847561fc74009f2a8",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 33.04390369998873,
+      "wall_min_s": 33.0304604999983,
+      "peak_memory_max_bytes": 9793536,
+      "peak_private_commit_max_bytes": 5586944,
+      "system_cpu_busy_fraction_max": 0.16858248869714254,
+      "status": "COMPLETE_ENCLOSURE",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/gen-3000-d100.stdout.txt",
+      "stderr_file": "runs/gen-3000-d100.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "gen-3000-d100",
+        "n": "3000",
+        "alpha": "1/3",
+        "beta": "-1/4",
+        "d": "100",
+        "mode": "all",
+        "status": "COMPLETE_ENCLOSURE",
+        "max_node_radius": "5.00e-101",
+        "max_weight_relradius": "4.91e-100",
+        "wall_median_s": "33.0",
+        "peak_memory_mb": "9.3",
+        "check": "not run (--no-check)"
+      }
+    },
+    {
+      "id": "gen-10000-d20",
+      "args": "-n 10000 -a 1/3 -b -1/4 -d 20 -w",
+      "argv": [
+        "-n",
+        "10000",
+        "-a",
+        "1/3",
+        "-b",
+        "-1/4",
+        "-d",
+        "20",
+        "-w"
+      ],
+      "purpose": "large complete rule (sampled check; may take minutes)",
+      "group": "complete",
+      "quick_only": false,
+      "expected_status": "COMPLETE_ENCLOSURE",
+      "expected_exit": 0,
+      "n": 10000,
+      "alpha": "1/3",
+      "beta": "-1/4",
+      "beta_given": true,
+      "digits": 20,
+      "k": null,
+      "B": null,
+      "weights": true,
+      "mode": "all",
+      "output": {
+        "summary": {
+          "line": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=37.86s certificate=191.37s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+          "status": "COMPLETE_ENCLOSURE",
+          "raw": {
+            "n": "10000",
+            "a": "1/3",
+            "b": "-1/4",
+            "digits": "20",
+            "bits": "127",
+            "B": "191",
+            "roots": "10000",
+            "max_newton_steps": "3",
+            "max_radius": "5.00e-21",
+            "newton": "37.86s",
+            "certificate": "191.37s",
+            "weights": "10000",
+            "max_weight_relradius": "4.87e-20"
+          },
+          "n": 10000,
+          "digits": 20,
+          "bits": 127,
+          "B": 191,
+          "roots": 10000,
+          "max_newton_steps": 3,
+          "weights": 10000,
+          "a": "1/3",
+          "b": "-1/4",
+          "newton_s": 37.86,
+          "certificate_s": 191.37,
+          "max_radius": "5.00e-21",
+          "max_radius_value": 5e-21,
+          "max_weight_relradius": "4.87e-20",
+          "max_weight_relradius_value": 4.87e-20
+        },
+        "root_lines": 10000,
+        "weight_lines": 10000,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 20001,
+        "stderr_lines": 0,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 229.3108954000054,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 14598144,
+            "peak_working_set_bytes": 14598144,
+            "peak_private_commit_bytes": 10711040,
+            "page_faults": 4036
+          },
+          "process_lifetime_s": 229.30703419999998,
+          "cpu_user_s": 228.453125,
+          "cpu_kernel_s": 0.25,
+          "system_cpu_busy_fraction": 0.18026880621422736,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "f67ea8f9825f4e45e2a058056356d3f98ce57800f45e2cb262c6b512c3c16439",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 232.70358339999802,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 14598144,
+            "peak_working_set_bytes": 14598144,
+            "peak_private_commit_bytes": 10719232,
+            "page_faults": 4037
+          },
+          "process_lifetime_s": 232.69971529999998,
+          "cpu_user_s": 231.515625,
+          "cpu_kernel_s": 0.515625,
+          "system_cpu_busy_fraction": 0.19047199385614821,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "f67ea8f9825f4e45e2a058056356d3f98ce57800f45e2cb262c6b512c3c16439",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 236.0082478999975,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 14598144,
+            "peak_working_set_bytes": 14598144,
+            "peak_private_commit_bytes": 10719232,
+            "page_faults": 4043
+          },
+          "process_lifetime_s": 236.00443389999998,
+          "cpu_user_s": 234.625,
+          "cpu_kernel_s": 0.5625,
+          "system_cpu_busy_fraction": 0.21633833587805207,
+          "exit_code": 0,
+          "status": "COMPLETE_ENCLOSURE",
+          "stdout_sha256": "f67ea8f9825f4e45e2a058056356d3f98ce57800f45e2cb262c6b512c3c16439",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 232.70358339999802,
+      "wall_min_s": 229.3108954000054,
+      "peak_memory_max_bytes": 14598144,
+      "peak_private_commit_max_bytes": 10719232,
+      "system_cpu_busy_fraction_max": 0.21633833587805207,
+      "status": "COMPLETE_ENCLOSURE",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE",
+        "COMPLETE_ENCLOSURE"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/gen-10000-d20.stdout.txt",
+      "stderr_file": "runs/gen-10000-d20.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "gen-10000-d20",
+        "n": "10000",
+        "alpha": "1/3",
+        "beta": "-1/4",
+        "d": "20",
+        "mode": "all",
+        "status": "COMPLETE_ENCLOSURE",
+        "max_node_radius": "5.00e-21",
+        "max_weight_relradius": "4.87e-20",
+        "wall_median_s": "233",
+        "peak_memory_mb": "13.9",
+        "check": "not run (--no-check)"
+      }
+    },
+    {
+      "id": "gen-1e7-k5000000-d20",
+      "args": "-n 10000000 -a 1/3 -b -1/4 -k 5000000 -d 20 -w",
+      "argv": [
+        "-n",
+        "10000000",
+        "-a",
+        "1/3",
+        "-b",
+        "-1/4",
+        "-k",
+        "5000000",
+        "-d",
+        "20",
+        "-w"
+      ],
+      "purpose": "n = 10^7 (memory/time stress; checker may take long)",
+      "group": "single",
+      "quick_only": false,
+      "expected_status": "ISOLATED_BY_STURM",
+      "expected_exit": 0,
+      "n": 10000000,
+      "alpha": "1/3",
+      "beta": "-1/4",
+      "beta_given": true,
+      "digits": 20,
+      "k": 5000000,
+      "B": null,
+      "weights": true,
+      "mode": "k=5000000",
+      "output": {
+        "summary": {
+          "line": "n=10000000 a=1/3 b=-1/4 digits=20 bits=163 B=163 roots=1 max_newton_steps=3 max_radius<=1.96e-21 newton=18.91s certificate=35.39s weights=1 max_weight_relradius<=4.71e-21 ISOLATED_BY_STURM",
+          "status": "ISOLATED_BY_STURM",
+          "raw": {
+            "n": "10000000",
+            "a": "1/3",
+            "b": "-1/4",
+            "digits": "20",
+            "bits": "163",
+            "B": "163",
+            "roots": "1",
+            "max_newton_steps": "3",
+            "max_radius": "1.96e-21",
+            "newton": "18.91s",
+            "certificate": "35.39s",
+            "weights": "1",
+            "max_weight_relradius": "4.71e-21"
+          },
+          "n": 10000000,
+          "digits": 20,
+          "bits": 163,
+          "B": 163,
+          "roots": 1,
+          "max_newton_steps": 3,
+          "weights": 1,
+          "a": "1/3",
+          "b": "-1/4",
+          "newton_s": 18.91,
+          "certificate_s": 35.39,
+          "max_radius": "1.96e-21",
+          "max_radius_value": 1.96e-21,
+          "max_weight_relradius": "4.71e-21",
+          "max_weight_relradius_value": 4.71e-21
+        },
+        "root_lines": 1,
+        "weight_lines": 1,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 3,
+        "stderr_lines": 0,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 54.32244589999027,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 1610838016,
+            "peak_working_set_bytes": 1610838016,
+            "peak_private_commit_bytes": 1669554176,
+            "page_faults": 454294
+          },
+          "process_lifetime_s": 54.3167202,
+          "cpu_user_s": 52.734375,
+          "cpu_kernel_s": 1.078125,
+          "system_cpu_busy_fraction": 0.21342395310786266,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c48a2383ecfe9e5cac4f4753197020a2a99db6d583b2ca23d72114eab405b1a9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 69.86725619999925,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 1610813440,
+            "peak_working_set_bytes": 1610813440,
+            "peak_private_commit_bytes": 1669517312,
+            "page_faults": 454287
+          },
+          "process_lifetime_s": 69.8596349,
+          "cpu_user_s": 68.640625,
+          "cpu_kernel_s": 0.90625,
+          "system_cpu_busy_fraction": 0.18224135761913418,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c48a2383ecfe9e5cac4f4753197020a2a99db6d583b2ca23d72114eab405b1a9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 71.48072479999973,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 1610817536,
+            "peak_working_set_bytes": 1610817536,
+            "peak_private_commit_bytes": 1669517312,
+            "page_faults": 454286
+          },
+          "process_lifetime_s": 71.4745294,
+          "cpu_user_s": 70.546875,
+          "cpu_kernel_s": 0.765625,
+          "system_cpu_busy_fraction": 0.21354992076069734,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c48a2383ecfe9e5cac4f4753197020a2a99db6d583b2ca23d72114eab405b1a9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 69.86725619999925,
+      "wall_min_s": 54.32244589999027,
+      "peak_memory_max_bytes": 1610838016,
+      "peak_private_commit_max_bytes": 1669554176,
+      "system_cpu_busy_fraction_max": 0.21354992076069734,
+      "status": "ISOLATED_BY_STURM",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/gen-1e7-k5000000-d20.stdout.txt",
+      "stderr_file": "runs/gen-1e7-k5000000-d20.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "gen-1e7-k5000000-d20",
+        "n": "10000000",
+        "alpha": "1/3",
+        "beta": "-1/4",
+        "d": "20",
+        "mode": "k=5000000",
+        "status": "ISOLATED_BY_STURM",
+        "max_node_radius": "1.96e-21",
+        "max_weight_relradius": "4.71e-21",
+        "wall_median_s": "69.9",
+        "peak_memory_mb": "1536.2",
+        "check": "not run (--no-check)"
+      }
+    },
+    {
+      "id": "gen-50-k0-d10000",
+      "args": "-n 50 -a 1/3 -b -1/4 -k 0 -d 10000 -w",
+      "argv": [
+        "-n",
+        "50",
+        "-a",
+        "1/3",
+        "-b",
+        "-1/4",
+        "-k",
+        "0",
+        "-d",
+        "10000",
+        "-w"
+      ],
+      "purpose": "10^4 digits: documented ~40 s lnGamma cost",
+      "group": "single",
+      "quick_only": false,
+      "expected_status": "ISOLATED_BY_STURM",
+      "expected_exit": 0,
+      "n": 50,
+      "alpha": "1/3",
+      "beta": "-1/4",
+      "beta_given": true,
+      "digits": 10000,
+      "k": 0,
+      "B": null,
+      "weights": true,
+      "mode": "k=0",
+      "output": {
+        "summary": {
+          "line": "n=50 a=1/3 b=-1/4 digits=10000 bits=33316 B=33316 roots=1 max_newton_steps=12 max_radius<=9.56e-10002 newton=0.02s certificate=0.05s weights=1 max_weight_relradius<=1.83e-10001 ISOLATED_BY_STURM",
+          "status": "ISOLATED_BY_STURM",
+          "raw": {
+            "n": "50",
+            "a": "1/3",
+            "b": "-1/4",
+            "digits": "10000",
+            "bits": "33316",
+            "B": "33316",
+            "roots": "1",
+            "max_newton_steps": "12",
+            "max_radius": "9.56e-10002",
+            "newton": "0.02s",
+            "certificate": "0.05s",
+            "weights": "1",
+            "max_weight_relradius": "1.83e-10001"
+          },
+          "n": 50,
+          "digits": 10000,
+          "bits": 33316,
+          "B": 33316,
+          "roots": 1,
+          "max_newton_steps": 12,
+          "weights": 1,
+          "a": "1/3",
+          "b": "-1/4",
+          "newton_s": 0.02,
+          "certificate_s": 0.05,
+          "max_radius": "9.56e-10002",
+          "max_radius_value": 0.0,
+          "max_weight_relradius": "1.83e-10001",
+          "max_weight_relradius_value": 0.0
+        },
+        "root_lines": 1,
+        "weight_lines": 1,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 3,
+        "stderr_lines": 0,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 45.13692489999812,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 50765824,
+            "peak_working_set_bytes": 50765824,
+            "peak_private_commit_bytes": 47226880,
+            "page_faults": 12583
+          },
+          "process_lifetime_s": 45.1320809,
+          "cpu_user_s": 44.625,
+          "cpu_kernel_s": 0.34375,
+          "system_cpu_busy_fraction": 0.23617601246105924,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "b06988632633fff029ca20de71ea09469dea167a3515ef792f24b2ccb32bad44",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 45.45914160000393,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 50765824,
+            "peak_working_set_bytes": 50765824,
+            "peak_private_commit_bytes": 47222784,
+            "page_faults": 12585
+          },
+          "process_lifetime_s": 45.4539124,
+          "cpu_user_s": 44.625,
+          "cpu_kernel_s": 0.625,
+          "system_cpu_busy_fraction": 0.33694274358148024,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "b06988632633fff029ca20de71ea09469dea167a3515ef792f24b2ccb32bad44",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 50.548244499994325,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 50737152,
+            "peak_working_set_bytes": 50737152,
+            "peak_private_commit_bytes": 47218688,
+            "page_faults": 12575
+          },
+          "process_lifetime_s": 50.543406399999995,
+          "cpu_user_s": 48.734375,
+          "cpu_kernel_s": 0.28125,
+          "system_cpu_busy_fraction": 0.4002704791344668,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "b06988632633fff029ca20de71ea09469dea167a3515ef792f24b2ccb32bad44",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 45.45914160000393,
+      "wall_min_s": 45.13692489999812,
+      "peak_memory_max_bytes": 50765824,
+      "peak_private_commit_max_bytes": 47226880,
+      "system_cpu_busy_fraction_max": 0.4002704791344668,
+      "status": "ISOLATED_BY_STURM",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/gen-50-k0-d10000.stdout.txt",
+      "stderr_file": "runs/gen-50-k0-d10000.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "gen-50-k0-d10000",
+        "n": "50",
+        "alpha": "1/3",
+        "beta": "-1/4",
+        "d": "10000",
+        "mode": "k=0",
+        "status": "ISOLATED_BY_STURM",
+        "max_node_radius": "9.56e-10002",
+        "max_weight_relradius": "1.83e-10001",
+        "wall_median_s": "45.5",
+        "peak_memory_mb": "48.4",
+        "check": "not run (--no-check)"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 5,
+    "passed": 5,
+    "failed": [],
+    "checks_run": 0,
+    "unchecked": [
+      "gen-1000-d1000",
+      "gen-3000-d100",
+      "gen-10000-d20",
+      "gen-1e7-k5000000-d20",
+      "gen-50-k0-d10000"
+    ],
+    "all_passed": true,
+    "all_verified": false
+  },
+  "total_wall_s": 1220.5873969999957
+}

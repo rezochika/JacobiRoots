@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "tool": "reproducibility/native_results.py",
+  "command_line": [
+    "C:\\Users\\rezoc\\AppData\\Local\\Temp\\jr-flint\\Scripts\\python.exe",
+    "-m",
+    "reproducibility.native_results",
+    "--exe",
+    "C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release/JacobiRoots.exe",
+    "--cases",
+    "hard-alpha-2e5-k0-d20",
+    "--repeat",
+    "3",
+    "--no-check",
+    "--outdir",
+    "reproducibility/results/2026-10-07-windows-repeats-hard"
+  ],
+  "configuration": {
+    "selection": "cases",
+    "repeat": 3,
+    "repeat_threshold_s": 20.0,
+    "timeout_s": 3600,
+    "check": false,
+    "skip_check": [],
+    "full_limit": null,
+    "default_full_limit": 1000,
+    "case_full_limits": {},
+    "check_timeout_s": 3600.0,
+    "strict": false,
+    "sample_seed": 12345,
+    "memory_unit": "MB = 2^20 bytes"
+  },
+  "environment": {
+    "generated_utc": "2026-10-07T14:22:51+00:00",
+    "os": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "machine": "AMD64"
+    },
+    "cpu": "11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz",
+    "logical_cores": 16,
+    "ram_bytes": 34150707200,
+    "python": {
+      "version": "3.14.0",
+      "implementation": "CPython",
+      "executable": "C:\\Users\\rezoc\\AppData\\Local\\Temp\\jr-flint\\Scripts\\python.exe",
+      "build": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "flint": {
+      "python_flint": "0.9.0",
+      "flint": "3.6.0"
+    },
+    "executable": {
+      "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe",
+      "sha256": "8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946",
+      "size_bytes": 1349980,
+      "mtime_utc": "2026-10-07T09:18:23.868350+00:00",
+      "pinned_path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe",
+      "is_pinned_path": true,
+      "sha256_matches_pinned_prefix": true,
+      "embedded_compiler_strings": [
+        "GCC: (GNU) 15.2.0",
+        "GCC: (xPack MinGW-w64 GCC x86_64) 15.2.0"
+      ],
+      "source_checkout": {
+        "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43",
+        "head": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+        "sources_match_pinned_commit": {
+          "main.cpp": {
+            "git_object_match": true,
+            "raw_bytes_identical": false,
+            "identical_after_crlf_to_lf": true
+          },
+          "CMakeLists.txt": {
+            "git_object_match": true,
+            "raw_bytes_identical": false,
+            "identical_after_crlf_to_lf": true
+          }
+        }
+      }
+    },
+    "git": {
+      "available": true,
+      "worktree": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-paper",
+      "head": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+      "branch": "paper-evidence",
+      "pinned_commit": "5fb6e439a5d1d2f905da6b1332611cdf3faa51b9",
+      "sources": [
+        "main.cpp",
+        "CMakeLists.txt"
+      ],
+      "sources_identical_to_pinned": true,
+      "sources_comparison": {
+        "main.cpp": {
+          "git_object_match": true,
+          "raw_bytes_identical": false,
+          "identical_after_crlf_to_lf": true
+        },
+        "CMakeLists.txt": {
+          "git_object_match": true,
+          "raw_bytes_identical": false,
+          "identical_after_crlf_to_lf": true
+        }
+      },
+      "uncommitted_changes_in_sources_or_tests": []
+    }
+  },
+  "cases": [
+    {
+      "id": "hard-alpha-2e5-k0-d20",
+      "args": "-n 200000 -a 1000 -b 0 -k 0 -d 20 -w",
+      "argv": [
+        "-n",
+        "200000",
+        "-a",
+        "1000",
+        "-b",
+        "0",
+        "-k",
+        "0",
+        "-d",
+        "20",
+        "-w"
+      ],
+      "purpose": "known hard regime: a tiny endpoint weight (alpha = 1000) raises the precision of all n coefficients",
+      "group": "single",
+      "quick_only": false,
+      "expected_status": "ISOLATED_BY_STURM",
+      "expected_exit": 0,
+      "n": 200000,
+      "alpha": "1000",
+      "beta": "0",
+      "beta_given": true,
+      "digits": 20,
+      "k": 0,
+      "B": null,
+      "weights": true,
+      "mode": "k=0",
+      "output": {
+        "summary": {
+          "line": "n=200000 a=1000 b=0 digits=20 bits=8753 B=8753 roots=1 max_newton_steps=11 max_radius<=7.13e-23 newton=0.52s certificate=63.99s weights=1 max_weight_relradius<=1.71e-20 ISOLATED_BY_STURM",
+          "status": "ISOLATED_BY_STURM",
+          "raw": {
+            "n": "200000",
+            "a": "1000",
+            "b": "0",
+            "digits": "20",
+            "bits": "8753",
+            "B": "8753",
+            "roots": "1",
+            "max_newton_steps": "11",
+            "max_radius": "7.13e-23",
+            "newton": "0.52s",
+            "certificate": "63.99s",
+            "weights": "1",
+            "max_weight_relradius": "1.71e-20"
+          },
+          "n": 200000,
+          "digits": 20,
+          "bits": 8753,
+          "B": 8753,
+          "roots": 1,
+          "max_newton_steps": 11,
+          "weights": 1,
+          "a": "1000",
+          "b": "0",
+          "newton_s": 0.52,
+          "certificate_s": 63.99,
+          "max_radius": "7.13e-23",
+          "max_radius_value": 7.13e-23,
+          "max_weight_relradius": "1.71e-20",
+          "max_weight_relradius_value": 1.71e-20
+        },
+        "root_lines": 1,
+        "weight_lines": 1,
+        "undecided_weight_lines": 0,
+        "stdout_lines": 3,
+        "stderr_lines": 1,
+        "stderr_nodes_without_rounding_claim": 0,
+        "stderr_weights_without_rounding_claim": 0
+      },
+      "runs": [
+        {
+          "timed_out": false,
+          "wall_s": 64.52848930000619,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 485138432,
+            "peak_working_set_bytes": 485138432,
+            "peak_private_commit_bytes": 496726016,
+            "page_faults": 127927
+          },
+          "process_lifetime_s": 64.5253204,
+          "cpu_user_s": 63.90625,
+          "cpu_kernel_s": 0.359375,
+          "system_cpu_busy_fraction": 0.2352424774474784,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c9eb6b9be314f2323950c5346637396dbfd8a366e379e4da1ae745f0f4c074c8",
+          "stderr_sha256": "a8089b23137c4bbadae664f552c3b6d52f10c197e51522ba202838e7d5ba2ea7"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 61.377281699999,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 485142528,
+            "peak_working_set_bytes": 485142528,
+            "peak_private_commit_bytes": 496734208,
+            "page_faults": 127930
+          },
+          "process_lifetime_s": 61.3747498,
+          "cpu_user_s": 60.578125,
+          "cpu_kernel_s": 0.59375,
+          "system_cpu_busy_fraction": 0.236491216904277,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c9eb6b9be314f2323950c5346637396dbfd8a366e379e4da1ae745f0f4c074c8",
+          "stderr_sha256": "a8089b23137c4bbadae664f552c3b6d52f10c197e51522ba202838e7d5ba2ea7"
+        },
+        {
+          "timed_out": false,
+          "wall_s": 56.6706889999914,
+          "memory": {
+            "method": "psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX)",
+            "peak_memory_bytes": 485134336,
+            "peak_working_set_bytes": 485134336,
+            "peak_private_commit_bytes": 496709632,
+            "page_faults": 127928
+          },
+          "process_lifetime_s": 56.667966199999995,
+          "cpu_user_s": 56.109375,
+          "cpu_kernel_s": 0.40625,
+          "system_cpu_busy_fraction": 0.24872903992968787,
+          "exit_code": 0,
+          "status": "ISOLATED_BY_STURM",
+          "stdout_sha256": "c9eb6b9be314f2323950c5346637396dbfd8a366e379e4da1ae745f0f4c074c8",
+          "stderr_sha256": "a8089b23137c4bbadae664f552c3b6d52f10c197e51522ba202838e7d5ba2ea7"
+        }
+      ],
+      "repeats": 3,
+      "repeat_policy": "--repeat 3",
+      "wall_median_s": 61.377281699999,
+      "wall_min_s": 56.6706889999914,
+      "peak_memory_max_bytes": 485142528,
+      "peak_private_commit_max_bytes": 496734208,
+      "system_cpu_busy_fraction_max": 0.24872903992968787,
+      "status": "ISOLATED_BY_STURM",
+      "exit_code": 0,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "statuses": [
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM",
+        "ISOLATED_BY_STURM"
+      ],
+      "timed_out": false,
+      "stdout_identical_across_repeats": true,
+      "stderr_identical_across_repeats": true,
+      "expected_ok": true,
+      "timeout_s": 3600,
+      "stdout_file": "runs/hard-alpha-2e5-k0-d20.stdout.txt",
+      "stderr_file": "runs/hard-alpha-2e5-k0-d20.stderr.txt",
+      "check": {
+        "ran": false,
+        "reason": "not run (--no-check)"
+      },
+      "check_ok": null,
+      "passed": true,
+      "verified": false,
+      "table": {
+        "case": "hard-alpha-2e5-k0-d20",
+        "n": "200000",
+        "alpha": "1000",
+        "beta": "0",
+        "d": "20",
+        "mode": "k=0",
+        "status": "ISOLATED_BY_STURM",
+        "max_node_radius": "7.13e-23",
+        "max_weight_relradius": "1.71e-20",
+        "wall_median_s": "61.4",
+        "peak_memory_mb": "462.7",
+        "check": "not run (--no-check)"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 1,
+    "passed": 1,
+    "failed": [],
+    "checks_run": 0,
+    "unchecked": [
+      "hard-alpha-2e5-k0-d20"
+    ],
+    "all_passed": true,
+    "all_verified": false
+  },
+  "total_wall_s": 182.6062113999942
+}

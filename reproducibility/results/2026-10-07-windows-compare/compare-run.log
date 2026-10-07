@@ -1,0 +1,312 @@
+environment: {"cpu": "11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz", "os": "Windows-11-10.0.26300-SP0", "python_flint": "0.9.0", "flint": "3.6.0", "exe": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe", "exe_sha256": "8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946", "worker_interpreter": "C:\\Python314\\python.exe"}
+baselines: {"jacobiroots_trivial": 0.0126, "worker_interpreter_pass": 0.0299, "worker_interpreter_import_flint": 0.0677, "this_interpreter_import_flint": 0.0829}
+== L-all-n100-d100
+   cross-check: PASSED  nodes 50/50  weights 50/50  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0277 s cpu 0.0156 pre-busy 3.3 run-busy 3.7
+   ALT #1 ok True compute 0.0029 process 0.0918 s cpu 0.0781 prec 363->363 pre-busy 4.9 run-busy 16.7
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0262 s cpu 0.0156 pre-busy 3.1 run-busy 6.5
+   ALT #2 ok True compute 0.0029 process 0.0878 s cpu 0.0938 prec 363->363 pre-busy 5.5 run-busy 10.6
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0313 s cpu 0.0312 pre-busy 6.2 run-busy 25.0
+   ALT #3 ok True compute 0.0027 process 0.0919 s cpu 0.0781 prec 363->363 pre-busy 6.5 run-busy 13.7
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0255 s cpu 0.0156 pre-busy 4.7 run-busy 15.0
+   ALT #4 ok True compute 0.0028 process 0.0875 s cpu 0.0781 prec 363->363 pre-busy 4.9 run-busy 16.7
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0265 s cpu 0.0312 pre-busy 3.5 run-busy 9.4
+   ALT #5 ok True compute 0.0027 process 0.0861 s cpu 0.0938 prec 363->363 pre-busy 5.4 run-busy 11.3
+   median: JR 26.5 ms | alt compute 2.76 ms, process 87.8 ms | JR/Arb 9.6x / 0.3x | OK
+== L-all-n1000-d16
+   cross-check: PASSED  nodes 500/500  weights 500/500  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.7656 s cpu 0.7500 pre-busy 3.9 run-busy 10.6
+   ALT #1 ok True compute 0.0253 process 0.1194 s cpu 0.1094 prec 84->84 pre-busy 2.6 run-busy 10.2
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.7700 s cpu 0.7656 pre-busy 9.3 run-busy 10.6
+   ALT #2 ok True compute 0.0251 process 0.1159 s cpu 0.0781 prec 84->84 pre-busy 3.1 run-busy 9.4
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.7593 s cpu 0.7500 pre-busy 3.2 run-busy 9.7
+   ALT #3 ok True compute 0.0251 process 0.1202 s cpu 0.1094 prec 84->84 pre-busy 2.9 run-busy 8.5
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.7689 s cpu 0.7344 pre-busy 2.4 run-busy 11.7
+   ALT #4 ok True compute 0.0244 process 0.1150 s cpu 0.1094 prec 84->84 pre-busy 3.6 run-busy 10.7
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.7820 s cpu 0.7812 pre-busy 5.4 run-busy 14.9
+   ALT #5 ok True compute 0.0273 process 0.1191 s cpu 0.1250 prec 84->84 pre-busy 12.2 run-busy 12.7
+   median: JR 769 ms | alt compute 25.1 ms, process 119 ms | JR/Arb 31x / 6.5x | OK
+== L-all-n1000-d100
+   cross-check: PASSED  nodes 500/500  weights 500/500  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 1.4304 s cpu 1.4219 pre-busy 7.0 run-busy 9.9
+   ALT #1 ok True compute 0.0774 process 0.1791 s cpu 0.1719 prec 363->363 pre-busy 5.4 run-busy 12.6
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 1.4243 s cpu 1.4219 pre-busy 3.1 run-busy 8.9
+   ALT #2 ok True compute 0.0773 process 0.1751 s cpu 0.1719 prec 363->363 pre-busy 3.8 run-busy 11.0
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 1.4231 s cpu 1.4219 pre-busy 6.6 run-busy 9.8
+   ALT #3 ok True compute 0.0768 process 0.1773 s cpu 0.1719 prec 363->363 pre-busy 2.9 run-busy 10.9
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 1.4200 s cpu 1.4062 pre-busy 5.6 run-busy 8.8
+   ALT #4 ok True compute 0.0773 process 0.1823 s cpu 0.1562 prec 363->363 pre-busy 4.2 run-busy 14.6
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 1.4237 s cpu 1.4062 pre-busy 2.8 run-busy 8.3
+   ALT #5 ok True compute 0.0774 process 0.1746 s cpu 0.1562 prec 363->363 pre-busy 4.9 run-busy 9.6
+   median: JR 1.42 s | alt compute 77.3 ms, process 177 ms | JR/Arb 18x / 8x | OK
+== L-all-n1000-d1000
+   cross-check: PASSED  nodes 500/500  weights 500/500  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 12.0875 s cpu 12.0156 pre-busy 7.1 run-busy 14.1
+   ALT #1 ok True compute 0.6517 process 0.8790 s cpu 0.8750 prec 3352->3352 pre-busy 4.6 run-busy 11.3
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 11.8034 s cpu 11.7500 pre-busy 1.8 run-busy 11.6
+   ALT #2 ok True compute 0.6456 process 0.8685 s cpu 0.8750 prec 3352->3352 pre-busy 2.6 run-busy 8.7
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 11.7363 s cpu 11.7188 pre-busy 4.2 run-busy 10.6
+   ALT #3 ok True compute 0.6425 process 0.8688 s cpu 0.8438 prec 3352->3352 pre-busy 3.9 run-busy 11.5
+   ALT #4 ok True compute 0.6456 process 0.8707 s cpu 0.8438 prec 3352->3352 pre-busy 2.8 run-busy 11.7
+   ALT #5 ok True compute 0.6473 process 0.8719 s cpu 0.8594 prec 3352->3352 pre-busy 4.9 run-busy 9.0
+   median: JR 11.8 s | alt compute 646 ms, process 871 ms | JR/Arb 18x / 14x | OK
+== L-all-n3000-d100
+   cross-check: PASSED  nodes 1500/1500  weights 1500/1500  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 13.2099 s cpu 13.1250 pre-busy 6.0 run-busy 15.8
+   ALT #1 ok True compute 0.2377 process 0.3699 s cpu 0.3594 prec 363->363 pre-busy 5.5 run-busy 10.6
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 13.0906 s cpu 13.0469 pre-busy 5.8 run-busy 13.8
+   ALT #2 ok True compute 0.2514 process 0.3848 s cpu 0.3750 prec 363->363 pre-busy 7.1 run-busy 13.9
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 14.3637 s cpu 14.2969 pre-busy 12.3 run-busy 17.3
+   ALT #3 ok True compute 0.2506 process 0.3845 s cpu 0.3594 prec 363->363 pre-busy 10.2 run-busy 17.2
+   ALT #4 ok True compute 0.2341 process 0.3599 s cpu 0.3594 prec 363->363 pre-busy 8.9 run-busy 9.8
+   ALT #5 ok True compute 0.2307 process 0.3568 s cpu 0.3906 prec 363->363 pre-busy 3.9 run-busy 11.4
+   median: JR 13.2 s | alt compute 238 ms, process 370 ms | JR/Arb 56x / 36x | OK
+== L-k-n10000-k2500-d100
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_BRUNS exit 0
+   JR  #1 ISOLATED_BY_BRUNS    exit 0 summary same wall 0.0465 s cpu 0.0469 pre-busy 4.3 run-busy 14.6
+   ALT #1 ok True compute 0.0006 process 0.0879 s cpu 0.0781 prec 363->363 pre-busy 2.8 run-busy 15.1
+   JR  #2 ISOLATED_BY_BRUNS    exit 0 summary same wall 0.0445 s cpu 0.0469 pre-busy 3.2 run-busy 7.7
+   ALT #2 ok True compute 0.0006 process 0.0849 s cpu 0.0781 prec 363->363 pre-busy 4.0 run-busy 11.1
+   JR  #3 ISOLATED_BY_BRUNS    exit 0 summary same wall 0.0477 s cpu 0.0312 pre-busy 6.4 run-busy 18.8
+   ALT #3 ok True compute 0.0007 process 0.0835 s cpu 0.0938 prec 363->363 pre-busy 5.6 run-busy 16.5
+   JR  #4 ISOLATED_BY_BRUNS    exit 0 summary same wall 0.0441 s cpu 0.0469 pre-busy 3.2 run-busy 10.9
+   ALT #4 ok True compute 0.0006 process 0.0824 s cpu 0.0781 prec 363->363 pre-busy 4.3 run-busy 9.9
+   JR  #5 ISOLATED_BY_BRUNS    exit 0 summary same wall 0.0436 s cpu 0.0469 pre-busy 5.2 run-busy 8.0
+   ALT #5 ok True compute 0.0006 process 0.0848 s cpu 0.0781 prec 363->363 pre-busy 2.8 run-busy 8.5
+   median: JR 44.5 ms | alt compute 0.628 ms, process 84.8 ms | JR/Arb 71x / 0.53x | OK
+== L-k-n1000000-k0-d50
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_BRUNS exit 0
+   JR  #1 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6891 s cpu 2.6875 pre-busy 5.3 run-busy 10.9
+   ALT #1 ok True compute 0.0152 process 0.1014 s cpu 0.0781 prec 197->197 pre-busy 4.8 run-busy 12.4
+   JR  #2 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6849 s cpu 2.6562 pre-busy 3.1 run-busy 10.0
+   ALT #2 ok True compute 0.0149 process 0.0992 s cpu 0.0781 prec 197->197 pre-busy 3.4 run-busy 12.3
+   JR  #3 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6870 s cpu 2.6875 pre-busy 5.0 run-busy 10.3
+   ALT #3 ok True compute 0.0151 process 0.0976 s cpu 0.0938 prec 197->197 pre-busy 4.0 run-busy 13.5
+   JR  #4 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6793 s cpu 2.6875 pre-busy 2.2 run-busy 9.9
+   ALT #4 ok True compute 0.0149 process 0.0988 s cpu 0.0938 prec 197->197 pre-busy 12.8 run-busy 10.8
+   JR  #5 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6796 s cpu 2.6719 pre-busy 5.9 run-busy 10.1
+   ALT #5 ok True compute 0.0153 process 0.1001 s cpu 0.0938 prec 197->197 pre-busy 3.5 run-busy 13.9
+   median: JR 2.68 s | alt compute 15.1 ms, process 99.2 ms | JR/Arb 178x / 27x | OK
+== L-k-n1000000-k250000-d50
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_BRUNS exit 0
+   JR  #1 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6282 s cpu 2.6250 pre-busy 6.0 run-busy 10.8
+   ALT #1 ok True compute 0.0005 process 0.0963 s cpu 0.0781 prec 197->197 pre-busy 9.5 run-busy 20.4
+   JR  #2 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6761 s cpu 2.6719 pre-busy 10.5 run-busy 16.9
+   ALT #2 ok True compute 0.0005 process 0.0845 s cpu 0.0781 prec 197->197 pre-busy 8.3 run-busy 17.3
+   JR  #3 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6614 s cpu 2.6406 pre-busy 9.3 run-busy 15.2
+   ALT #3 ok True compute 0.0005 process 0.0851 s cpu 0.0625 prec 197->197 pre-busy 8.5 run-busy 18.4
+   JR  #4 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6527 s cpu 2.6406 pre-busy 7.7 run-busy 16.1
+   ALT #4 ok True compute 0.0005 process 0.0860 s cpu 0.0781 prec 197->197 pre-busy 7.3 run-busy 14.8
+   JR  #5 ISOLATED_BY_BRUNS    exit 0 summary same wall 2.6610 s cpu 2.6406 pre-busy 10.8 run-busy 16.2
+   ALT #5 ok True compute 0.0005 process 0.0899 s cpu 0.0938 prec 197->197 pre-busy 9.7 run-busy 20.4
+   median: JR 2.66 s | alt compute 0.524 ms, process 86 ms | JR/Arb 5,080x / 31x | OK
+== G-a1/2-b-1/3-n10-d50
+   cross-check: PASSED  nodes 10/10  weights 10/10  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0152 s cpu 0.0000 pre-busy 11.2 run-busy 0.0
+   ALT #1 ok True compute 0.0009 process 0.0981 s cpu 0.0938 prec 197->216 pre-busy 11.2 run-busy 16.2
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0152 s cpu 0.0156 pre-busy 8.3 run-busy 14.3
+   ALT #2 ok True compute 0.0009 process 0.0965 s cpu 0.0938 prec 197->216 pre-busy 14.1 run-busy 20.2
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0145 s cpu 0.0000 pre-busy 10.0 run-busy 10.5
+   ALT #3 ok True compute 0.0008 process 0.0986 s cpu 0.0781 prec 197->216 pre-busy 9.8 run-busy 19.0
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0143 s cpu 0.0156 pre-busy 9.0 run-busy 40.0
+   ALT #4 ok True compute 0.0008 process 0.0999 s cpu 0.0938 prec 197->216 pre-busy 10.9 run-busy 18.8
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0144 s cpu 0.0156 pre-busy 8.4 run-busy 18.8
+   ALT #5 ok True compute 0.0009 process 0.0978 s cpu 0.0938 prec 197->216 pre-busy 8.9 run-busy 20.8
+   median: JR 14.5 ms | alt compute 0.859 ms, process 98.1 ms | JR/Arb 17x / 0.15x | OK
+== G-a1/2-b-1/3-n20-d50
+   cross-check: PASSED  nodes 20/20  weights 20/20  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0171 s cpu 0.0156 pre-busy 10.2 run-busy 8.0
+   ALT #1 ok True compute 0.0017 process 0.1023 s cpu 0.0781 prec 197->230 pre-busy 13.6 run-busy 14.6
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0144 s cpu 0.0000 pre-busy 7.6 run-busy 12.5
+   ALT #2 ok True compute 0.0028 process 0.1022 s cpu 0.0781 prec 197->230 pre-busy 9.1 run-busy 15.0
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0159 s cpu 0.0156 pre-busy 11.3 run-busy 9.5
+   ALT #3 ok True compute 0.0017 process 0.0986 s cpu 0.0938 prec 197->230 pre-busy 8.9 run-busy 16.8
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0150 s cpu 0.0000 pre-busy 8.3 run-busy 12.5
+   ALT #4 ok True compute 0.0019 process 0.0970 s cpu 0.0781 prec 197->230 pre-busy 8.9 run-busy 20.6
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0152 s cpu 0.0156 pre-busy 8.8 run-busy 18.2
+   ALT #5 ok True compute 0.0018 process 0.1004 s cpu 0.0781 prec 197->230 pre-busy 10.0 run-busy 27.0
+   median: JR 15.2 ms | alt compute 1.81 ms, process 100 ms | JR/Arb 8.4x / 0.15x | OK
+== G-a1/2-b-1/3-n50-d50
+   cross-check: PASSED  nodes 50/50  weights 50/50  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0227 s cpu 0.0156 pre-busy 10.3 run-busy 21.9
+   ALT #1 ok True compute 0.0095 process 0.1111 s cpu 0.1094 prec 197->270 pre-busy 9.8 run-busy 17.9
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0202 s cpu 0.0156 pre-busy 10.0 run-busy 18.8
+   ALT #2 ok True compute 0.0102 process 0.1085 s cpu 0.0938 prec 197->270 pre-busy 14.7 run-busy 21.4
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0205 s cpu 0.0156 pre-busy 10.6 run-busy 32.1
+   ALT #3 ok True compute 0.0093 process 0.1066 s cpu 0.0938 prec 197->270 pre-busy 8.6 run-busy 16.7
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0201 s cpu 0.0156 pre-busy 7.1 run-busy 12.5
+   ALT #4 ok True compute 0.0097 process 0.1066 s cpu 0.1094 prec 197->270 pre-busy 9.3 run-busy 15.6
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0208 s cpu 0.0312 pre-busy 7.8 run-busy 25.0
+   ALT #5 ok True compute 0.0096 process 0.1069 s cpu 0.0781 prec 197->270 pre-busy 10.2 run-busy 16.1
+   median: JR 20.5 ms | alt compute 9.57 ms, process 107 ms | JR/Arb 2.1x / 0.19x | OK
+== G-a1/2-b-1/3-n100-d50
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0447 s cpu 0.0312 pre-busy 7.6 run-busy 22.4
+   ALT #1 ok True compute 0.0617 process 0.1654 s cpu 0.1562 prec 197->335 pre-busy 8.7 run-busy 16.5
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0413 s cpu 0.0469 pre-busy 12.3 run-busy 15.9
+   ALT #2 ok True compute 0.0622 process 0.1592 s cpu 0.1562 prec 197->335 pre-busy 7.3 run-busy 11.7
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0418 s cpu 0.0469 pre-busy 12.1 run-busy 7.8
+   ALT #3 ok True compute 0.0624 process 0.1609 s cpu 0.1562 prec 197->335 pre-busy 8.7 run-busy 14.4
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0413 s cpu 0.0469 pre-busy 7.3 run-busy 16.3
+   ALT #4 ok True compute 0.0624 process 0.1624 s cpu 0.1562 prec 197->335 pre-busy 8.4 run-busy 17.8
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0439 s cpu 0.0469 pre-busy 10.8 run-busy 15.2
+   ALT #5 ok True compute 0.0613 process 0.1584 s cpu 0.1562 prec 197->335 pre-busy 7.4 run-busy 14.0
+   median: JR 41.8 ms | alt compute 62.2 ms, process 161 ms | JR/Arb 0.67x / 0.26x | OK
+== G-a1/2-b-1/3-n200-d50
+   cross-check: PASSED  nodes 200/200  weights 200/200  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1237 s cpu 0.1094 pre-busy 10.1 run-busy 15.6
+   ALT #1 ok True compute 0.4174 process 0.5269 s cpu 0.5156 prec 197->464 pre-busy 10.2 run-busy 18.3
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1231 s cpu 0.1250 pre-busy 10.0 run-busy 11.6
+   ALT #2 ok True compute 0.4167 process 0.5197 s cpu 0.5156 prec 197->464 pre-busy 7.9 run-busy 16.9
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1233 s cpu 0.1094 pre-busy 10.3 run-busy 17.2
+   ALT #3 ok True compute 0.4253 process 0.5277 s cpu 0.5156 prec 197->464 pre-busy 8.8 run-busy 20.3
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1237 s cpu 0.1250 pre-busy 12.8 run-busy 13.2
+   ALT #4 ok True compute 0.4166 process 0.5189 s cpu 0.5156 prec 197->464 pre-busy 12.1 run-busy 15.0
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1226 s cpu 0.1094 pre-busy 10.5 run-busy 16.3
+   ALT #5 ok True compute 0.4182 process 0.5202 s cpu 0.5000 prec 197->464 pre-busy 7.9 run-busy 18.7
+   median: JR 123 ms | alt compute 417 ms, process 520 ms | JR/Arb 0.3x / 0.24x | OK
+== G-a1/2-b-1/3-n400-d50
+   cross-check: PASSED  nodes 400/400  weights 400/400  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4754 s cpu 0.4688 pre-busy 9.1 run-busy 21.2
+   ALT #1 ok True compute 4.3628 process 4.4907 s cpu 4.4531 prec 197->1438 pre-busy 11.6 run-busy 17.0
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4503 s cpu 0.4531 pre-busy 9.5 run-busy 17.6
+   ALT #2 ok True compute 4.4404 process 4.5694 s cpu 4.5156 prec 197->1438 pre-busy 9.1 run-busy 17.4
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4544 s cpu 0.4531 pre-busy 9.0 run-busy 19.9
+   ALT #3 ok True compute 4.2281 process 4.3580 s cpu 4.3125 prec 197->1438 pre-busy 7.6 run-busy 17.9
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4476 s cpu 0.4375 pre-busy 9.3 run-busy 16.3
+   ALT #4 ok True compute 4.3639 process 4.4922 s cpu 4.4688 prec 197->1438 pre-busy 10.2 run-busy 17.0
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4430 s cpu 0.4375 pre-busy 9.2 run-busy 15.7
+   ALT #5 ok True compute 4.4323 process 4.5590 s cpu 4.5156 prec 197->1438 pre-busy 13.2 run-busy 14.9
+   median: JR 450 ms | alt compute 4.36 s, process 4.49 s | JR/Arb 0.1x / 0.1x | OK
+== G-a1/2-b-1/3-n100-d16
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0368 s cpu 0.0312 pre-busy 8.8 run-busy 13.0
+   ALT #1 ok True compute 0.0499 process 0.1576 s cpu 0.1562 prec 84->222 pre-busy 8.0 run-busy 18.1
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0342 s cpu 0.0312 pre-busy 10.4 run-busy 21.9
+   ALT #2 ok True compute 0.0482 process 0.1451 s cpu 0.1250 prec 84->222 pre-busy 8.5 run-busy 16.7
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0352 s cpu 0.0312 pre-busy 7.6 run-busy 15.2
+   ALT #3 ok True compute 0.0489 process 0.1425 s cpu 0.1562 prec 84->222 pre-busy 4.8 run-busy 12.5
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0332 s cpu 0.0312 pre-busy 3.6 run-busy 6.2
+   ALT #4 ok True compute 0.0482 process 0.1431 s cpu 0.1250 prec 84->222 pre-busy 3.4 run-busy 7.5
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0333 s cpu 0.0312 pre-busy 4.2 run-busy 6.5
+   ALT #5 ok True compute 0.0480 process 0.1433 s cpu 0.1406 prec 84->222 pre-busy 2.7 run-busy 13.6
+   median: JR 34.2 ms | alt compute 48.2 ms, process 143 ms | JR/Arb 0.71x / 0.24x | OK
+== G-a1/2-b-1/3-n100-d200
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0700 s cpu 0.0625 pre-busy 3.7 run-busy 8.9
+   ALT #1 ok True compute 0.0621 process 0.1647 s cpu 0.1562 prec 695->833 pre-busy 5.2 run-busy 10.8
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0672 s cpu 0.0625 pre-busy 4.1 run-busy 9.1
+   ALT #2 ok True compute 0.0619 process 0.1637 s cpu 0.1562 prec 695->833 pre-busy 4.7 run-busy 12.3
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0666 s cpu 0.0625 pre-busy 4.1 run-busy 10.9
+   ALT #3 ok True compute 0.0643 process 0.1646 s cpu 0.1562 prec 695->833 pre-busy 4.5 run-busy 10.8
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0674 s cpu 0.0625 pre-busy 2.9 run-busy 12.5
+   ALT #4 ok True compute 0.0628 process 0.1601 s cpu 0.1562 prec 695->833 pre-busy 3.6 run-busy 9.9
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0672 s cpu 0.0625 pre-busy 4.9 run-busy 7.5
+   ALT #5 ok True compute 0.0622 process 0.1618 s cpu 0.1562 prec 695->833 pre-busy 5.0 run-busy 11.3
+   median: JR 67.2 ms | alt compute 62.2 ms, process 164 ms | JR/Arb 1.1x / 0.41x | OK
+== G-a1/3-b-1/4-n10-d50
+   cross-check: PASSED  nodes 10/10  weights 10/10  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0146 s cpu 0.0000 pre-busy 6.2 run-busy 5.3
+   ALT #1 ok True compute 0.0009 process 0.0973 s cpu 0.0781 prec 197->216 pre-busy 7.3 run-busy 10.2
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0142 s cpu 0.0000 pre-busy 4.3 run-busy 0.0
+   ALT #2 ok True compute 0.0009 process 0.0950 s cpu 0.0938 prec 197->216 pre-busy 3.2 run-busy 10.7
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0141 s cpu 0.0000 pre-busy 2.3 run-busy None
+   ALT #3 ok True compute 0.0009 process 0.0963 s cpu 0.0938 prec 197->216 pre-busy 6.8 run-busy 17.6
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0128 s cpu 0.0156 pre-busy 4.6 run-busy 9.1
+   ALT #4 ok True compute 0.0009 process 0.0927 s cpu 0.1406 prec 197->216 pre-busy 3.0 run-busy 16.1
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0127 s cpu 0.0000 pre-busy 3.7 run-busy 0.0
+   ALT #5 ok True compute 0.0009 process 0.0936 s cpu 0.0781 prec 197->216 pre-busy 5.3 run-busy 10.5
+   median: JR 14.1 ms | alt compute 0.914 ms, process 95 ms | JR/Arb 15x / 0.15x | OK
+== G-a1/3-b-1/4-n20-d50
+   cross-check: PASSED  nodes 20/20  weights 20/20  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0173 s cpu 0.0156 pre-busy 14.0 run-busy 12.5
+   ALT #1 ok True compute 0.0019 process 0.1031 s cpu 0.0938 prec 197->230 pre-busy 14.7 run-busy 16.3
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0155 s cpu 0.0000 pre-busy 13.4 run-busy 31.2
+   ALT #2 ok True compute 0.0019 process 0.1034 s cpu 0.0938 prec 197->230 pre-busy 12.4 run-busy 20.5
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0158 s cpu 0.0156 pre-busy 12.1 run-busy 81.2
+   ALT #3 ok True compute 0.0021 process 0.1014 s cpu 0.1250 prec 197->230 pre-busy 11.1 run-busy 30.6
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0138 s cpu 0.0156 pre-busy 8.4 run-busy 5.3
+   ALT #4 ok True compute 0.0019 process 0.1001 s cpu 0.0938 prec 197->230 pre-busy 5.7 run-busy 20.0
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0138 s cpu 0.0156 pre-busy 6.9 run-busy 12.5
+   ALT #5 ok True compute 0.0019 process 0.0939 s cpu 0.0938 prec 197->230 pre-busy 4.2 run-busy 9.5
+   median: JR 15.5 ms | alt compute 1.87 ms, process 101 ms | JR/Arb 8.3x / 0.15x | OK
+== G-a1/3-b-1/4-n50-d50
+   cross-check: PASSED  nodes 50/50  weights 50/50  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0214 s cpu 0.0625 pre-busy 5.7 run-busy 17.2
+   ALT #1 ok True compute 0.0095 process 0.1076 s cpu 0.0938 prec 197->269 pre-busy 2.6 run-busy 11.9
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0208 s cpu 0.0156 pre-busy 6.4 run-busy 9.5
+   ALT #2 ok True compute 0.0093 process 0.1023 s cpu 0.1094 prec 197->269 pre-busy 2.2 run-busy 8.0
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0204 s cpu 0.0156 pre-busy 2.8 run-busy 4.5
+   ALT #3 ok True compute 0.0091 process 0.1055 s cpu 0.1094 prec 197->269 pre-busy 3.2 run-busy 16.5
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0206 s cpu 0.0156 pre-busy 2.7 run-busy 18.8
+   ALT #4 ok True compute 0.0091 process 0.1022 s cpu 0.1094 prec 197->269 pre-busy 4.1 run-busy 17.4
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0219 s cpu 0.0156 pre-busy 5.4 run-busy 12.5
+   ALT #5 ok True compute 0.0092 process 0.1037 s cpu 0.1094 prec 197->269 pre-busy 4.9 run-busy 9.0
+   median: JR 20.8 ms | alt compute 9.18 ms, process 104 ms | JR/Arb 2.3x / 0.2x | OK
+== G-a1/3-b-1/4-n100-d50
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0471 s cpu 0.0469 pre-busy 3.5 run-busy 27.1
+   ALT #1 ok True compute 0.0617 process 0.1600 s cpu 0.1562 prec 197->335 pre-busy 4.9 run-busy 9.3
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0404 s cpu 0.0312 pre-busy 2.4 run-busy 8.5
+   ALT #2 ok True compute 0.0614 process 0.1575 s cpu 0.1719 prec 197->335 pre-busy 6.6 run-busy 9.6
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0404 s cpu 0.0469 pre-busy 2.4 run-busy 16.7
+   ALT #3 ok True compute 0.0615 process 0.1579 s cpu 0.1562 prec 197->335 pre-busy 4.4 run-busy 9.2
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0398 s cpu 0.0312 pre-busy 4.0 run-busy 5.9
+   ALT #4 ok True compute 0.0616 process 0.1578 s cpu 0.1562 prec 197->335 pre-busy 5.5 run-busy 10.8
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0423 s cpu 0.0312 pre-busy 3.2 run-busy 7.5
+   ALT #5 ok True compute 0.0623 process 0.1578 s cpu 0.1250 prec 197->335 pre-busy 1.8 run-busy 8.8
+   median: JR 40.4 ms | alt compute 61.6 ms, process 158 ms | JR/Arb 0.66x / 0.26x | OK
+== G-a1/3-b-1/4-n200-d50
+   cross-check: PASSED  nodes 200/200  weights 200/200  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1204 s cpu 0.1250 pre-busy 8.3 run-busy 7.9
+   ALT #1 ok True compute 0.4247 process 0.5279 s cpu 0.5312 prec 197->464 pre-busy 4.9 run-busy 9.0
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1192 s cpu 0.1094 pre-busy 2.3 run-busy 8.5
+   ALT #2 ok True compute 0.4313 process 0.5324 s cpu 0.5469 prec 197->464 pre-busy 2.6 run-busy 13.6
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1296 s cpu 0.1250 pre-busy 9.7 run-busy 31.2
+   ALT #3 ok True compute 0.4408 process 0.5378 s cpu 0.5781 prec 197->464 pre-busy 4.9 run-busy 10.0
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1195 s cpu 0.1250 pre-busy 3.0 run-busy 15.3
+   ALT #4 ok True compute 0.4347 process 0.5361 s cpu 0.5312 prec 197->464 pre-busy 4.9 run-busy 14.5
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.1190 s cpu 0.1094 pre-busy 5.1 run-busy 9.4
+   ALT #5 ok True compute 0.4333 process 0.5334 s cpu 0.5000 prec 197->464 pre-busy 2.0 run-busy 10.5
+   median: JR 120 ms | alt compute 433 ms, process 533 ms | JR/Arb 0.28x / 0.22x | OK
+== G-a1/3-b-1/4-n400-d50
+   cross-check: PASSED  nodes 400/400  weights 400/400  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4376 s cpu 0.4219 pre-busy 5.2 run-busy 12.5
+   ALT #1 ok True compute 4.5192 process 4.6407 s cpu 4.6094 prec 197->1438 pre-busy 4.0 run-busy 14.2
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4521 s cpu 0.4375 pre-busy 9.4 run-busy 17.9
+   ALT #2 ok True compute 4.6973 process 4.8227 s cpu 4.7969 prec 197->1438 pre-busy 8.7 run-busy 15.8
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4436 s cpu 0.4375 pre-busy 11.4 run-busy 17.0
+   ALT #3 ok True compute 4.5753 process 4.7023 s cpu 4.6562 prec 197->1438 pre-busy 9.8 run-busy 15.7
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4454 s cpu 0.4375 pre-busy 10.1 run-busy 15.5
+   ALT #4 ok True compute 4.7841 process 4.9068 s cpu 4.8750 prec 197->1438 pre-busy 8.3 run-busy 17.1
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.4439 s cpu 0.4375 pre-busy 10.8 run-busy 15.5
+   ALT #5 ok True compute 4.8197 process 4.9395 s cpu 4.9375 prec 197->1438 pre-busy 8.6 run-busy 15.4
+   median: JR 444 ms | alt compute 4.7 s, process 4.82 s | JR/Arb 0.094x / 0.092x | OK
+== G-a1/3-b-1/4-n100-d16
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0387 s cpu 0.0312 pre-busy 9.2 run-busy 18.8
+   ALT #1 ok True compute 0.0505 process 0.1506 s cpu 0.1406 prec 84->222 pre-busy 9.1 run-busy 14.5
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0352 s cpu 0.0312 pre-busy 12.9 run-busy 12.5
+   ALT #2 ok True compute 0.0501 process 0.1484 s cpu 0.1562 prec 84->222 pre-busy 12.0 run-busy 21.7
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0357 s cpu 0.0312 pre-busy 8.8 run-busy 12.2
+   ALT #3 ok True compute 0.0505 process 0.1496 s cpu 0.1406 prec 84->222 pre-busy 8.5 run-busy 18.9
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0348 s cpu 0.0312 pre-busy 9.7 run-busy 10.5
+   ALT #4 ok True compute 0.0505 process 0.1478 s cpu 0.1094 prec 84->222 pre-busy 9.9 run-busy 18.6
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0335 s cpu 0.0312 pre-busy 9.5 run-busy 43.6
+   ALT #5 ok True compute 0.0503 process 0.1502 s cpu 0.1406 prec 84->222 pre-busy 10.7 run-busy 19.4
+   median: JR 35.2 ms | alt compute 50.5 ms, process 150 ms | JR/Arb 0.7x / 0.24x | OK
+== G-a1/3-b-1/4-n100-d200
+   cross-check: PASSED  nodes 100/100  weights 100/100  JacobiRoots COMPLETE_ENCLOSURE exit 0
+   JR  #1 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0711 s cpu 0.0625 pre-busy 10.2 run-busy 12.0
+   ALT #1 ok True compute 0.0655 process 0.1698 s cpu 0.1562 prec 695->833 pre-busy 11.4 run-busy 19.8
+   JR  #2 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0678 s cpu 0.0625 pre-busy 9.2 run-busy 14.1
+   ALT #2 ok True compute 0.0647 process 0.1692 s cpu 0.1562 prec 695->833 pre-busy 8.3 run-busy 17.0
+   JR  #3 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0699 s cpu 0.0625 pre-busy 8.5 run-busy 15.4
+   ALT #3 ok True compute 0.0697 process 0.1717 s cpu 0.1719 prec 695->833 pre-busy 11.0 run-busy 14.5
+   JR  #4 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0687 s cpu 0.0625 pre-busy 9.3 run-busy 16.9
+   ALT #4 ok True compute 0.0663 process 0.1681 s cpu 0.1562 prec 695->833 pre-busy 10.9 run-busy 16.2
+   JR  #5 COMPLETE_ENCLOSURE   exit 0 summary same wall 0.0687 s cpu 0.0625 pre-busy 9.7 run-busy 12.7
+   ALT #5 ok True compute 0.0657 process 0.1709 s cpu 0.1562 prec 695->833 pre-busy 10.9 run-busy 17.3
+   median: JR 68.7 ms | alt compute 65.7 ms, process 170 ms | JR/Arb 1x / 0.4x | OK
+wrote reproducibility/results/2026-10-07-windows-compare\compare-arb.md; all 24 cases passed
+exit=0

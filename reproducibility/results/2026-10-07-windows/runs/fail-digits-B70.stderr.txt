@@ -1,0 +1,8 @@
+root[0]: the certified enclosure (radius 1.71e-20 about its exact center) does not fix decimal 20
+root[19]: the certified enclosure (radius 1.96e-20 about its exact center) does not fix decimal 20
+weight[0]: the certified enclosure (relative radius 4.45e-18) does not fix significant digit 20
+weight[1]: the certified enclosure (relative radius 1.91e-18) does not fix significant digit 20
+weight[2]: the certified enclosure (relative radius 1.34e-18) does not fix significant digit 20
+weight[3]: the certified enclosure (relative radius 1.09e-18) does not fix significant digit 20
+weight[4]: the certified enclosure (relative radius 8.66e-19) does not fix significant digit 20
+... and 15 more

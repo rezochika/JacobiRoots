@@ -1,0 +1,101 @@
+# Reproducing the article's native evidence
+
+This directory reproduces the numerical evidence for JacobiRoots reported in the accompanying article
+(T. Vashakmadze and R. Chikashua, *Orthogonal-polynomial methods for boundary-value problems and secular equations*):
+a native results table of the pinned build, an independent Arb reference check of every printed node and every
+printed **unnormalized** Gauss–Jacobi weight, and timing comparisons with Arb/FLINT.
+
+The C++ program is not modified here: `main.cpp` and `CMakeLists.txt` are identical to commit
+`5fb6e439a5d1d2f905da6b1332611cdf3faa51b9`, the commit the article describes. (`native_results.py` records this check in
+its report.)
+
+## Requirements
+
+- The JacobiRoots executable built from this checkout (see the top-level [README](../README.md)), Release mode.
+- Python 3.9+ with [python-flint](https://pypi.org/project/python-flint/) 0.9.0 (`pip install python-flint==0.9.0`),
+  which bundles FLINT 3.6.0 and its Arb ball arithmetic. Nothing else outside the standard library is needed.
+- Run every command from the repository root.
+
+## The scripts
+
+| Script | What it does |
+|---|---|
+| `native_results.py` | Runs the 40-case matrix (complete rules, selected nodes up to $n=10^7$, up to $10^4$ digits, exact ties in both modes, a tiny endpoint weight at $lpha=1000$, the cost of weights, all five failure statuses with a fixed `-B`, and one natural failure) on the native executable; records exit code, status, radii, wall time (median of 3 runs below 20 s), peak memory and determinism; calls the Arb checker on every run; writes `native-results.json`, `native-table.md` and `native-table.tex`. |
+| `arb_reference.py` | The independent reference checker (below). Also usable on its own. |
+| `compare_arb.py` | Times the pinned build against Arb's certified Gauss–Legendre routine (Johansson–Mezzarobba) and, for general $\alpha,\beta$, against the closest certified generic routes: all zeros (route G: FLINT's real-root isolation of the exact polynomial plus Arb weights and correct rounding in user code) and one selected zero from scratch (route S: Sturm-count bracketing from $[-1,1]$, Newton with precision doubling, a Sturm proof, the Szegő weight and correct rounding, all with the machinery of `arb_reference.py`, no start value from JacobiRoots). Route S is Python user code on python-flint, in the same environment as the checker; its time per recurrence step is mostly interpreter and call overhead, so the report leads with its implementation-independent cost, the number of O(n) passes, and gives the time per step next to JacobiRoots' time per unit of $n$. Every compared value is cross-checked digit for digit. Writes `compare-arb.json` and `compare-arb.md`. |
+| `normalization_sweep.py` | Checks the normalization $\mu_0$ over about 100 distinct $(\alpha,\beta)$ chosen to exercise every branch of `main.cpp`'s normalization code (closed forms $R$, $R\pi$, $R\sqrt2$; MPFR lnGamma, including $s+1\le0$, parameters near $-1$, every region of lnGamma around its minimum, large parameters up to 2 bits below the exponent cap $2^{2^{24}}$; the `-w` range check from 2 bits above it). Runs the executable in all-roots mode with `-w` ($n\in\{3,8\}$, $d\in\{30,100\}$) and, for about 20 pairs, with `-k`; calls the Arb checker on every run (every node and weight, and the moment sum rule $\mu_0,\dots,\mu_4$ for complete rules). The cases beyond the cap must be refused (exit 2) and are reported separately; any other refusal, or an out-of-range case that is accepted, is a failure. Writes `normalization-sweep.json`, `normalization-sweep.md` and the raw output of every run. |
+| `paper_tables.py` | Formats the article's compact Tables 5 and 6 (LaTeX) from the saved JSON reports; no number is typed by hand. |
+| `test_*.py` | Unit tests of the scripts (`python -m unittest discover -s reproducibility -t .`). |
+
+## The independent reference checker
+
+`arb_reference.py` shares no code or formulas with the program:
+
+| | JacobiRoots (`main.cpp`) | `arb_reference.py` |
+|---|---|---|
+| Polynomial | monic Jacobi matrix $J_n$ | DLMF 18.9.2 standard normalization, as a ratio recurrence |
+| Arithmetic | GMP integers, MPFR with directed rounding | Arb ball arithmetic (python-flint) |
+| Zero and index | dyadic residual bound; completeness or Sturm/Bruns | Sturm sign counts at exact dyadic points $x^*\pm\varepsilon$ around each zero |
+| Weight | node products (all zeros) or eigenvector bound with a spectral gap (`-k`) | Szegő's formula $w=K_n/((1-x^2)P_n'(x)^2)$, $P_n'$ from the $(\alpha+1,\beta+1)$ family |
+| Normalization $\mu_0$ | closed forms (integer/half-integer $\le2^{16}$) or MPFR lnGamma | Arb `lgamma` of exact rational arguments, inside $K_n$ |
+
+For every checked line it proves the index, the containment of the true value in the printed interval, and the
+correct rounding of the printed decimal (nodes: $d$ places; weights: $d$ significant digits; half away from zero; exact
+node ties decided exactly). It also checks the summary maxima, the printed format, the exit code, and the claims of
+each failure status. For complete rules it checks that balls built from every printed value and radius contain the
+exact moments $\mu_0,\dots,\mu_4$, which tests the normalization of every weight at once. For Legendre it also compares
+with Arb's dedicated `legendre_p_root`.
+
+## Commands
+
+```sh
+python -m unittest discover -s reproducibility -t .
+python -m reproducibility.native_results --outdir reproducibility/results/my-run --full-limit 20000 --strict
+python -m reproducibility.compare_arb --outdir reproducibility/results/my-compare
+python -m reproducibility.compare_arb --routes S --outdir reproducibility/results/my-compare-s
+python -m reproducibility.normalization_sweep --outdir reproducibility/results/my-sweep
+```
+
+`--routes S` runs only the one-node cases of route S (`--cases S:A:B:N:K:D,...` selects others); `--s-bracket x`
+replaces its default bracketing (cuts in the angle $\arccos x$ aimed by the counts) by plain bisection in $x$. Route S
+caches the recurrence coefficients of $P_n$ as exact Arb numbers (3.7 GB at $n=10^7$); `--s-cache-steps 0` turns
+this off (`arb_reference.py` alone regenerates them in every pass above $2^{15}$ steps, 2.2 to 2.5 times slower per
+pass). `normalization_sweep --quick` (11 pairs, a few seconds) is its smoke test; `--list` lists the cases with their
+branches.
+
+`--exe PATH` selects the executable. `native_results --quick` is a one-minute smoke test. `--full-limit 20000` makes the
+checker verify every printed line of every run (otherwise complete rules above 1000 lines are sampled; the moment
+checks always cover all weights). One run of the checker on its own:
+
+```sh
+python -m reproducibility.arb_reference --exe build/JacobiRoots -- -n 1000 -a 1/3 -b -1/4 -d 100 -w
+```
+
+Run the timing scripts on an otherwise idle machine. `compare_arb` waits for low system load before each sample and
+records the load.
+
+## Saved results
+
+| Directory | Contents |
+|---|---|
+| `results/2026-10-07-windows/` | First 36 cases of the native matrix with full Arb checks (every printed line); CTest log and verifier report of the same executable |
+| `results/2026-10-07-windows-extra/` | The 4 cases added after review (reflected tie in `-k` mode, $lpha=1000$ single weight, `BRUNS_AND_STURM_FAILED`, a natural failure), with full checks |
+| `results/2026-10-07-windows-repeats/`, `-repeats-hard/` | Three further timed runs (no checks) of each of the six native cases above 20 s; Table 5 shows the minimum of the four runs |
+| `results/2026-10-07-windows-sweep/` | Normalization sweep: 105 distinct $(lpha,eta)$, 451 runs, all checked |
+| `results/2026-10-07-windows-compare/` | Comparison with Arb/FLINT, routes L and G |
+| `results/2026-10-07-windows-compare-single/` | Comparison with the from-scratch single-node Arb route S (measured while another benchmark ran on the machine; see the load columns) |
+
+The article's Tables 5 and 6 are formatted with
+
+```sh
+python -m reproducibility.paper_tables native table5.tex reproducibility/results/2026-10-07-windows/native-results.json reproducibility/results/2026-10-07-windows-extra/native-results.json times=reproducibility/results/2026-10-07-windows-repeats/native-results.json times=reproducibility/results/2026-10-07-windows-repeats-hard/native-results.json
+python -m reproducibility.paper_tables compare table6.tex reproducibility/results/2026-10-07-windows-compare/compare-arb.json reproducibility/results/2026-10-07-windows-compare-single/compare-arb.json
+```
+
+
+Machine: Intel Core i9-11900K (8 cores, 16 threads), 32 GB RAM, Windows 11 Pro 10.0.26300. Build: CLion 2026.2.3's
+MinGW-w64 GCC 15.2.0, `-O3`, static GMP 6.3.0 and MPFR 4.2.2; executable SHA-256
+`8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946`. Python 3.14.0, python-flint 0.9.0 (FLINT 3.6.0).
+The GitHub Actions workflow [`.github/workflows/reproduce.yml`](../.github/workflows/reproduce.yml) repeats the build,
+the regression suite, the verifier, the native matrix and the sweep on Ubuntu when it is run (manually, or on a `v*`
+tag).

@@ -1,0 +1,3 @@
+root[0] = 0.972894530696732145170378321994  radius <= 2.01e-31
+weight[0] = 1.89312811314982768570281178804e-01  radius <= 2.54e-31
+n=8 a=-1/3 b=-2/3 digits=30 bits=196 B=196 roots=1 max_newton_steps=4 max_radius<=2.01e-31 newton=0.00s certificate=0.00s weights=1 max_weight_relradius<=1.35e-30 ISOLATED_BY_STURM

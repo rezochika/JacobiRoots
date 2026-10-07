@@ -1,0 +1,604 @@
+== extra
+executable C:\Users\rezoc\CLionProjects\JacobiRoots-5fb6e43\build-release\JacobiRoots.exe (sha256 8db53f0be6e29100)
+[1/4] tie-n2-k1-d1-refl: -n 2 -a -1/2 -b 7/10 -k 1 -d 1 -w
+  run 1/3: 0.015 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 0.013 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 0.013 s, 5.2 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 0.2 s
+[2/4] hard-alpha-2e5-k0-d20: -n 200000 -a 1000 -b 0 -k 0 -d 20 -w
+  run 1/1: 49.294 s, 462.7 MB, exit 0, ISOLATED_BY_STURM
+  checking ...
+  check: passed in 2.1 s
+[3/4] fail-bruns-k-B1: -n 4 -d 5 -k 0 -B 1 -w
+  run 1/3: 0.014 s, 5.2 MB, exit 1, BRUNS_AND_STURM_FAILED
+  run 2/3: 0.013 s, 5.2 MB, exit 1, BRUNS_AND_STURM_FAILED
+  run 3/3: 0.013 s, 5.2 MB, exit 1, BRUNS_AND_STURM_FAILED
+  checking ...
+  check: passed in 0.2 s
+[4/4] natural-fail-huge-alpha: -n 5 -a 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -b 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 -d 20 -w
+  run 1/3: 0.016 s, 5.3 MB, exit 1, NOT_CERTIFIED
+  run 2/3: 0.015 s, 5.3 MB, exit 1, NOT_CERTIFIED
+  run 3/3: 0.014 s, 5.3 MB, exit 1, NOT_CERTIFIED
+  checking ...
+  check: passed in 0.2 s
+4/4 cases passed in 52 s; wrote C:\Users\rezoc\CLionProjects\JacobiRoots-paper\reproducibility\results\2026-10-07-windows-extra
+extra exit=0
+== repeats
+executable C:\Users\rezoc\CLionProjects\JacobiRoots-5fb6e43\build-release\JacobiRoots.exe (sha256 8db53f0be6e29100)
+[1/5] gen-1000-d1000: -n 1000 -a 1/3 -b -1/4 -d 1000 -w
+  run 1/3: 28.728 s, 12.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 29.133 s, 12.6 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 28.486 s, 12.6 MB, exit 0, COMPLETE_ENCLOSURE
+[2/5] gen-3000-d100: -n 3000 -a 1/3 -b -1/4 -d 100 -w
+  run 1/3: 33.030 s, 9.3 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 33.044 s, 9.3 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 33.058 s, 9.3 MB, exit 0, COMPLETE_ENCLOSURE
+[3/5] gen-10000-d20: -n 10000 -a 1/3 -b -1/4 -d 20 -w
+  run 1/3: 229.311 s, 13.9 MB, exit 0, COMPLETE_ENCLOSURE
+  run 2/3: 232.704 s, 13.9 MB, exit 0, COMPLETE_ENCLOSURE
+  run 3/3: 236.008 s, 13.9 MB, exit 0, COMPLETE_ENCLOSURE
+[4/5] gen-1e7-k5000000-d20: -n 10000000 -a 1/3 -b -1/4 -k 5000000 -d 20 -w
+  run 1/3: 54.322 s, 1536.2 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 69.867 s, 1536.2 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 71.481 s, 1536.2 MB, exit 0, ISOLATED_BY_STURM
+[5/5] gen-50-k0-d10000: -n 50 -a 1/3 -b -1/4 -k 0 -d 10000 -w
+  run 1/3: 45.137 s, 48.4 MB, exit 0, ISOLATED_BY_STURM
+  run 2/3: 45.459 s, 48.4 MB, exit 0, ISOLATED_BY_STURM
+  run 3/3: 50.548 s, 48.4 MB, exit 0, ISOLATED_BY_STURM
+5/5 cases passed in 1221 s; NOT independently checked: gen-1000-d1000, gen-3000-d100, gen-10000-d20, gen-1e7-k5000000-d20, gen-50-k0-d10000; wrote C:\Users\rezoc\CLionProjects\JacobiRoots-paper\reproducibility\results\2026-10-07-windows-repeats
+note: 5 case(s) without an independent check: gen-1000-d1000, gen-3000-d100, gen-10000-d20, gen-1e7-k5000000-d20, gen-50-k0-d10000
+repeats exit=0
+== sweep
+cr-legendre                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cr-legendre                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cr-legendre                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cr-legendre                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cr-legendre                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_BRUNS      0.02s weights=1 sum_rule=n/a
+cr-legendre                      n8-d100-k3   PASSED   exit=0 ISOLATED_BY_BRUNS      0.01s weights=1 sum_rule=n/a
+cr-1-sym                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+cr-1-sym                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cr-1-sym                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cr-1-sym                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cr-0-1                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-0-1                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-0-1                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-0-1                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-3-1                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-3-1                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-3-1                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-3-1                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-3-1                           n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+cr-3-1                           n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+cr-1-3                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-1-3                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-1-3                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-1-3                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-0-6                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-0-6                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-0-6                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-0-6                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-2-5                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-2-5                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-2-5                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-2-5                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-10-0                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-10-0                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-10-0                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-10-0                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-100-7                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-100-7                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-100-7                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-100-7                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-1000-sym                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cr-1000-sym                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+cr-1000-sym                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+cr-1000-sym                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cr-decimal-2-3                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-decimal-2-3                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-decimal-2-3                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-decimal-2-3                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-fraction-8over4-0             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-fraction-8over4-0             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cr-fraction-8over4-0             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-fraction-8over4-0             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cr-65536-0                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cr-65536-0                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+cr-65536-0                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cr-65536-0                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cr-65536-0                       n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+cr-65536-0                       n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+cr-0-65536                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cr-0-65536                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cr-0-65536                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cr-0-65536                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cr-65535-65536                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+cr-65535-65536                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+cr-65535-65536                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cr-65535-65536                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cr-65536-sym                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=2 sum_rule=True
+cr-65536-sym                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=2 sum_rule=True
+cr-65536-sym                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=4 sum_rule=True
+cr-65536-sym                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=4 sum_rule=True
+cp-cheb-t                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cp-cheb-t                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cp-cheb-t                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+cp-cheb-t                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+cp-cheb-t                        n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+cp-cheb-t                        n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+cp-cheb-u                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+cp-cheb-u                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+cp-cheb-u                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cp-cheb-u                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cp-cheb-v                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-cheb-v                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-cheb-v                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cp-cheb-v                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-cheb-w                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-cheb-w                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cp-cheb-w                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-cheb-w                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-geg-3h                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+cp-geg-3h                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+cp-geg-3h                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+cp-geg-3h                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+cp-5h-m1h                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cp-5h-m1h                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-5h-m1h                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cp-5h-m1h                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-signed-fraction               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-signed-fraction               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-signed-fraction               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-signed-fraction               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-decimal-0.5-7h                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-decimal-0.5-7h                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-decimal-0.5-7h                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-decimal-0.5-7h                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cp-decimal-2.50-1.5              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-decimal-2.50-1.5              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cp-decimal-2.50-1.5              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-decimal-2.50-1.5              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-199h-201h                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cp-199h-201h                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cp-199h-201h                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-199h-201h                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cp-131071h-sym                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.07s weights=2 sum_rule=True
+cp-131071h-sym                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=2 sum_rule=True
+cp-131071h-sym                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=4 sum_rule=True
+cp-131071h-sym                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.07s weights=4 sum_rule=True
+cp-131071h-sym                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.07s weights=1 sum_rule=n/a
+cp-131071h-sym                   n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.09s weights=1 sum_rule=n/a
+cp-131071h-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+cp-131071h-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+cp-131071h-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cp-131071h-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cs-m1h-0                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cs-m1h-0                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cs-m1h-0                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-m1h-0                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-m1h-0                         n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+cs-m1h-0                         n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+cs-0-m1h                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cs-0-m1h                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cs-0-m1h                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-0-m1h                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-1h-3                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cs-1h-3                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cs-1h-3                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-1h-3                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-7-m1h                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cs-7-m1h                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cs-7-m1h                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-7-m1h                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-decimal-1.5-4                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+cs-decimal-1.5-4                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+cs-decimal-1.5-4                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+cs-decimal-1.5-4                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+cs-65536-1h                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+cs-65536-1h                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+cs-65536-1h                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cs-65536-1h                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=8 sum_rule=True
+cs-65536-1h                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.04s weights=1 sum_rule=n/a
+cs-65536-1h                      n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.04s weights=1 sum_rule=n/a
+cs-131071h-65536                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.09s weights=3 sum_rule=True
+cs-131071h-65536                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=3 sum_rule=True
+cs-131071h-65536                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+cs-131071h-65536                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.09s weights=8 sum_rule=True
+cs-m1h-65535                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+cs-m1h-65535                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+cs-m1h-65535                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+cs-m1h-65535                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+lr-1third-m1q                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-1third-m1q                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-1third-m1q                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-1third-m1q                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-1third-m1q                    n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lr-1third-m1q                    n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lr-1third-sym                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lr-1third-sym                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lr-1third-sym                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lr-1third-sym                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lr-m1q-1third                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-m1q-1third                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-m1q-1third                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-m1q-1third                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-2thirds-1sev                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-2thirds-1sev                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-2thirds-1sev                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-2thirds-1sev                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-7tenths-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-7tenths-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-7tenths-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-7tenths-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-1third-2                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+lr-1third-2                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-1third-2                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-1third-2                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-m1third-0                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-m1third-0                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-m1third-0                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+lr-m1third-0                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-0.7-0.25              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-0.7-0.25              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-0.7-0.25              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-0.7-0.25              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-m0.25-3.75            n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-m0.25-3.75            n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-m0.25-3.75            n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-m0.25-3.75            n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-1thousandth-sym               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lr-1thousandth-sym               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lr-1thousandth-sym               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+lr-1thousandth-sym               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lr-5q-9q                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-5q-9q                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-5q-9q                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-5q-9q                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-0.1-0.2               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-0.1-0.2               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-decimal-0.1-0.2               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-decimal-0.1-0.2               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-50-1sev                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-50-1sev                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-50-1sev                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-50-1sev                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-65536+1third-0                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-65536+1third-0                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lr-65536+1third-0                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lr-65536+1third-0                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-12345o6789-m99999o100000      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-12345o6789-m99999o100000      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-12345o6789-m99999o100000      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-12345o6789-m99999o100000      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-12345o6789-m99999o100000      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lh-12345o6789-m99999o100000      n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lh-m99999o100000-sym             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lh-m99999o100000-sym             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lh-m99999o100000-sym             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lh-m99999o100000-sym             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lh-123456789o987654321-3sev      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-123456789o987654321-3sev      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-123456789o987654321-3sev      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-123456789o987654321-3sev      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-near-integer                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-near-integer                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-near-integer                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-near-integer                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-near-half                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-near-half                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-near-half                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-near-half                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-near-half-sym                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lh-near-half-sym                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lh-near-half-sym                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lh-near-half-sym                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+lh-pi-e                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-pi-e                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-pi-e                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-pi-e                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-decimal-long                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-decimal-long                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lh-decimal-long                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lh-decimal-long                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-65537-0                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-65537-0                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-65537-0                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-65537-0                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-65537-0                       n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+ab-65537-0                       n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+ab-0-65537                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-0-65537                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-0-65537                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-0-65537                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-65537-sym                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+ab-65537-sym                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+ab-65537-sym                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+ab-65537-sym                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+ab-131073h-sym                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+ab-131073h-sym                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+ab-131073h-sym                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+ab-131073h-sym                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+ab-131073h-sym                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+ab-131073h-sym                   n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+ab-131073h-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-131073h-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-131073h-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-131073h-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-65536-65537                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+ab-65536-65537                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-65536-65537                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+ab-65536-65537                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-decimal-65536.5-0             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-decimal-65536.5-0             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-decimal-65536.5-0             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-decimal-65536.5-0             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-100000-1h                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-100000-1h                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+ab-100000-1h                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-100000-1h                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+ab-1000000-3                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+ab-1000000-3                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+ab-1000000-3                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+ab-1000000-3                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.09s weights=8 sum_rule=True
+sz-m1third-m2thirds              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sz-m1third-m2thirds              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-m1third-m2thirds              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-m1third-m2thirds              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-m1third-m2thirds              n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+sz-m1third-m2thirds              n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+sz-decimal-m0.25-m0.75           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.25-m0.75           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.25-m0.75           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-decimal-m0.25-m0.75           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-m1sev-m6sev                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-m1sev-m6sev                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-m1sev-m6sev                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-m1sev-m6sev                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sz-decimal-m0.3-m0.7             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.3-m0.7             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.3-m0.7             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-decimal-m0.3-m0.7             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-decimal-m0.4-m0.6             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.4-m0.6             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sz-decimal-m0.4-m0.6             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-decimal-m0.4-m0.6             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sz-m99999o100000-m1o100000       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sz-m99999o100000-m1o100000       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sz-m99999o100000-m1o100000       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sz-m99999o100000-m1o100000       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sn-m0.6-sym                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+sn-m0.6-sym                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+sn-m0.6-sym                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+sn-m0.6-sym                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+sn-m0.6-sym                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+sn-m0.6-sym                      n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+sn-m0.9-m0.2                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+sn-m0.9-m0.2                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sn-m0.9-m0.2                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+sn-m0.9-m0.2                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sn-m0.999999-sym                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+sn-m0.999999-sym                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+sn-m0.999999-sym                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+sn-m0.999999-sym                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+sn-m0.75-m0.3                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sn-m0.75-m0.3                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sn-m0.75-m0.3                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sn-m0.75-m0.3                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sn-m1h-m2thirds                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sn-m1h-m2thirds                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+sn-m1h-m2thirds                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+sn-m1h-m2thirds                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-neg                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-neg                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-neg                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-neg                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-pos                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-pos                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-pos                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-pos                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-pos-decimal                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-pos-decimal                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+st-pos-decimal                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+st-pos-decimal                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m0.999999-0                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m0.999999-0                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m0.999999-0                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m0.999999-0                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m0.999999-0                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+nm-m0.999999-0                   n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+nm-5h-m0.999999                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-5h-m0.999999                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-5h-m0.999999                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-5h-m0.999999                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m1+1e-9-1third                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m1+1e-9-1third                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m1+1e-9-1third                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m1+1e-9-1third                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m1+1e-30-0                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m1+1e-30-0                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+nm-m1+1e-30-0                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+nm-m1+1e-30-0                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+lg-decimal-1000.3-0              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-decimal-1000.3-0              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-decimal-1000.3-0              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-decimal-1000.3-0              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-decimal-1000.3-0              n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lg-decimal-1000.3-0              n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+lg-1e4+1third-sym                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lg-1e4+1third-sym                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+lg-1e4+1third-sym                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+lg-1e4+1third-sym                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+lg-1e4+1third-1sev               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-1e4+1third-1sev               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-1e4+1third-1sev               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-1e4+1third-1sev               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-1e6+1third-1sev               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+lg-1e6+1third-1sev               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.05s weights=3 sum_rule=True
+lg-1e6+1third-1sev               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+lg-1e6+1third-1sev               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.09s weights=8 sum_rule=True
+lg-1e6+1third-1sev               n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.03s weights=1 sum_rule=n/a
+lg-1e6+1third-1sev               n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.03s weights=1 sum_rule=n/a
+lg-decimal-100000.25-m0.5        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-decimal-100000.25-m0.5        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+lg-decimal-100000.25-m0.5        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-decimal-100000.25-m0.5        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+lg-1e7+1third-0                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.41s weights=3 sum_rule=True
+lg-16777200-0-cap                n8-d30-k7    PASSED   exit=0 ISOLATED_BY_STURM      0.26s weights=1 sum_rule=n/a
+lg-16777237-0-cap                n8-d30-k7    PASSED   exit=0 ISOLATED_BY_STURM      0.24s weights=1 sum_rule=n/a
+rf-16777241-0                    n3-d30       REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777241-0                    n3-d100      REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777241-0                    n8-d30       REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777241-0                    n8-d100      REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777241-0                    n8-d30-k0    REFUSED  exit=2 -                      0.02s weights=- sum_rule=n/a
+rf-16777241-0                    n8-d100-k7   REFUSED  exit=2 -                      0.02s weights=- sum_rule=n/a
+rf-16777300-0                    n3-d30       REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-16777300-0                    n3-d100      REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777300-0                    n8-d30       REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-16777300-0                    n8-d100      REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-16777300-0                    n8-d30-k0    REFUSED  exit=2 -                      0.01s weights=- sum_rule=n/a
+rf-16777300-0                    n8-d100-k7   REFUSED  exit=2 -                      0.01s weights=- sum_rule=n/a
+rf-1e8-0                         n3-d30       REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-1e8-0                         n3-d100      REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-1e8-0                         n8-d30       REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-1e8-0                         n8-d100      REFUSED  exit=2 -                      0.01s weights=- sum_rule=-
+rf-2e7+1third-1third             n3-d30       REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-2e7+1third-1third             n3-d100      REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-2e7+1third-1third             n8-d30       REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+rf-2e7+1third-1third             n8-d100      REFUSED  exit=2 -                      0.02s weights=- sum_rule=-
+x0-straddle-alpha                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-alpha                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-alpha                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-alpha                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-alpha                n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+x0-straddle-alpha                n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+x0-straddle-beta                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-beta                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-beta                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-beta                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-s2                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-s2                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-straddle-s2                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-s2                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-straddle-s2                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+x0-straddle-s2                   n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+x0-straddle-sym                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+x0-straddle-sym                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=2 sum_rule=True
+x0-straddle-sym                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+x0-straddle-sym                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=4 sum_rule=True
+x0-at-lower-bound                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-at-lower-bound                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-at-lower-bound                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+x0-at-lower-bound                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-at-upper-bound                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+x0-at-upper-bound                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-at-upper-bound                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-at-upper-bound                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-below                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-below                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-below                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-below                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-above                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-above                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+x0-above                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+x0-above                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+105 distinct pairs (101 verified), 451 runs: 431 passed (431 certified), 20 refused, 0 failed; 2017 weights checked; 117 s
+sweep exit=0
+== single
+environment: {"cpu": "11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz", "os": "Windows-11-10.0.26300-SP0", "python_flint": "0.9.0", "flint": "3.6.0", "exe": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-5fb6e43\\build-release\\JacobiRoots.exe", "exe_sha256": "8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946", "worker_interpreter": "C:\\Python314\\python.exe"}
+baselines: {"jacobiroots_trivial": 0.013, "worker_interpreter_pass": 0.0311, "worker_interpreter_import_flint": 0.068, "this_interpreter_import_flint": 0.084}
+== S-a1/3-b-1/4-n10000-k5000-d50
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 0.0743 s cpu 0.0625 pre-busy 10.8 run-busy 15.0
+   ALT #1 ok True compute 0.1494 process 0.2577 s cpu 0.2500 prec 141->404 pre-busy 9.4 run-busy 16.9
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 0.0800 s cpu 0.0781 pre-busy 11.4 run-busy 25.0
+   ALT #2 ok True compute 0.1246 process 0.2252 s cpu 0.2188 prec 141->404 pre-busy 8.7 run-busy 15.0
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 0.0802 s cpu 0.0781 pre-busy 9.6 run-busy 26.0
+   ALT #3 ok True compute 0.1217 process 0.2254 s cpu 0.2344 prec 141->404 pre-busy 11.4 run-busy 15.5
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 0.0753 s cpu 0.0781 pre-busy 8.3 run-busy 15.0
+   ALT #4 ok True compute 0.1357 process 0.2364 s cpu 0.2344 prec 141->404 pre-busy 11.4 run-busy 14.9
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 0.0805 s cpu 0.0625 pre-busy 9.0 run-busy 16.2
+   ALT #5 ok True compute 0.1490 process 0.2523 s cpu 0.2500 prec 141->404 pre-busy 10.0 run-busy 17.3
+   median: JR 80 ms | alt compute 136 ms, process 236 ms | JR/Arb 0.59x / 0.34x | OK
+== S-a1/3-b-1/4-n100000-k0-d50
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 0.5660 s cpu 0.5625 pre-busy 10.6 run-busy 17.5
+   ALT #1 ok True compute 1.4633 process 1.5743 s cpu 1.5312 prec 152->424 pre-busy 11.0 run-busy 21.3
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 0.7043 s cpu 0.7031 pre-busy 10.2 run-busy 16.2
+   ALT #2 ok True compute 1.5110 process 1.6162 s cpu 1.5781 prec 152->424 pre-busy 10.1 run-busy 16.0
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 0.6225 s cpu 0.6094 pre-busy 8.2 run-busy 20.3
+   ALT #3 ok True compute 1.4362 process 1.5518 s cpu 1.5156 prec 152->424 pre-busy 11.2 run-busy 22.4
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 0.5947 s cpu 0.5938 pre-busy 10.0 run-busy 15.4
+   ALT #4 ok True compute 1.5142 process 1.6239 s cpu 1.6250 prec 152->424 pre-busy 9.2 run-busy 15.3
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 0.5918 s cpu 0.5938 pre-busy 10.0 run-busy 22.7
+   ALT #5 ok True compute 1.5434 process 1.6502 s cpu 1.6406 prec 152->424 pre-busy 9.0 run-busy 16.4
+   median: JR 595 ms | alt compute 1.51 s, process 1.62 s | JR/Arb 0.39x / 0.37x | OK
+== S-a1/3-b-1/4-n100000-k50000-d50
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 0.5933 s cpu 0.5781 pre-busy 10.0 run-busy 15.3
+   ALT #1 ok True compute 1.4114 process 1.5256 s cpu 1.5000 prec 152->424 pre-busy 10.3 run-busy 17.8
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 0.5967 s cpu 0.5781 pre-busy 10.8 run-busy 16.0
+   ALT #2 ok True compute 1.3826 process 1.4905 s cpu 1.4844 prec 152->424 pre-busy 11.2 run-busy 16.1
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 0.6154 s cpu 0.6094 pre-busy 10.3 run-busy 15.7
+   ALT #3 ok True compute 1.4181 process 1.5257 s cpu 1.5156 prec 152->424 pre-busy 7.7 run-busy 16.5
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 0.6809 s cpu 0.6875 pre-busy 12.0 run-busy 15.0
+   ALT #4 ok True compute 1.4163 process 1.5280 s cpu 1.5156 prec 152->424 pre-busy 9.0 run-busy 17.9
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 0.6484 s cpu 0.6406 pre-busy 10.2 run-busy 17.3
+   ALT #5 ok True compute 1.5194 process 1.6292 s cpu 1.5938 prec 152->424 pre-busy 8.5 run-busy 16.3
+   median: JR 615 ms | alt compute 1.42 s, process 1.53 s | JR/Arb 0.43x / 0.4x | OK
+== S-a1/3-b-1/4-n1000000-k500000-d30
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 7.3710 s cpu 7.3125 pre-busy 9.1 run-busy 16.7
+   ALT #1 ok True compute 22.4307 process 22.6745 s cpu 22.5781 prec 212->460 pre-busy 12.3 run-busy 16.8
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 7.2744 s cpu 7.2656 pre-busy 12.6 run-busy 17.4
+   ALT #2 ok True compute 22.1236 process 22.3549 s cpu 22.2500 prec 212->460 pre-busy 11.0 run-busy 17.8
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 7.4621 s cpu 7.4375 pre-busy 13.9 run-busy 22.2
+   ALT #3 ok True compute 21.9804 process 22.2006 s cpu 22.1562 prec 212->460 pre-busy 14.4 run-busy 22.2
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 7.0940 s cpu 7.0625 pre-busy 13.7 run-busy 22.2
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 7.4706 s cpu 7.4531 pre-busy 15.0 run-busy 23.0
+   median: JR 7.37 s | alt compute 22.1 s, process 22.4 s | JR/Arb 0.33x / 0.33x | OK
+== S-a1/3-b-1/4-n1000000-k0-d100
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 9.0819 s cpu 9.0625 pre-busy 9.9 run-busy 16.2
+   ALT #1 ok True compute 26.3402 process 26.5817 s cpu 26.5000 prec 212->693 pre-busy 10.8 run-busy 16.7
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 8.6315 s cpu 8.5781 pre-busy 10.2 run-busy 17.9
+   ALT #2 ok True compute 26.5627 process 26.8005 s cpu 26.6719 prec 212->693 pre-busy 11.5 run-busy 16.8
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 7.2097 s cpu 7.1562 pre-busy 11.0 run-busy 20.6
+   ALT #3 ok True compute 21.7162 process 21.9498 s cpu 21.9062 prec 212->693 pre-busy 14.9 run-busy 25.3
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 8.0967 s cpu 8.0469 pre-busy 14.6 run-busy 22.5
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 8.3398 s cpu 8.3125 pre-busy 14.9 run-busy 27.3
+   median: JR 8.34 s | alt compute 26.3 s, process 26.6 s | JR/Arb 0.32x / 0.31x | OK
+== S-a1/3-b-1/4-n10000000-k5000000-d20
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 73.2707 s cpu 73.0156 pre-busy 4.4 run-busy 59.1
+   ALT #1 ok True compute 331.0020 process 332.6402 s cpu 318.7031 prec 760->1264 pre-busy 11.1 run-busy 46.5
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 74.6056 s cpu 74.1562 pre-busy 14.3 run-busy 22.0
+   ALT #2 ok True compute 251.9921 process 253.3836 s cpu 252.2500 prec 760->1264 pre-busy 14.9 run-busy 31.2
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 73.3342 s cpu 73.0938 pre-busy 11.5 run-busy 59.3
+   ALT #3 ok True compute 281.6403 process 283.2296 s cpu 269.5000 prec 760->1264 pre-busy 9.8 run-busy 45.0
+   median: JR 73.3 s | alt compute 282 s, process 283 s | JR/Arb 0.26x / 0.26x | OK
+== S-a1/3-b-1/4-n100-k0-d1000
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 0.0486 s cpu 0.0312 pre-busy 10.0 run-busy 16.7
+   ALT #1 ok True compute 0.0060 process 0.1078 s cpu 0.0781 prec 127->3539 pre-busy 10.8 run-busy 15.0
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 0.0455 s cpu 0.0312 pre-busy 10.1 run-busy 10.6
+   ALT #2 ok True compute 0.0061 process 0.1047 s cpu 0.0938 prec 127->3539 pre-busy 2.4 run-busy 19.6
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 0.0456 s cpu 0.0312 pre-busy 9.2 run-busy 18.8
+   ALT #3 ok True compute 0.0062 process 0.1040 s cpu 0.0781 prec 127->3539 pre-busy 8.4 run-busy 16.2
+   JR  #4 ISOLATED_BY_STURM    exit 0 summary same wall 0.0527 s cpu 0.0469 pre-busy 10.0 run-busy 18.0
+   ALT #4 ok True compute 0.0060 process 0.1049 s cpu 0.0781 prec 127->3539 pre-busy 10.0 run-busy 14.4
+   JR  #5 ISOLATED_BY_STURM    exit 0 summary same wall 0.0463 s cpu 0.0469 pre-busy 10.2 run-busy 15.4
+   ALT #5 ok True compute 0.0061 process 0.1068 s cpu 0.1406 prec 127->3539 pre-busy 8.9 run-busy 19.6
+   median: JR 46.3 ms | alt compute 6.06 ms, process 105 ms | JR/Arb 7.6x / 0.44x | OK
+== S-a1/3-b-1/4-n50-k0-d10000
+   cross-check: PASSED  nodes 1/1  weights 1/1  JacobiRoots ISOLATED_BY_STURM exit 0
+   JR  #1 ISOLATED_BY_STURM    exit 0 summary same wall 44.4335 s cpu 44.3281 pre-busy 14.1 run-busy 22.5
+   ALT #1 ok True compute 0.2137 process 0.3366 s cpu 0.3125 prec 125->33505 pre-busy 10.7 run-busy 12.8
+   JR  #2 ISOLATED_BY_STURM    exit 0 summary same wall 46.9815 s cpu 46.7031 pre-busy 10.4 run-busy 45.1
+   ALT #2 ok True compute 0.4778 process 1.1049 s cpu 0.5469 prec 125->33505 pre-busy 5.3 run-busy 97.6
+   JR  #3 ISOLATED_BY_STURM    exit 0 summary same wall 51.0811 s cpu 50.9688 pre-busy 7.9 run-busy 17.9
+   ALT #3 ok True compute 0.2247 process 0.3438 s cpu 0.3750 prec 125->33505 pre-busy 12.9 run-busy 15.6
+   ALT #4 ok True compute 0.2360 process 0.3565 s cpu 0.3281 prec 125->33505 pre-busy 14.5 run-busy 25.3
+   ALT #5 ok True compute 0.2365 process 0.3548 s cpu 0.3594 prec 125->33505 pre-busy 14.6 run-busy 24.5
+   median: JR 47 s | alt compute 236 ms, process 355 ms | JR/Arb 199x / 132x | OK
+wrote reproducibility/results/2026-10-07-windows-compare-single\compare-arb.md; all 8 cases passed
+single exit=0

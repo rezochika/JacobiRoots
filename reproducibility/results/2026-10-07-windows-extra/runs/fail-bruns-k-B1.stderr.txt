@@ -1,0 +1,4 @@
+index not proven: neither Bruns' bounds nor Sturm counts isolate the enclosure of root[0]
+the printed interval contains a zero of P_n, but not necessarily the zero with index 0
+weights not computed: the root indices are not proven
+root[0]: the certified enclosure (radius 8.34e-01 about its exact center) does not fix decimal 5

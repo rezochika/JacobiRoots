@@ -1,0 +1,8 @@
+root[0] = 0.50000  radius <= 3.01e-01
+root[1] = 0.50000  radius <= 3.01e-01
+root[2] = 0.50000  radius <= 3.01e-01
+root[3] = 0.50000  radius <= 3.01e-01
+root[4] = 0.00000  radius <= 3.01e-01
+root[5] = 0.00000  radius <= 3.01e-01
+root[6] = 0.00000  radius <= 0.00e+00
+n=13 a=-1/2 digits=5 bits=57 B=1 roots=7 max_newton_steps=1 max_radius<=3.01e-01 newton=0.00s certificate=0.00s weights=0 max_weight_relradius<=inf NOT_CERTIFIED

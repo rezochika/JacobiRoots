@@ -1,0 +1,2 @@
+# S-a1/3-b-1/4-n10000000-k5000000-d20: index, node rounded to 20 places, weight rounded to 20 significant digits (from Arb/FLINT balls)
+5000000 -0.00000020289451443269 3.1415928552437472979e-07

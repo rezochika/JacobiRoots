@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "JacobiRoots: certified general Jacobi roots and Gauss-Jacobi weights"
+type: software
+authors:
+  - family-names: Chikashua
+    given-names: Revaz
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # TODO(authors): add if available
+version: "1.0.0"
+# date-released: "2026-10-??"                          # TODO(authors): the release date
+# doi: "10.5281/zenodo.???????"                        # TODO(authors): the archival DOI once deposited
+repository-code: "https://github.com/rezochika/JacobiRoots"
+keywords:
+  - Jacobi polynomials
+  - Gauss-Jacobi quadrature
+  - certified computation
+  - correct rounding
+  - arbitrary precision
+# license: "TODO(authors): choose a license before the public release"

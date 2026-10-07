@@ -1,0 +1,123 @@
+UpdateCTestConfiguration  from :C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release/DartConfiguration.tcl
+Parse Config file:C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release/DartConfiguration.tcl
+Test project C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: jacobi_regression
+
+1: Test command: C:\Users\rezoc\AppData\Local\Temp\jr-flint\Scripts\python.exe "-m" "unittest" "discover" "-s" "tests" "-t" "." "-v"
+1: Working Directory: C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43
+1: Environment variables: 
+1:  JACOBI_EXE=C:/Users/rezoc/CLionProjects/JacobiRoots-5fb6e43/build-release/JacobiRoots.exe
+1: Test timeout computed to be: 1200
+1: test_check_output_preserves_symmetric_and_single_root_modes (tests.test_checker.CheckerSelfTest.test_check_output_preserves_symmetric_and_single_root_modes) ... ok
+1: test_check_output_requires_all_indices_in_order (tests.test_checker.CheckerSelfTest.test_check_output_requires_all_indices_in_order) ... ok
+1: test_check_root_accepts_correct_line (tests.test_checker.CheckerSelfTest.test_check_root_accepts_correct_line) ... ok
+1: test_check_root_negative_zero (tests.test_checker.CheckerSelfTest.test_check_root_negative_zero) ... ok
+1: test_check_root_rejects_wrong_digit_index_and_radius (tests.test_checker.CheckerSelfTest.test_check_root_rejects_wrong_digit_index_and_radius) ... ok
+1: test_check_root_requires_stdout_decimal_format (tests.test_checker.CheckerSelfTest.test_check_root_requires_stdout_decimal_format) ... ok
+1: test_common_denominator (tests.test_checker.CheckerSelfTest.test_common_denominator) ... ok
+1: test_legendre_counts (tests.test_checker.CheckerSelfTest.test_legendre_counts) ... ok
+1: test_p1_zero_is_exact (tests.test_checker.CheckerSelfTest.test_p1_zero_is_exact) ... ok
+1: test_parse_rational (tests.test_checker.CheckerSelfTest.test_parse_rational) ... ok
+1: test_round_away (tests.test_checker.CheckerSelfTest.test_round_away) ... ok
+1: test_special_sums (tests.test_checker.CheckerSelfTest.test_special_sums) ... ok
+1: test_check_weight_known_and_mutated (tests.test_checker.WeightOracleSelfTest.test_check_weight_known_and_mutated) ... ok
+1: test_moments (tests.test_checker.WeightOracleSelfTest.test_moments) ... ok
+1: test_mu0_and_szego_ratio (tests.test_checker.WeightOracleSelfTest.test_mu0_and_szego_ratio) ... ok
+1: test_parse_weight (tests.test_checker.WeightOracleSelfTest.test_parse_weight) ... ok
+1: test_round_sig_carries_into_the_next_decade (tests.test_checker.WeightOracleSelfTest.test_round_sig_carries_into_the_next_decade) ... ok
+1: test_sum_rule (tests.test_checker.WeightOracleSelfTest.test_sum_rule) ... ok
+1: test_b_default_is_alpha_and_symmetric_summary_has_no_b (tests.test_cli.CommandLine.test_b_default_is_alpha_and_symmetric_summary_has_no_b) ... ok
+1: test_b_errors (tests.test_cli.CommandLine.test_b_errors) ... ok
+1: test_b_is_canonical (tests.test_cli.CommandLine.test_b_is_canonical) ... ok
+1: test_b_only (tests.test_cli.CommandLine.test_b_only) ... ok
+1: test_k_range_general (tests.test_cli.CommandLine.test_k_range_general) ... ok
+1: test_k_range_symmetric_unchanged (tests.test_cli.CommandLine.test_k_range_symmetric_unchanged) ... ok
+1: test_negative_values_in_output_and_file (tests.test_cli.CommandLine.test_negative_values_in_output_and_file) ... ok
+1: test_usage_mentions_b (tests.test_cli.CommandLine.test_usage_mentions_b) ... ok
+1: test_all_roots_grid (tests.test_general.GeneralCase.test_all_roots_grid) ... ok
+1: test_chebyshev_third_and_fourth_kind (tests.test_general.GeneralCase.test_chebyshev_third_and_fourth_kind) ... ok
+1: test_exact_signed_rounding_ties (tests.test_general.GeneralCase.test_exact_signed_rounding_ties) ... ok
+1: test_extreme_parameters (tests.test_general.GeneralCase.test_extreme_parameters) ... ok
+1: test_general_hundred_digits (tests.test_general.GeneralCase.test_general_hundred_digits) ... ok
+1: test_larger_n (tests.test_general.GeneralCase.test_larger_n) ... ok
+1: test_reflection (tests.test_general.GeneralCase.test_reflection) ... ok
+1: test_single_root_grid (tests.test_general.GeneralCase.test_single_root_grid) ... ok
+1: test_explicit_executable_takes_precedence (tests.test_harness.ExecutableDiscovery.test_explicit_executable_takes_precedence) ... ok
+1: test_native_build_layouts (tests.test_harness.ExecutableDiscovery.test_native_build_layouts) ... ok
+1: test_wrong_order_limit_is_not_normalized (tests.test_harness.ExecutableDiscovery.test_wrong_order_limit_is_not_normalized) ... ok
+1: test_parse_weights (tests.test_harness.WeightLines.test_parse_weights) ... ok
+1: test_b_equal_to_a_is_the_symmetric_case (tests.test_symmetric.SymmetricRegression.test_b_equal_to_a_is_the_symmetric_case) ... ok
+1: test_golden_outputs (tests.test_symmetric.SymmetricRegression.test_golden_outputs) ... ok
+1: test_all_roots_mode_reports_unproven_completeness (tests.test_uncertified.IndexNotProven.test_all_roots_mode_reports_unproven_completeness) ... ok
+1: test_diagnostic_precedes_the_digit_diagnostics (tests.test_uncertified.IndexNotProven.test_diagnostic_precedes_the_digit_diagnostics) ... ok
+1: test_general_case_lists_only_overlaps (tests.test_uncertified.IndexNotProven.test_general_case_lists_only_overlaps) ... ok
+1: test_golden_outputs (tests.test_uncertified.IndexNotProven.test_golden_outputs) ... ok
+1: test_proven_indices_have_no_index_diagnostic (tests.test_uncertified.IndexNotProven.test_proven_indices_have_no_index_diagnostic) ... ok
+1: test_quiet_keeps_the_reason_but_not_the_interval_note (tests.test_uncertified.IndexNotProven.test_quiet_keeps_the_reason_but_not_the_interval_note) ... ok
+1: test_single_root_bruns_and_sturm_failure (tests.test_uncertified.IndexNotProven.test_single_root_bruns_and_sturm_failure) ... ok
+1: test_single_root_label_can_be_wrong (tests.test_uncertified.IndexNotProven.test_single_root_label_can_be_wrong) ... ok
+1: test_single_root_sturm_failure (tests.test_uncertified.IndexNotProven.test_single_root_sturm_failure) ... ok
+1: test_symmetric_enclosure_not_above_zero_is_named (tests.test_uncertified.IndexNotProven.test_symmetric_enclosure_not_above_zero_is_named) ... ok
+1: test_symmetric_failure_with_no_overlap (tests.test_uncertified.IndexNotProven.test_symmetric_failure_with_no_overlap) ... ok
+1: test_accepts_independently_known_quadratic_roots (tests.test_verification.AdversarialVerifierSelfTest.test_accepts_independently_known_quadratic_roots) ... ok
+1: test_classical_polynomials_from_direct_expansion (tests.test_verification.AdversarialVerifierSelfTest.test_classical_polynomials_from_direct_expansion) ... ok
+1: test_constructed_ties_are_exact_and_round_away (tests.test_verification.AdversarialVerifierSelfTest.test_constructed_ties_are_exact_and_round_away) ... ok
+1: test_mutations_are_rejected (tests.test_verification.AdversarialVerifierSelfTest.test_mutations_are_rejected) ... ok
+1: test_rounding_to_zero_has_open_tie_endpoints (tests.test_verification.AdversarialVerifierSelfTest.test_rounding_to_zero_has_open_tie_endpoints) ... ok
+1: test_significant_beyond_4300_digits (tests.test_verification.AdversarialVerifierSelfTest.test_significant_beyond_4300_digits) ... ok
+1: test_sturm_strict_counts_and_zero_endpoint (tests.test_verification.AdversarialVerifierSelfTest.test_sturm_strict_counts_and_zero_endpoint) ... ok
+1: test_weights_of_legendre_n3 (tests.test_verification.AdversarialVerifierSelfTest.test_weights_of_legendre_n3) ... ok
+1: test_regression_uses_relative_wall_time (tests.test_verification.BenchmarkSelfTest.test_regression_uses_relative_wall_time) ... ok
+1: test_selection_excludes_the_first_warmup_run (tests.test_verification.BenchmarkSelfTest.test_selection_excludes_the_first_warmup_run) ... ok
+1: test_legendre_weights_digit_for_digit (tests.test_weights.ArbComparison.test_legendre_weights_digit_for_digit) ... ok
+1: test_classical_mu0_is_fast_at_high_precision (tests.test_weights.Behaviour.test_classical_mu0_is_fast_at_high_precision) ... ok
+1: test_deficit_tier (tests.test_weights.Behaviour.test_deficit_tier) ... ok
+1: test_enclosed_single_root_weight (tests.test_weights.Behaviour.test_enclosed_single_root_weight) ... ok
+1: test_endpoint_step (tests.test_weights.Behaviour.test_endpoint_step) ... ok
+1: test_endpoint_without_cancellation (tests.test_weights.Behaviour.test_endpoint_without_cancellation) ... ok
+1: test_golden_outputs (tests.test_weights.Behaviour.test_golden_outputs) ... ok
+1: test_huge_equal_parameters (tests.test_weights.Behaviour.test_huge_equal_parameters) ... ok
+1: test_huge_parameter_with_a_small_general_one_is_refused_fast (tests.test_weights.Behaviour.test_huge_parameter_with_a_small_general_one_is_refused_fast) ... ok
+1: test_huge_weights_below_the_cap (tests.test_weights.Behaviour.test_huge_weights_below_the_cap) ... ok
+1: test_ladder_near_a_rounding_boundary (tests.test_weights.Behaviour.test_ladder_near_a_rounding_boundary) ... ok
+1: test_node_values_unchanged_by_w (tests.test_weights.Behaviour.test_node_values_unchanged_by_w) ... ok
+1: test_o_file_has_five_fields (tests.test_weights.Behaviour.test_o_file_has_five_fields) ... ok
+1: test_out_of_range_is_refused (tests.test_weights.Behaviour.test_out_of_range_is_refused) ... ok
+1: test_quiet_prints_the_summary_fields_only (tests.test_weights.Behaviour.test_quiet_prints_the_summary_fields_only) ... ok
+1: test_single_root_deficit (tests.test_weights.Behaviour.test_single_root_deficit) ... ok
+1: test_single_root_near_minus_one (tests.test_weights.Behaviour.test_single_root_near_minus_one) ... ok
+1: test_undecided_digits_also_list_weights (tests.test_weights.Behaviour.test_undecided_digits_also_list_weights) ... ok
+1: test_undecided_single_root_weight (tests.test_weights.Behaviour.test_undecided_single_root_weight) ... ok
+1: test_unproven_indices_print_no_weights (tests.test_weights.Behaviour.test_unproven_indices_print_no_weights) ... ok
+1: test_weight_diagnostics_are_capped (tests.test_weights.Behaviour.test_weight_diagnostics_are_capped) ... ok
+1: test_weights_not_certified (tests.test_weights.Behaviour.test_weights_not_certified) ... ok
+1: test_chebyshev_t_weights_are_pi_over_n (tests.test_weights.KnownValues.test_chebyshev_t_weights_are_pi_over_n) ... ok
+1: test_exact_weights_one_and_four (tests.test_weights.KnownValues.test_exact_weights_one_and_four) ... ok
+1: test_legendre_n3_rational_weights (tests.test_weights.KnownValues.test_legendre_n3_rational_weights) ... ok
+1: test_legendre_n5 (tests.test_weights.KnownValues.test_legendre_n5) ... ok
+1: test_one_digit_format (tests.test_weights.KnownValues.test_one_digit_format) ... ok
+1: test_three_digit_exponents (tests.test_weights.KnownValues.test_three_digit_exponents) ... ok
+1: test_single_root_weights_match_all_roots (tests.test_weights.Oracles.test_single_root_weights_match_all_roots) ... ok
+1: test_weights_against_szego_and_moments (tests.test_weights.Oracles.test_weights_against_szego_and_moments) ... ok
+1: 
+1: ----------------------------------------------------------------------
+1: Ran 91 tests in 18.866s
+1: 
+1: OK
+1/1 Test #1: jacobi_regression ................   Passed   19.31 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  19.32 sec
+
+real	0m19.423s
+user	0m0.000s
+sys	0m0.030s
+exit=0
