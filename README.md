@@ -82,3 +82,7 @@ or out of memory. The meaning of each status is documented in the header comment
 ## Citing
 
 See [CITATION.cff](CITATION.cff).
+
+## License
+
+MIT; see [LICENSE](LICENSE). The program links GMP and MPFR, which are distributed under the GNU LGPL.

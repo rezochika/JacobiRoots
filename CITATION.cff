@@ -16,4 +16,4 @@ keywords:
   - certified computation
   - correct rounding
   - arbitrary precision
-# license: "TODO(authors): choose a license before the public release"
+license: MIT
