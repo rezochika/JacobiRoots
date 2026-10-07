@@ -1,0 +1,1095 @@
+linux	Set up job	﻿2026-10-07T15:24:56.3132472Z Current runner version: '2.337.0'
+linux	Set up job	2026-10-07T15:24:56.3168504Z ##[group]Runner Image Provisioner
+linux	Set up job	2026-10-07T15:24:56.3169948Z Hosted Compute Agent
+linux	Set up job	2026-10-07T15:24:56.3171050Z Version: 20261002.596
+linux	Set up job	2026-10-07T15:24:56.3172105Z Commit: c3d12f3313a95f25162a1503be624f3b0617f8c0
+linux	Set up job	2026-10-07T15:24:56.3173692Z Build Date: 2026-10-02T22:28:27Z
+linux	Set up job	2026-10-07T15:24:56.3174893Z Worker ID: {07b551db-e2be-4fbe-b09f-4187bc0f39f8}
+linux	Set up job	2026-10-07T15:24:56.3176197Z Region: eastus
+linux	Set up job	2026-10-07T15:24:56.3177171Z Cloud: Azure
+linux	Set up job	2026-10-07T15:24:56.3178072Z ##[endgroup]
+linux	Set up job	2026-10-07T15:24:56.3180778Z ##[group]Operating System
+linux	Set up job	2026-10-07T15:24:56.3181872Z Ubuntu
+linux	Set up job	2026-10-07T15:24:56.3182703Z 24.04.5
+linux	Set up job	2026-10-07T15:24:56.3184183Z LTS
+linux	Set up job	2026-10-07T15:24:56.3185026Z ##[endgroup]
+linux	Set up job	2026-10-07T15:24:56.3186037Z ##[group]Runner Image
+linux	Set up job	2026-10-07T15:24:56.3187132Z Image: ubuntu-24.04
+linux	Set up job	2026-10-07T15:24:56.3188139Z Version: 20261004.327.1
+linux	Set up job	2026-10-07T15:24:56.3190023Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261004.327/images/ubuntu/Ubuntu2404-Readme.md
+linux	Set up job	2026-10-07T15:24:56.3193032Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261004.327
+linux	Set up job	2026-10-07T15:24:56.3194965Z ##[endgroup]
+linux	Set up job	2026-10-07T15:24:56.3196975Z ##[group]GITHUB_TOKEN Permissions
+linux	Set up job	2026-10-07T15:24:56.3200318Z Contents: read
+linux	Set up job	2026-10-07T15:24:56.3201408Z Metadata: read
+linux	Set up job	2026-10-07T15:24:56.3202297Z Packages: read
+linux	Set up job	2026-10-07T15:24:56.3203706Z ##[endgroup]
+linux	Set up job	2026-10-07T15:24:56.3207322Z Secret source: Actions
+linux	Set up job	2026-10-07T15:24:56.3208932Z Cache mode: write
+linux	Set up job	2026-10-07T15:24:56.3210268Z Prepare workflow directory
+linux	Set up job	2026-10-07T15:24:56.4111395Z Prepare all required actions
+linux	Set up job	2026-10-07T15:24:56.4183844Z Getting action download info
+linux	Set up job	2026-10-07T15:24:56.6867683Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+linux	Set up job	2026-10-07T15:24:56.8047803Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+linux	Set up job	2026-10-07T15:24:56.8937702Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+linux	Set up job	2026-10-07T15:24:57.1325062Z Complete job name: linux
+linux	Run actions/checkout@v4	﻿2026-10-07T15:24:57.2149533Z ##[group]Run actions/checkout@v4
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2150518Z with:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2151032Z   repository: rezochika/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2155262Z   token: ***
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2155753Z   ssh-strict: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2156241Z   ssh-user: git
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2156725Z   persist-credentials: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2157264Z   clean: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2157747Z   sparse-checkout-cone-mode: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2158316Z   fetch-depth: 1
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2158781Z   fetch-tags: false
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2159273Z   show-progress: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2159757Z   lfs: false
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2160220Z   submodules: false
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2160730Z   set-safe-directory: true
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2161296Z   allow-unsafe-pr-checkout: false
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.2162160Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4298111Z Syncing repository: rezochika/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4326397Z ##[group]Getting Git version info
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4331448Z Working directory is '/home/runner/work/JacobiRoots/JacobiRoots'
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4334956Z [command]/usr/bin/git version
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4336183Z git version 2.55.0
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4339572Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4346834Z Temporarily overriding HOME='/home/runner/work/_temp/2169c345-0713-48ea-b557-7e0b37448029' before making global git config changes
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4350113Z Adding repository directory to the temporary git global config as a safe directory
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4352870Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JacobiRoots/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4359023Z Deleting the contents of '/home/runner/work/JacobiRoots/JacobiRoots'
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4361413Z ##[group]Initializing the repository
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4363050Z [command]/usr/bin/git init /home/runner/work/JacobiRoots/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4365689Z hint: Using 'master' as the name for the initial branch. This default branch name
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4368189Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4370040Z hint: to use in all of your new repositories, which will suppress this warning,
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4371613Z hint: call:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4372570Z hint:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4373968Z hint: 	git config --global init.defaultBranch <name>
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4375291Z hint:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4376464Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4378422Z hint: 'development'. The just-created branch can be renamed via this command:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4379940Z hint:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4380790Z hint: 	git branch -m <name>
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4381774Z hint:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4383429Z hint: Disable this message with "git config set advice.defaultBranchName false"
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4388418Z Initialized empty Git repository in /home/runner/work/JacobiRoots/JacobiRoots/.git/
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4392338Z [command]/usr/bin/git remote add origin https://github.com/rezochika/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4396216Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4397788Z ##[group]Disabling automatic garbage collection
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4399182Z [command]/usr/bin/git config --local gc.auto 0
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4633719Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4635429Z ##[group]Setting up auth
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4637166Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.4642584Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5158963Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5234541Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5549187Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5590112Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5843204Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5890207Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5892572Z ##[group]Fetching the repository
+linux	Run actions/checkout@v4	2026-10-07T15:24:57.5903593Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19177d7aa4682508cc44dd5c847dd19188eeb8c2:refs/tags/v1.0.0
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2214465Z From https://github.com/rezochika/JacobiRoots
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2216375Z  * [new ref]         19177d7aa4682508cc44dd5c847dd19188eeb8c2 -> v1.0.0
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2220790Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2222550Z ##[group]Determining the checkout info
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2224951Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2226383Z [command]/usr/bin/git sparse-checkout disable
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2256824Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2292614Z ##[group]Checking out the ref
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.2298715Z [command]/usr/bin/git checkout --progress --force refs/tags/v1.0.0
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3406160Z Note: switching to 'refs/tags/v1.0.0'.
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3407886Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3411069Z You are in 'detached HEAD' state. You can look around, make experimental
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3414141Z changes and commit them, and you can discard any commits you make in this
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3416968Z state without impacting any branches by switching back to a branch.
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3418547Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3419322Z If you want to create a new branch to retain commits you create, you may
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3421059Z do so (now or later) by using -c with the switch command. Example:
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3422563Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3423127Z   git switch -c <new-branch-name>
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3424586Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3425475Z Or undo this operation with:
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3426765Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3427494Z   git switch -
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3428811Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3430285Z Turn off this advice by setting config variable advice.detachedHead to false
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3432565Z 
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3435483Z HEAD is now at 19177d7 Add the native evidence for the article: Arb reference checker, runner, comparisons, sweep and saved results
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3445924Z ##[endgroup]
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3504053Z [command]/usr/bin/git log -1 --format=%H
+linux	Run actions/checkout@v4	2026-10-07T15:24:58.3533658Z 19177d7aa4682508cc44dd5c847dd19188eeb8c2
+linux	Install GMP, MPFR, CMake, Ninja	﻿2026-10-07T15:24:58.3831049Z ##[group]Run sudo apt-get update
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.3832456Z [36;1msudo apt-get update[0m
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.3834401Z [36;1msudo apt-get install -y libgmp-dev libmpfr-dev cmake ninja-build[0m
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.3836704Z [36;1mdpkg -s libgmp-dev libmpfr-dev | grep -E '^(Package|Version)'[0m
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.4133852Z shell: /usr/bin/bash -e {0}
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.4135143Z ##[endgroup]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.5491014Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.6013146Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.6035885Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.6053203Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.6082775Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.6109695Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.8309347Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [463 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.8524257Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [519 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.9146284Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1375 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.9441137Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [306 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.9531159Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1702 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.9749836Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [341 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:58.9884936Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1730 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.0065668Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [396 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.0115667Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [13.3 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.2006483Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1073 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.2245916Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [223 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.2295994Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1218 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.2831920Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [245 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:24:59.2857300Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [11.6 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:02.1045084Z Fetched 9996 kB in 2s (6660 kB/s)
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:02.9472056Z Reading package lists...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:02.9815288Z Reading package lists...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.1700603Z Building dependency tree...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.1709237Z Reading state information...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3094895Z libgmp-dev is already the newest version (2:6.3.0+dfsg-2ubuntu6.1).
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3096244Z The following additional packages will be installed:
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3101077Z   cmake-data libjsoncpp25 librhash0
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3107380Z Suggested packages:
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3108179Z   cmake-doc cmake-format elpa-cmake-mode libmpfr-doc
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3281684Z The following NEW packages will be installed:
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3294317Z   cmake cmake-data libjsoncpp25 libmpfr-dev librhash0 ninja-build
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3477190Z 0 upgraded, 6 newly installed, 0 to remove and 11 not upgraded.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3479296Z Need to get 14.0 MB of archives.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3480283Z After this operation, 50.8 MB of additional disk space will be used.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.3494089Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.4677564Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjsoncpp25 amd64 1.9.5-6build1 [82.8 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.5616906Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 librhash0 amd64 1.4.3-3build1 [129 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.6556267Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 cmake-data all 3.28.3-1build7 [2155 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:03.8839049Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 cmake amd64 3.28.3-1build7 [11.2 MB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:04.8555353Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpfr-dev amd64 4.2.1-1build1.1 [288 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:04.9391177Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ninja-build amd64 1.11.1-2 [129 kB]
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2037586Z Fetched 14.0 MB in 2s (8711 kB/s)
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2290125Z Selecting previously unselected package libjsoncpp25:amd64.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2616600Z (Reading database ... 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2617048Z (Reading database ... 5%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2617471Z (Reading database ... 10%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2617884Z (Reading database ... 15%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2618296Z (Reading database ... 20%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2619051Z (Reading database ... 25%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2619926Z (Reading database ... 30%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2624519Z (Reading database ... 35%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2690765Z (Reading database ... 40%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2691282Z (Reading database ... 45%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2691720Z (Reading database ... 50%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.2692121Z (Reading database ... 55%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.3867402Z (Reading database ... 60%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.5786290Z (Reading database ... 65%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.7831829Z (Reading database ... 70%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:05.9467475Z (Reading database ... 75%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.0816848Z (Reading database ... 80%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.2350916Z (Reading database ... 85%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.3794206Z (Reading database ... 90%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.4924332Z (Reading database ... 95%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.4925270Z (Reading database ... 100%
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.4938360Z (Reading database ... 203191 files and directories currently installed.)
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.4966933Z Preparing to unpack .../0-libjsoncpp25_1.9.5-6build1_amd64.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5007424Z Unpacking libjsoncpp25:amd64 (1.9.5-6build1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5245958Z Selecting previously unselected package librhash0:amd64.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5374920Z Preparing to unpack .../1-librhash0_1.4.3-3build1_amd64.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5384442Z Unpacking librhash0:amd64 (1.4.3-3build1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5622427Z Selecting previously unselected package cmake-data.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5748018Z Preparing to unpack .../2-cmake-data_3.28.3-1build7_all.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:06.5820979Z Unpacking cmake-data (3.28.3-1build7) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.2281665Z Selecting previously unselected package cmake.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.2422899Z Preparing to unpack .../3-cmake_3.28.3-1build7_amd64.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.2437497Z Unpacking cmake (3.28.3-1build7) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4155193Z Selecting previously unselected package libmpfr-dev:amd64.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4284476Z Preparing to unpack .../4-libmpfr-dev_4.2.1-1build1.1_amd64.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4292345Z Unpacking libmpfr-dev:amd64 (4.2.1-1build1.1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4594388Z Selecting previously unselected package ninja-build.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4707199Z Preparing to unpack .../5-ninja-build_1.11.1-2_amd64.deb ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.4715344Z Unpacking ninja-build (1.11.1-2) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5196941Z Setting up libmpfr-dev:amd64 (4.2.1-1build1.1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5225386Z Setting up ninja-build (1.11.1-2) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5246317Z Setting up libjsoncpp25:amd64 (1.9.5-6build1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5270576Z Setting up librhash0:amd64 (1.4.3-3build1) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5293696Z Setting up cmake-data (3.28.3-1build7) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5359925Z Setting up cmake (3.28.3-1build7) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5386138Z Processing triggers for man-db (2.12.0-4build2) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5409638Z Not building database; man-db/auto-update is not 'true'.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:07.5422057Z Processing triggers for libc-bin (2.39-0ubuntu8.9) ...
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2582655Z 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2605517Z Running kernel seems to be up-to-date.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2606315Z 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2606872Z No services need to be restarted.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2607556Z 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2607906Z No containers need to be restarted.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2608415Z 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2608822Z No user sessions are running outdated binaries.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2609380Z 
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:08.2609913Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:09.2817644Z Package: libgmp-dev
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:09.2818354Z Version: 2:6.3.0+dfsg-2ubuntu6.1
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:09.2819067Z Package: libmpfr-dev
+linux	Install GMP, MPFR, CMake, Ninja	2026-10-07T15:25:09.2819771Z Version: 4.2.1-1build1.1
+linux	Run actions/setup-python@v5	﻿2026-10-07T15:25:09.2922972Z ##[group]Run actions/setup-python@v5
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2923563Z with:
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2923796Z   python-version: 3.12
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2924028Z   check-latest: false
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2926435Z   token: ***
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2926664Z   update-environment: true
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2926916Z   allow-prereleases: false
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2927154Z   freethreaded: false
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.2927371Z ##[endgroup]
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.4319672Z ##[group]Installed versions
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.4435492Z (node:2532) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.4436515Z Successfully set up CPython (3.12.15)
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.4456994Z (Use `node --trace-deprecation ...` to show where the warning was created)
+linux	Run actions/setup-python@v5	2026-10-07T15:25:09.4457995Z ##[endgroup]
+linux	Install python-flint (Arb) for the independent checks	﻿2026-10-07T15:25:09.4649637Z ##[group]Run python -m pip install python-flint==0.9.0
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4650318Z [36;1mpython -m pip install python-flint==0.9.0[0m
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4750993Z shell: /usr/bin/bash -e {0}
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4751383Z env:
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4751806Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4752535Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4753429Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4754093Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4754756Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4755412Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:09.4755949Z ##[endgroup]
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:10.6312240Z Collecting python-flint==0.9.0
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:10.6799258Z   Downloading python_flint-0.9.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (23 kB)
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:10.6958643Z Downloading python_flint-0.9.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.1 MB)
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:10.7730795Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.1/10.1 MB 161.9 MB/s  0:00:00
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:10.8271708Z Installing collected packages: python-flint
+linux	Install python-flint (Arb) for the independent checks	2026-10-07T15:25:11.1045077Z Successfully installed python-flint-0.9.0
+linux	Build (Release)	﻿2026-10-07T15:25:11.1496202Z ##[group]Run cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(which python)"
+linux	Build (Release)	2026-10-07T15:25:11.1496997Z [36;1mcmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(which python)"[0m
+linux	Build (Release)	2026-10-07T15:25:11.1497652Z [36;1mcmake --build build[0m
+linux	Build (Release)	2026-10-07T15:25:11.1497912Z [36;1msha256sum build/JacobiRoots[0m
+linux	Build (Release)	2026-10-07T15:25:11.1562247Z shell: /usr/bin/bash -e {0}
+linux	Build (Release)	2026-10-07T15:25:11.1562511Z env:
+linux	Build (Release)	2026-10-07T15:25:11.1562779Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Build (Release)	2026-10-07T15:25:11.1563477Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Build (Release)	2026-10-07T15:25:11.1564017Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Build (Release)	2026-10-07T15:25:11.1564405Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Build (Release)	2026-10-07T15:25:11.1564793Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Build (Release)	2026-10-07T15:25:11.1565182Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Build (Release)	2026-10-07T15:25:11.1565548Z ##[endgroup]
+linux	Build (Release)	2026-10-07T15:25:11.4349739Z -- The CXX compiler identification is GNU 13.3.0
+linux	Build (Release)	2026-10-07T15:25:11.4565415Z -- Detecting CXX compiler ABI info
+linux	Build (Release)	2026-10-07T15:25:11.5664587Z -- Detecting CXX compiler ABI info - done
+linux	Build (Release)	2026-10-07T15:25:11.5825640Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+linux	Build (Release)	2026-10-07T15:25:11.5833177Z -- Detecting CXX compile features
+linux	Build (Release)	2026-10-07T15:25:11.5843953Z -- Detecting CXX compile features - done
+linux	Build (Release)	2026-10-07T15:25:11.7744363Z -- Configuring done (0.6s)
+linux	Build (Release)	2026-10-07T15:25:11.7807673Z -- Generating done (0.0s)
+linux	Build (Release)	2026-10-07T15:25:11.7811963Z -- Build files have been written to: /home/runner/work/JacobiRoots/JacobiRoots/build
+linux	Build (Release)	2026-10-07T15:25:15.7775793Z [1/2] Building CXX object CMakeFiles/JacobiRoots.dir/main.cpp.o
+linux	Build (Release)	2026-10-07T15:25:15.8272128Z [2/2] Linking CXX executable JacobiRoots
+linux	Build (Release)	2026-10-07T15:25:15.8305977Z 5e72c5acf4db54cf3bc5fc683e6fb41c641fcfc65f89f6ef3a93f30b7f058612  build/JacobiRoots
+linux	Regression suite (CTest)	﻿2026-10-07T15:25:15.8357820Z ##[group]Run ctest --test-dir build --output-on-failure
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8358530Z [36;1mctest --test-dir build --output-on-failure[0m
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8423105Z shell: /usr/bin/bash -e {0}
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8423635Z env:
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8423947Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8424400Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8424835Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8425224Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8425605Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8425991Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8426312Z ##[endgroup]
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8788104Z Internal ctest changing into directory: /home/runner/work/JacobiRoots/JacobiRoots/build
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8860804Z Test project /home/runner/work/JacobiRoots/JacobiRoots/build
+linux	Regression suite (CTest)	2026-10-07T15:25:15.8922012Z     Start 1: jacobi_regression
+linux	Regression suite (CTest)	2026-10-07T15:25:30.0373947Z 1/1 Test #1: jacobi_regression ................   Passed   14.14 sec
+linux	Regression suite (CTest)	2026-10-07T15:25:30.0616080Z 
+linux	Regression suite (CTest)	2026-10-07T15:25:30.0617040Z 100% tests passed, 0 tests failed out of 1
+linux	Regression suite (CTest)	2026-10-07T15:25:30.0617587Z 
+linux	Regression suite (CTest)	2026-10-07T15:25:30.0617916Z Total Test time (real) =  14.18 sec
+linux	Independent exact verifier	﻿2026-10-07T15:25:30.0686702Z ##[group]Run python -m tests.verify_adversarial --exe build/JacobiRoots --output results/adversarial.json
+linux	Independent exact verifier	2026-10-07T15:25:30.0687488Z [36;1mpython -m tests.verify_adversarial --exe build/JacobiRoots --output results/adversarial.json[0m
+linux	Independent exact verifier	2026-10-07T15:25:30.0750585Z shell: /usr/bin/bash -e {0}
+linux	Independent exact verifier	2026-10-07T15:25:30.0750852Z env:
+linux	Independent exact verifier	2026-10-07T15:25:30.0751139Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Independent exact verifier	2026-10-07T15:25:30.0751616Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Independent exact verifier	2026-10-07T15:25:30.0752090Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Independent exact verifier	2026-10-07T15:25:30.0752514Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Independent exact verifier	2026-10-07T15:25:30.0752936Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Independent exact verifier	2026-10-07T15:25:30.0753675Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Independent exact verifier	2026-10-07T15:25:30.0754235Z ##[endgroup]
+linux	Independent exact verifier	2026-10-07T15:25:33.3284996Z 248 runs, 708 root checks, 62 reflection checks, 112 weight runs; 0 failures; report: results/adversarial.json
+linux	Unit tests of the reproducibility scripts	﻿2026-10-07T15:25:33.3429817Z ##[group]Run python -m unittest discover -s reproducibility -t .
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3430688Z [36;1mpython -m unittest discover -s reproducibility -t .[0m
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3521763Z shell: /usr/bin/bash -e {0}
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3522244Z env:
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3522723Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3523807Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3524635Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3525348Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3526075Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3526795Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:33.3527410Z ##[endgroup]
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:43.3846157Z ......................................sss..................................................................................................
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:43.3847446Z ----------------------------------------------------------------------
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:43.3848211Z Ran 139 tests in 9.821s
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:43.3848634Z 
+linux	Unit tests of the reproducibility scripts	2026-10-07T15:25:43.3852927Z OK (skipped=3)
+linux	Native results with independent Arb checks (every printed line checked)	﻿2026-10-07T15:25:43.4147758Z ##[group]Run if [ "full" = "quick" ]; then sel=--quick; else sel=; fi
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4148259Z [36;1mif [ "full" = "quick" ]; then sel=--quick; else sel=; fi[0m
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4148850Z [36;1mpython -m reproducibility.native_results --exe build/JacobiRoots $sel --full-limit 20000 --strict \[0m
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4149429Z [36;1m  --check-timeout 7200 --outdir results/native[0m
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4212333Z shell: /usr/bin/bash -e {0}
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4212592Z env:
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4212859Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4213641Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4214107Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4214527Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4214936Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4215333Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.4215720Z ##[endgroup]
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.5462849Z executable /home/runner/work/JacobiRoots/JacobiRoots/build/JacobiRoots (sha256 5e72c5acf4db54cf, NOT the pinned build)
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:43.5464679Z [1/40] leg-1000-d100: -n 1000 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:45.5213535Z   run 1/3: 1.973 s, 30.3 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:47.4533107Z   run 2/3: 1.929 s, 30.9 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:49.4124578Z   run 3/3: 1.955 s, 31.3 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:49.4134542Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:52.0954511Z   check: passed in 2.7 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:52.0961402Z [2/40] cheb1-1000-d100: -n 1000 -a -1/2 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:53.6506263Z   run 1/3: 1.553 s, 32.4 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:55.2094634Z   run 2/3: 1.557 s, 32.4 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:56.7830850Z   run 3/3: 1.571 s, 32.4 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:56.7925212Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:59.2264436Z   check: passed in 2.4 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:25:59.2277638Z [3/40] geg-1001-d60: -n 1001 -a 3/2 -d 60 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:00.7706010Z   run 1/3: 1.542 s, 32.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:02.2997209Z   run 2/3: 1.527 s, 32.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:03.8435080Z   run 3/3: 1.542 s, 32.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:03.8436142Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:06.1719643Z   check: passed in 2.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:06.1755940Z [4/40] int-1000-d100: -n 1000 -a 3 -b 1 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:10.7636446Z   run 1/3: 4.585 s, 32.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:15.3070129Z   run 2/3: 4.539 s, 33.1 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:19.8526077Z   run 3/3: 4.542 s, 33.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:19.8526909Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:24.7354474Z   check: passed in 4.9 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:24.7402037Z [5/40] gen-1000-d100: -n 1000 -a 1/3 -b -1/4 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:29.5054390Z   run 1/3: 4.762 s, 33.7 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:34.2467856Z   run 2/3: 4.737 s, 33.7 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:39.0074011Z   run 3/3: 4.757 s, 33.7 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:39.0074997Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:43.9014462Z   check: passed in 4.9 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:43.9074075Z [6/40] gen-100-d1000: -n 100 -a 1/3 -b -1/4 -d 1000 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:44.3548101Z   run 1/3: 0.446 s, 33.8 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:44.8051517Z   run 2/3: 0.448 s, 33.8 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:45.2530974Z   run 3/3: 0.445 s, 33.8 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:45.2534290Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:45.5974559Z   check: passed in 0.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:26:45.6026652Z [7/40] gen-1000-d1000: -n 1000 -a 1/3 -b -1/4 -d 1000 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:24.2094650Z   run 1/1: 38.591 s, 33.8 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:24.2095525Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:40.3108357Z   check: passed in 16.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:40.3189887Z [8/40] endpoint-500-d100: -n 500 -a -99/100 -b 1/2 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:41.4326626Z   run 1/3: 1.112 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:42.5321645Z   run 2/3: 1.098 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:43.6489399Z   run 3/3: 1.115 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:43.6490339Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:45.0114487Z   check: passed in 1.4 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:45.0178330Z [9/40] sym-endpoint-1000-d50: -n 1000 -a -999/1000 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:46.4065640Z   run 1/3: 1.387 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:47.7909304Z   run 2/3: 1.383 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:49.1665982Z   run 3/3: 1.374 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:49.1666911Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:51.4916170Z   check: passed in 2.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:51.5002950Z [10/40] large-alpha-500-d50: -n 500 -a 50 -b 1/7 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:52.4046176Z   run 1/3: 0.903 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:53.3171781Z   run 2/3: 0.911 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:54.2300461Z   run 3/3: 0.911 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:54.2301395Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:55.5254534Z   check: passed in 1.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:55.5341273Z [11/40] decimal-200-d60: -n 200 -a 0.7 -b -0.5 -d 60 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:55.6954239Z   run 1/3: 0.160 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:55.8772980Z   run 2/3: 0.181 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:56.0375155Z   run 3/3: 0.159 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:56.0384306Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:56.3534418Z   check: passed in 0.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:27:56.3606531Z [12/40] gen-3000-d100: -n 3000 -a 1/3 -b -1/4 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:28:38.5981332Z   run 1/1: 42.230 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:28:38.5994410Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:29:20.6892567Z   check: passed in 42.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:29:20.7011794Z [13/40] gen-10000-d20: -n 10000 -a 1/3 -b -1/4 -d 20 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:34:21.1688265Z   run 1/1: 300.453 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:34:21.1689144Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.6905117Z   check: passed in 545.5 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.7115554Z [14/40] tie-n2-d1: -n 2 -a 7/10 -b -1/2 -d 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.7157396Z   run 1/3: 0.004 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.7193144Z   run 2/3: 0.003 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.7229705Z   run 3/3: 0.003 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.7254076Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8194503Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8389773Z [15/40] tie-n2-d1-refl: -n 2 -a -1/2 -b 7/10 -d 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8431502Z   run 1/3: 0.004 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8466596Z   run 2/3: 0.003 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8501391Z   run 3/3: 0.003 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.8514701Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9444662Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9654147Z [16/40] exact-n2-d10: -n 2 -a 0 -b 6 -d 10 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9681559Z   run 1/3: 0.002 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9703612Z   run 2/3: 0.002 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9724168Z   run 3/3: 0.002 s, 40.6 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:26.9724968Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:27.0642575Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:27.0860201Z [17/40] leg-1e6-k250000-d50: -n 1000000 -k 250000 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:30.4624634Z   run 1/3: 3.376 s, 111.2 MB, exit 0, ISOLATED_BY_BRUNS
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:33.7580546Z   run 2/3: 3.295 s, 111.3 MB, exit 0, ISOLATED_BY_BRUNS
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:37.0689846Z   run 3/3: 3.310 s, 111.3 MB, exit 0, ISOLATED_BY_BRUNS
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:37.0690967Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:51.5598409Z   check: passed in 14.5 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:51.5816799Z [18/40] gen-1e5-k0-d50: -n 100000 -a 1/3 -b -1/4 -k 0 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:52.2117503Z   run 1/3: 0.630 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:52.8391729Z   run 2/3: 0.627 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:53.4706164Z   run 3/3: 0.631 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:53.4714363Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:54.7111676Z   check: passed in 1.2 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:54.7336309Z [19/40] gen-1e5-k50000-d50: -n 100000 -a 1/3 -b -1/4 -k 50000 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:55.3964517Z   run 1/3: 0.662 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:56.0587396Z   run 2/3: 0.662 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:56.7254749Z   run 3/3: 0.666 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:56.7264343Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:57.9714888Z   check: passed in 1.2 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:57.9938575Z [20/40] gen-1e5-k99999-d50: -n 100000 -a 1/3 -b -1/4 -k 99999 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:58.6317713Z   run 1/3: 0.637 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:59.2654824Z   run 2/3: 0.633 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:59.8983638Z   run 3/3: 0.632 s, 40.6 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:43:59.8994298Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:01.1524345Z   check: passed in 1.3 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:01.1724782Z [21/40] gen-1e6-k500000-d30: -n 1000000 -a 1/3 -b -1/4 -k 500000 -d 30 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:07.3304524Z   run 1/3: 6.157 s, 172.5 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:13.5454661Z   run 2/3: 6.214 s, 172.4 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:19.6995302Z   run 3/3: 6.154 s, 172.5 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:19.6996260Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:38.4745243Z   check: passed in 18.8 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:38.4965160Z [22/40] gen-1e6-k0-d100: -n 1000000 -a 1/3 -b -1/4 -k 0 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:45.9647429Z   run 1/3: 7.468 s, 233.3 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:44:53.3852183Z   run 2/3: 7.420 s, 233.4 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:45:00.8297425Z   run 3/3: 7.444 s, 233.4 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:45:00.8298518Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:45:15.9237538Z   check: passed in 15.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:45:15.9459116Z [23/40] gen-1e7-k5000000-d20: -n 10000000 -a 1/3 -b -1/4 -k 5000000 -d 20 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:46:11.4545931Z   run 1/1: 55.508 s, 1683.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:46:11.4546838Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:38.4429534Z   check: passed in 267.0 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:38.4649305Z [24/40] endpoint-1e5-k0-d50: -n 100000 -a -99/100 -b 1/2 -k 0 -d 50 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:39.1055665Z   run 1/3: 0.640 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:39.7487137Z   run 2/3: 0.643 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:40.3875215Z   run 3/3: 0.638 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:40.3876084Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:41.9025369Z   check: passed in 1.5 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:41.9249029Z [25/40] large-alpha-1e4-k0-d30: -n 10000 -a 50 -b 1/7 -k 0 -d 30 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.0515250Z   run 1/3: 0.126 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.1772065Z   run 2/3: 0.125 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.3023662Z   run 3/3: 0.125 s, 40.8 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.3024541Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.4874659Z   check: passed in 0.2 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:42.5098774Z [26/40] int-1e5-k12345-d100: -n 100000 -a 3 -b 1 -k 12345 -d 100 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:43.2564605Z   run 1/3: 0.746 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:44.0005316Z   run 2/3: 0.743 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:44.7420396Z   run 3/3: 0.741 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:44.7421216Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:45.9594401Z   check: passed in 1.2 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:45.9822702Z [27/40] gen-1000-k10-d1000: -n 1000 -a 1/3 -b -1/4 -k 10 -d 1000 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.0761363Z   run 1/3: 0.093 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.1703919Z   run 2/3: 0.094 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.2644006Z   run 3/3: 0.093 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.2645024Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.3769034Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:46.4001127Z [28/40] gen-100-k0-d5000: -n 100 -a 1/3 -b -1/4 -k 0 -d 5000 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:51.0706964Z   run 1/3: 4.670 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:50:55.7396873Z   run 2/3: 4.668 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:00.4071123Z   run 3/3: 4.667 s, 40.9 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:00.4071992Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:00.5735667Z   check: passed in 0.2 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:00.5969281Z [29/40] gen-50-k0-d10000: -n 50 -a 1/3 -b -1/4 -k 0 -d 10000 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.0037628Z   run 1/1: 52.406 s, 44.3 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.0038478Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3612491Z   check: passed in 0.4 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3850689Z [30/40] tie-n2-k0-d1: -n 2 -a 7/10 -b -1/2 -k 0 -d 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3891463Z   run 1/3: 0.003 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3924115Z   run 2/3: 0.003 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3959583Z   run 3/3: 0.003 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.3963878Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.4884376Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.5110580Z [31/40] tie-n2-k1-d1-refl: -n 2 -a -1/2 -b 7/10 -k 1 -d 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.5146635Z   run 1/3: 0.004 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.5184186Z   run 2/3: 0.003 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.5216811Z   run 3/3: 0.003 s, 41.0 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.5217540Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.6174340Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:51:53.6436656Z [32/40] hard-alpha-2e5-k0-d20: -n 200000 -a 1000 -b 0 -k 0 -d 20 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:52:55.8010037Z   run 1/1: 62.157 s, 444.3 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:52:55.8010959Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:52:58.7409773Z   check: passed in 2.9 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:52:58.7646691Z [33/40] gen-1000-d100-nw: -n 1000 -a 1/3 -b -1/4 -d 100
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:02.7106224Z   run 1/3: 3.944 s, 41.0 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:06.7361990Z   run 2/3: 4.024 s, 41.0 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:10.7995919Z   run 3/3: 4.062 s, 41.0 MB, exit 0, COMPLETE_ENCLOSURE
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:10.7996941Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:14.3011607Z   check: passed in 3.5 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:14.3255370Z [34/40] gen-1e6-k500000-d30-nw: -n 1000000 -a 1/3 -b -1/4 -k 500000 -d 30
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:19.9433823Z   run 1/3: 5.617 s, 172.2 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:25.5212260Z   run 2/3: 5.577 s, 172.2 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:31.0869613Z   run 3/3: 5.565 s, 172.1 MB, exit 0, ISOLATED_BY_STURM
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:31.0870971Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8398692Z   check: passed in 14.8 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8648005Z [35/40] fail-digits-B70: -n 20 -a 1/3 -b -1/4 -d 20 -B 70 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8706098Z   run 1/3: 0.005 s, 41.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8756498Z   run 2/3: 0.005 s, 41.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8821488Z   run 3/3: 0.006 s, 41.2 MB, exit 1, DIGITS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.8822423Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:45.9824725Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.0074850Z [36/40] fail-weights-B115: -n 50 -d 30 -B 115 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.0134179Z   run 1/3: 0.005 s, 41.3 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.0189766Z   run 2/3: 0.005 s, 41.3 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.0244758Z   run 3/3: 0.005 s, 41.3 MB, exit 1, WEIGHTS_NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.0245959Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1321606Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1573019Z [37/40] fail-complete-B1: -n 13 -a -1/2 -d 5 -B 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1600763Z   run 1/3: 0.002 s, 41.3 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1624849Z   run 2/3: 0.002 s, 41.3 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1647640Z   run 3/3: 0.002 s, 41.3 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.1649164Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2562675Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2817855Z [38/40] fail-index-k-B1: -n 6 -a 1/3 -b -1/4 -d 5 -k 2 -B 2 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2853878Z   run 1/3: 0.003 s, 41.4 MB, exit 1, STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2886371Z   run 2/3: 0.003 s, 41.4 MB, exit 1, STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2918415Z   run 3/3: 0.003 s, 41.4 MB, exit 1, STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.2919552Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.3828613Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.4091438Z [39/40] fail-bruns-k-B1: -n 4 -d 5 -k 0 -B 1 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.4118204Z   run 1/3: 0.002 s, 41.4 MB, exit 1, BRUNS_AND_STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.4140346Z   run 2/3: 0.002 s, 41.4 MB, exit 1, BRUNS_AND_STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.4162296Z   run 3/3: 0.002 s, 41.4 MB, exit 1, BRUNS_AND_STURM_FAILED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.4163084Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5078246Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5356090Z [40/40] natural-fail-huge-alpha: -n 5 -a 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -b 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001 -d 20 -w
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5399333Z   run 1/3: 0.004 s, 41.4 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5442149Z   run 2/3: 0.004 s, 41.4 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5484334Z   run 3/3: 0.004 s, 41.4 MB, exit 1, NOT_CERTIFIED
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.5485608Z   checking ...
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.6403192Z   check: passed in 0.1 s
+linux	Native results with independent Arb checks (every printed line checked)	2026-10-07T15:53:46.6965631Z 40/40 cases passed in 1683 s; wrote /home/runner/work/JacobiRoots/JacobiRoots/results/native
+linux	Normalization sweep with independent Arb checks	﻿2026-10-07T15:53:46.7207706Z ##[group]Run if [ "full" = "quick" ]; then sel=--quick; else sel=; fi
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7208514Z [36;1mif [ "full" = "quick" ]; then sel=--quick; else sel=; fi[0m
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7209554Z [36;1mpython -m reproducibility.normalization_sweep --exe build/JacobiRoots $sel --outdir results/sweep[0m
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7301093Z shell: /usr/bin/bash -e {0}
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7301513Z env:
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7301968Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7302821Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7303958Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7304676Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7305377Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7306099Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.7306699Z ##[endgroup]
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8690823Z cr-legendre                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8725564Z cr-legendre                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8769652Z cr-legendre                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8817020Z cr-legendre                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8844680Z cr-legendre                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_BRUNS      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8874848Z cr-legendre                      n8-d100-k3   PASSED   exit=0 ISOLATED_BY_BRUNS      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8906804Z cr-1-sym                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8938091Z cr-1-sym                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.8978105Z cr-1-sym                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9020465Z cr-1-sym                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9056185Z cr-0-1                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9090816Z cr-0-1                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9142830Z cr-0-1                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9197402Z cr-0-1                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9232588Z cr-3-1                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9267461Z cr-3-1                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9318770Z cr-3-1                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9374141Z cr-3-1                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9401514Z cr-3-1                           n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9426005Z cr-3-1                           n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9461436Z cr-1-3                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9496291Z cr-1-3                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9549433Z cr-1-3                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9602847Z cr-1-3                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9639911Z cr-0-6                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9674336Z cr-0-6                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9726387Z cr-0-6                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9784319Z cr-0-6                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9818270Z cr-2-5                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9854095Z cr-2-5                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9905682Z cr-2-5                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9960279Z cr-2-5                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:46.9995121Z cr-10-0                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0030575Z cr-10-0                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0081450Z cr-10-0                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0136324Z cr-10-0                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0172998Z cr-100-7                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0206742Z cr-100-7                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0258443Z cr-100-7                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0314194Z cr-100-7                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0351173Z cr-1000-sym                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0385281Z cr-1000-sym                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0427525Z cr-1000-sym                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0472097Z cr-1000-sym                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0509664Z cr-decimal-2-3                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0583695Z cr-decimal-2-3                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0653799Z cr-decimal-2-3                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0714434Z cr-decimal-2-3                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0747933Z cr-fraction-8over4-0             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0784494Z cr-fraction-8over4-0             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0836751Z cr-fraction-8over4-0             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.0894376Z cr-fraction-8over4-0             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.3235014Z cr-65536-0                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.3732965Z cr-65536-0                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.4559846Z cr-65536-0                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.5124056Z cr-65536-0                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.5299267Z cr-65536-0                       n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.5472622Z cr-65536-0                       n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.7142896Z cr-0-65536                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.7427560Z cr-0-65536                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.7987559Z cr-0-65536                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:47.8558955Z cr-0-65536                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.3351826Z cr-65535-65536                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.3691425Z cr-65535-65536                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.4047179Z cr-65535-65536                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.4401037Z cr-65535-65536                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.9182907Z cr-65536-sym                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.9515890Z cr-65536-sym                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:48.9857189Z cr-65536-sym                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0202334Z cr-65536-sym                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0234372Z cp-cheb-t                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0265529Z cp-cheb-t                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0303724Z cp-cheb-t                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0345806Z cp-cheb-t                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0370665Z cp-cheb-t                        n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0401815Z cp-cheb-t                        n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0431208Z cp-cheb-u                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0461832Z cp-cheb-u                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0502792Z cp-cheb-u                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0547558Z cp-cheb-u                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0581212Z cp-cheb-v                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0616206Z cp-cheb-v                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0667013Z cp-cheb-v                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0724023Z cp-cheb-v                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0756466Z cp-cheb-w                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0793570Z cp-cheb-w                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0844619Z cp-cheb-w                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0900543Z cp-cheb-w                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0935016Z cp-geg-3h                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.0963095Z cp-geg-3h                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1003741Z cp-geg-3h                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1049592Z cp-geg-3h                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1083042Z cp-5h-m1h                        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1116897Z cp-5h-m1h                        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1170769Z cp-5h-m1h                        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1227519Z cp-5h-m1h                        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1262834Z cp-signed-fraction               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1298423Z cp-signed-fraction               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1350926Z cp-signed-fraction               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1405527Z cp-signed-fraction               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1440992Z cp-decimal-0.5-7h                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1475684Z cp-decimal-0.5-7h                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1527899Z cp-decimal-0.5-7h                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1582645Z cp-decimal-0.5-7h                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1619992Z cp-decimal-2.50-1.5              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1653663Z cp-decimal-2.50-1.5              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1706919Z cp-decimal-2.50-1.5              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1760640Z cp-decimal-2.50-1.5              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1797691Z cp-199h-201h                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1836693Z cp-199h-201h                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1888485Z cp-199h-201h                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:49.1944593Z cp-199h-201h                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:50.7297831Z cp-131071h-sym                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:50.8087302Z cp-131071h-sym                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:50.8882539Z cp-131071h-sym                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:50.9680261Z cp-131071h-sym                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.08s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.0458796Z cp-131071h-sym                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.08s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.1254276Z cp-131071h-sym                   n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.08s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.6253224Z cp-131071h-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.6761884Z cp-131071h-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.7548455Z cp-131071h-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8335531Z cp-131071h-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8376313Z cs-m1h-0                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8411731Z cs-m1h-0                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8464322Z cs-m1h-0                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8522730Z cs-m1h-0                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8546747Z cs-m1h-0                         n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8577743Z cs-m1h-0                         n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8611231Z cs-0-m1h                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8646463Z cs-0-m1h                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8698049Z cs-0-m1h                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8757839Z cs-0-m1h                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8791426Z cs-1h-3                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8825453Z cs-1h-3                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8877261Z cs-1h-3                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8932328Z cs-1h-3                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.8969154Z cs-7-m1h                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9001535Z cs-7-m1h                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9055108Z cs-7-m1h                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9112463Z cs-7-m1h                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9146139Z cs-decimal-1.5-4                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9181173Z cs-decimal-1.5-4                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9232774Z cs-decimal-1.5-4                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:51.9294288Z cs-decimal-1.5-4                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.4298350Z cs-65536-1h                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.4801113Z cs-65536-1h                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.5572027Z cs-65536-1h                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.6359894Z cs-65536-1h                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.6742220Z cs-65536-1h                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.03s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:52.7119408Z cs-65536-1h                      n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.03s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.1047982Z cs-131071h-65536                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.2091567Z cs-131071h-65536                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.3142741Z cs-131071h-65536                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.4204674Z cs-131071h-65536                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.9218310Z cs-m1h-65535                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:55.9728321Z cs-m1h-65535                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.0496943Z cs-m1h-65535                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.03s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1295147Z cs-m1h-65535                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1350301Z lr-1third-m1q                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1407682Z lr-1third-m1q                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1469586Z lr-1third-m1q                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1543971Z lr-1third-m1q                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1584648Z lr-1third-m1q                    n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1630085Z lr-1third-m1q                    n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1673108Z lr-1third-sym                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1718637Z lr-1third-sym                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1770087Z lr-1third-sym                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1831699Z lr-1third-sym                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1880921Z lr-m1q-1third                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1932592Z lr-m1q-1third                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.1999971Z lr-m1q-1third                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2072401Z lr-m1q-1third                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2120246Z lr-2thirds-1sev                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2171356Z lr-2thirds-1sev                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2236482Z lr-2thirds-1sev                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2310033Z lr-2thirds-1sev                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2362335Z lr-7tenths-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2420734Z lr-7tenths-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2489925Z lr-7tenths-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2568180Z lr-7tenths-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2614354Z lr-1third-2                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2665367Z lr-1third-2                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2729893Z lr-1third-2                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2799793Z lr-1third-2                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2845876Z lr-m1third-0                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2893846Z lr-m1third-0                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.2956359Z lr-m1third-0                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3025262Z lr-m1third-0                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3070276Z lr-decimal-0.7-0.25              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3123987Z lr-decimal-0.7-0.25              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3187319Z lr-decimal-0.7-0.25              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3260821Z lr-decimal-0.7-0.25              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3306359Z lr-decimal-m0.25-3.75            n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3358996Z lr-decimal-m0.25-3.75            n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3421464Z lr-decimal-m0.25-3.75            n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3494302Z lr-decimal-m0.25-3.75            n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3538951Z lr-1thousandth-sym               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3587936Z lr-1thousandth-sym               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3645066Z lr-1thousandth-sym               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3711872Z lr-1thousandth-sym               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3756410Z lr-5q-9q                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3807303Z lr-5q-9q                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3869204Z lr-5q-9q                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3940415Z lr-5q-9q                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.3986146Z lr-decimal-0.1-0.2               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4038899Z lr-decimal-0.1-0.2               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4101190Z lr-decimal-0.1-0.2               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4175375Z lr-decimal-0.1-0.2               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4220266Z lr-50-1sev                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4272892Z lr-50-1sev                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4335579Z lr-50-1sev                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4408256Z lr-50-1sev                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4599377Z lr-65536+1third-0                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.4794065Z lr-65536+1third-0                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.5265021Z lr-65536+1third-0                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.5746724Z lr-65536+1third-0                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.5801732Z lh-12345o6789-m99999o100000      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.5864500Z lh-12345o6789-m99999o100000      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.5935299Z lh-12345o6789-m99999o100000      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6018568Z lh-12345o6789-m99999o100000      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6061505Z lh-12345o6789-m99999o100000      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6116553Z lh-12345o6789-m99999o100000      n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6171686Z lh-m99999o100000-sym             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6238674Z lh-m99999o100000-sym             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6299368Z lh-m99999o100000-sym             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6381860Z lh-m99999o100000-sym             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6428215Z lh-123456789o987654321-3sev      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6481282Z lh-123456789o987654321-3sev      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6547893Z lh-123456789o987654321-3sev      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6621730Z lh-123456789o987654321-3sev      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6677927Z lh-near-integer                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6734003Z lh-near-integer                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6802491Z lh-near-integer                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6881566Z lh-near-integer                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.6936683Z lh-near-half                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7004266Z lh-near-half                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7080444Z lh-near-half                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7167144Z lh-near-half                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7215791Z lh-near-half-sym                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7274218Z lh-near-half-sym                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7332613Z lh-near-half-sym                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7404434Z lh-near-half-sym                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7450846Z lh-pi-e                          n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7506915Z lh-pi-e                          n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7572451Z lh-pi-e                          n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7649639Z lh-pi-e                          n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7699405Z lh-decimal-long                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7757818Z lh-decimal-long                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7830434Z lh-decimal-long                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.7912052Z lh-decimal-long                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.8114265Z ab-65537-0                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.8319660Z ab-65537-0                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.8802791Z ab-65537-0                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.9291007Z ab-65537-0                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.9374399Z ab-65537-0                       n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.9460120Z ab-65537-0                       n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.9659127Z ab-0-65537                       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:56.9861688Z ab-0-65537                       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.0337459Z ab-0-65537                       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.0887188Z ab-0-65537                       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.0930800Z ab-65537-sym                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.0972545Z ab-65537-sym                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1020603Z ab-65537-sym                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1070137Z ab-65537-sym                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1106634Z ab-131073h-sym                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1144848Z ab-131073h-sym                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1190333Z ab-131073h-sym                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1240945Z ab-131073h-sym                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1271497Z ab-131073h-sym                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1303179Z ab-131073h-sym                   n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1513198Z ab-131073h-m1h                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.1727751Z ab-131073h-m1h                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2198908Z ab-131073h-m1h                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2684622Z ab-131073h-m1h                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2726503Z ab-65536-65537                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2769457Z ab-65536-65537                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2827401Z ab-65536-65537                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.2889431Z ab-65536-65537                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.3084095Z ab-decimal-65536.5-0             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.3282243Z ab-decimal-65536.5-0             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.3753475Z ab-decimal-65536.5-0             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.4248411Z ab-decimal-65536.5-0             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.4596923Z ab-100000-1h                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.4954041Z ab-100000-1h                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.5805647Z ab-100000-1h                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:57.6672903Z ab-100000-1h                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:58.6336658Z ab-1000000-3                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:53:59.6024868Z ab-1000000-3                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:02.2472234Z ab-1000000-3                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.8947497Z ab-1000000-3                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.11s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.8998822Z sz-m1third-m2thirds              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9053806Z sz-m1third-m2thirds              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9118951Z sz-m1third-m2thirds              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9188083Z sz-m1third-m2thirds              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9227270Z sz-m1third-m2thirds              n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9271534Z sz-m1third-m2thirds              n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9314182Z sz-decimal-m0.25-m0.75           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9365254Z sz-decimal-m0.25-m0.75           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9432133Z sz-decimal-m0.25-m0.75           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9500433Z sz-decimal-m0.25-m0.75           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9546150Z sz-m1sev-m6sev                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9598875Z sz-m1sev-m6sev                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9663957Z sz-m1sev-m6sev                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9734455Z sz-m1sev-m6sev                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9780170Z sz-decimal-m0.3-m0.7             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9831486Z sz-decimal-m0.3-m0.7             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9894962Z sz-decimal-m0.3-m0.7             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:04.9967295Z sz-decimal-m0.3-m0.7             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0015193Z sz-decimal-m0.4-m0.6             n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0066130Z sz-decimal-m0.4-m0.6             n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0134204Z sz-decimal-m0.4-m0.6             n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0204489Z sz-decimal-m0.4-m0.6             n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0262392Z sz-m99999o100000-m1o100000       n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0336586Z sz-m99999o100000-m1o100000       n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0414113Z sz-m99999o100000-m1o100000       n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0504577Z sz-m99999o100000-m1o100000       n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0556535Z sn-m0.6-sym                      n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0606769Z sn-m0.6-sym                      n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0662765Z sn-m0.6-sym                      n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0727866Z sn-m0.6-sym                      n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0770985Z sn-m0.6-sym                      n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0819673Z sn-m0.6-sym                      n8-d100-k3   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0865307Z sn-m0.9-m0.2                     n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0925206Z sn-m0.9-m0.2                     n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.0992528Z sn-m0.9-m0.2                     n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1067544Z sn-m0.9-m0.2                     n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1122256Z sn-m0.999999-sym                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1186327Z sn-m0.999999-sym                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1252127Z sn-m0.999999-sym                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1326973Z sn-m0.999999-sym                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1382086Z sn-m0.75-m0.3                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1438071Z sn-m0.75-m0.3                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1507610Z sn-m0.75-m0.3                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1582038Z sn-m0.75-m0.3                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1634262Z sn-m1h-m2thirds                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1697009Z sn-m1h-m2thirds                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1762706Z sn-m1h-m2thirds                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1843184Z sn-m1h-m2thirds                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1903963Z st-neg                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.1978867Z st-neg                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2056566Z st-neg                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2150656Z st-neg                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2201205Z st-pos                           n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2261442Z st-pos                           n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2333652Z st-pos                           n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2412180Z st-pos                           n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2467019Z st-pos-decimal                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2532690Z st-pos-decimal                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2607771Z st-pos-decimal                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2691095Z st-pos-decimal                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2743486Z nm-m0.999999-0                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2803942Z nm-m0.999999-0                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2874343Z nm-m0.999999-0                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2956310Z nm-m0.999999-0                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.2997465Z nm-m0.999999-0                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3050265Z nm-m0.999999-0                   n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3102386Z nm-5h-m0.999999                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3162290Z nm-5h-m0.999999                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3234391Z nm-5h-m0.999999                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3314191Z nm-5h-m0.999999                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3373541Z nm-m1+1e-9-1third                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3447068Z nm-m1+1e-9-1third                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3522418Z nm-m1+1e-9-1third                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3616791Z nm-m1+1e-9-1third                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3736801Z nm-m1+1e-30-0                    n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.3908701Z nm-m1+1e-30-0                    n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4049708Z nm-m1+1e-30-0                    n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4246876Z nm-m1+1e-30-0                    n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.02s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4286988Z lg-decimal-1000.3-0              n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4329712Z lg-decimal-1000.3-0              n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4386631Z lg-decimal-1000.3-0              n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4448945Z lg-decimal-1000.3-0              n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4479475Z lg-decimal-1000.3-0              n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4512293Z lg-decimal-1000.3-0              n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4547629Z lg-1e4+1third-sym                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4586247Z lg-1e4+1third-sym                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4630900Z lg-1e4+1third-sym                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4678980Z lg-1e4+1third-sym                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4732490Z lg-1e4+1third-1sev               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4792635Z lg-1e4+1third-1sev               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4880145Z lg-1e4+1third-1sev               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:05.4977329Z lg-1e4+1third-1sev               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:06.5195105Z lg-1e6+1third-1sev               n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:07.5483219Z lg-1e6+1third-1sev               n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.04s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:10.2967141Z lg-1e6+1third-1sev               n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.0160222Z lg-1e6+1third-1sev               n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.10s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.3389291Z lg-1e6+1third-1sev               n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.01s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.6670154Z lg-1e6+1third-1sev               n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.02s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.7026824Z lg-decimal-100000.25-m0.5        n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.7382011Z lg-decimal-100000.25-m0.5        n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.8198631Z lg-decimal-100000.25-m0.5        n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:13.9045237Z lg-decimal-100000.25-m0.5        n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.01s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:54:45.1779229Z lg-1e7+1third-0                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.49s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:14.7819348Z lg-16777200-0-cap                n8-d30-k7    PASSED   exit=0 ISOLATED_BY_STURM      0.29s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3677675Z lg-16777237-0-cap                n8-d30-k7    PASSED   exit=0 ISOLATED_BY_STURM      0.29s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3708080Z rf-16777241-0                    n3-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3732541Z rf-16777241-0                    n3-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3757136Z rf-16777241-0                    n8-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3784393Z rf-16777241-0                    n8-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3808008Z rf-16777241-0                    n8-d30-k0    REFUSED  exit=2 -                      0.00s weights=- sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3829875Z rf-16777241-0                    n8-d100-k7   REFUSED  exit=2 -                      0.00s weights=- sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3856209Z rf-16777300-0                    n3-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3880006Z rf-16777300-0                    n3-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3902185Z rf-16777300-0                    n8-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3927045Z rf-16777300-0                    n8-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3949683Z rf-16777300-0                    n8-d30-k0    REFUSED  exit=2 -                      0.00s weights=- sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3973177Z rf-16777300-0                    n8-d100-k7   REFUSED  exit=2 -                      0.00s weights=- sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.3997802Z rf-1e8-0                         n3-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4023007Z rf-1e8-0                         n3-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4044698Z rf-1e8-0                         n8-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4069897Z rf-1e8-0                         n8-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4099099Z rf-2e7+1third-1third             n3-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4134039Z rf-2e7+1third-1third             n3-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4161575Z rf-2e7+1third-1third             n8-d30       REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4195311Z rf-2e7+1third-1third             n8-d100      REFUSED  exit=2 -                      0.00s weights=- sum_rule=-
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4247357Z x0-straddle-alpha                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4299416Z x0-straddle-alpha                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4366490Z x0-straddle-alpha                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4439925Z x0-straddle-alpha                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4478760Z x0-straddle-alpha                n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4524683Z x0-straddle-alpha                n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4574785Z x0-straddle-beta                 n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4630626Z x0-straddle-beta                 n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4698105Z x0-straddle-beta                 n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4781091Z x0-straddle-beta                 n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4830213Z x0-straddle-s2                   n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4890806Z x0-straddle-s2                   n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.4962875Z x0-straddle-s2                   n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5042254Z x0-straddle-s2                   n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5087264Z x0-straddle-s2                   n8-d30-k0    PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5136593Z x0-straddle-s2                   n8-d100-k7   PASSED   exit=0 ISOLATED_BY_STURM      0.00s weights=1 sum_rule=n/a
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5185402Z x0-straddle-sym                  n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5241645Z x0-straddle-sym                  n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=2 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5295125Z x0-straddle-sym                  n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5362714Z x0-straddle-sym                  n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=4 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5408393Z x0-at-lower-bound                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5459187Z x0-at-lower-bound                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5524404Z x0-at-lower-bound                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5597301Z x0-at-lower-bound                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5641286Z x0-at-upper-bound                n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5692678Z x0-at-upper-bound                n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5757857Z x0-at-upper-bound                n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5829347Z x0-at-upper-bound                n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5878188Z x0-below                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5931060Z x0-below                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.5995991Z x0-below                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.6067931Z x0-below                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.6112585Z x0-above                         n3-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.6164582Z x0-above                         n3-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=3 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.6228117Z x0-above                         n8-d30       PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.6301913Z x0-above                         n8-d100      PASSED   exit=0 COMPLETE_ENCLOSURE     0.00s weights=8 sum_rule=True
+linux	Normalization sweep with independent Arb checks	2026-10-07T15:55:39.7032407Z 105 distinct pairs (101 verified), 451 runs: 431 passed (431 certified), 20 refused, 0 failed; 2017 weights checked; 113 s
+linux	Run actions/upload-artifact@v4	﻿2026-10-07T15:55:39.7281543Z ##[group]Run actions/upload-artifact@v4
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7281853Z with:
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7282157Z   name: reproduce-linux-19177d7aa4682508cc44dd5c847dd19188eeb8c2
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7282507Z   path: results/
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7282717Z   if-no-files-found: warn
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7282946Z   compression-level: 6
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7283161Z   overwrite: false
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7283919Z   include-hidden-files: false
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7284182Z env:
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7284445Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7284925Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib/pkgconfig
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7285344Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7285721Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7286118Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.15/x64
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7286497Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.15/x64/lib
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.7286845Z ##[endgroup]
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.9004184Z (node:5864) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:39.9005772Z (Use `node --trace-deprecation ...` to show where the warning was created)
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:40.2354104Z With the provided path, there will be 988 files uploaded
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:40.2355184Z Artifact name is valid!
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:40.2355680Z Root directory input is valid!
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:40.4368817Z Beginning upload of artifact content to blob storage
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.3545841Z (node:5864) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.4908472Z Uploaded bytes 2941282
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.5089020Z Finished uploading artifact content to blob storage!
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.5090746Z SHA256 digest of uploaded artifact zip is f175df9ffca29ac390ee29d7aa673cef1f6442edac76f271e7870464b76d6544
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.5092194Z Finalizing artifact upload
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.7125674Z Artifact reproduce-linux-19177d7aa4682508cc44dd5c847dd19188eeb8c2.zip successfully finalized. Artifact ID 11495610526
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.7128072Z Artifact reproduce-linux-19177d7aa4682508cc44dd5c847dd19188eeb8c2 has been successfully uploaded! Final size is 2941282 bytes. Artifact ID is 11495610526
+linux	Run actions/upload-artifact@v4	2026-10-07T15:55:41.7134434Z Artifact download URL: https://github.com/rezochika/JacobiRoots/actions/runs/37643705397/artifacts/11495610526
+linux	Post Run actions/setup-python@v5	﻿2026-10-07T15:55:41.7358527Z Post job cleanup.
+linux	Post Run actions/setup-python@v5	2026-10-07T15:55:41.8639908Z (node:5877) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+linux	Post Run actions/setup-python@v5	2026-10-07T15:55:41.8641625Z (Use `node --trace-deprecation ...` to show where the warning was created)
+linux	Post Run actions/checkout@v4	﻿2026-10-07T15:55:41.8858610Z Post job cleanup.
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0108667Z [command]/usr/bin/git version
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0232011Z git version 2.55.0
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0405345Z Temporarily overriding HOME='/home/runner/work/_temp/51912364-16df-4bc6-9bef-6705a7f0dcc9' before making global git config changes
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0408980Z Adding repository directory to the temporary git global config as a safe directory
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0410207Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JacobiRoots/JacobiRoots
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0456556Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0545477Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0904951Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0939350Z http.https://github.com/.extraheader
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0959151Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.0998826Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.1344448Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+linux	Post Run actions/checkout@v4	2026-10-07T15:55:42.1429221Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+linux	Complete job	﻿2026-10-07T15:55:42.1966500Z Cleaning up orphan processes
+linux	Complete job	2026-10-07T15:55:42.2342946Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

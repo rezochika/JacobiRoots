@@ -1,0 +1,4 @@
+completeness not proven (enclosures overlapping a neighbour: root[0], root[1], root[2], root[3], root[4])
+each printed interval contains a zero of P_n, but not necessarily the zero with its index
+weights not computed: the root indices are not proven
+note: 5 root(s) recomputed with up to 553 bits

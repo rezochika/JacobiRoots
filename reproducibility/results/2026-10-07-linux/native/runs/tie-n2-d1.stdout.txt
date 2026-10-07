@@ -1,0 +1,5 @@
+root[0] = 0.3  radius <= 5.01e-02
+weight[0] = 9e-01  radius <= 3.51e-02
+root[1] = -0.8  radius <= 2.15e-02
+weight[1] = 2e+00  radius <= 4.94e-01
+n=2 a=7/10 b=-1/2 digits=1 bits=40 B=104 roots=2 max_newton_steps=1 max_radius<=5.01e-02 newton=0.00s certificate=0.00s weights=2 max_weight_relradius<=1.98e-01 COMPLETE_ENCLOSURE

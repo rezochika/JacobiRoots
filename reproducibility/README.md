@@ -84,6 +84,7 @@ records the load.
 | `results/2026-10-07-windows-sweep/` | Normalization sweep: 105 distinct $(lpha,eta)$, 451 runs, all checked |
 | `results/2026-10-07-windows-compare/` | Comparison with Arb/FLINT, routes L and G |
 | `results/2026-10-07-windows-compare-single/` | Comparison with the from-scratch single-node Arb route S (measured while another benchmark ran on the machine; see the load columns) |
+| `results/2026-10-07-linux/` | The Linux reproduction of tag `v1.0.0` by the GitHub Actions workflow (run 37643705397): verifier, native matrix with full checks, sweep, and the step log; all passed |
 
 The article's Tables 5 and 6 are formatted with
 

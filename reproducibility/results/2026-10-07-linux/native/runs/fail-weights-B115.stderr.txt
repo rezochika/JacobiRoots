@@ -1,0 +1,4 @@
+weight[0]: the certified enclosure (relative radius 2.89e-30) does not fix significant digit 30
+weight[1]: the certified enclosure (relative radius 1.83e-30) does not fix significant digit 30
+weight[2]: the certified enclosure (relative radius 9.95e-31) does not fix significant digit 30
+weight[19]: the certified enclosure (relative radius 4.56e-32) does not fix significant digit 30
