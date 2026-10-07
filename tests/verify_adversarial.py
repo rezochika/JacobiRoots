@@ -183,8 +183,8 @@ class JacobiVerifier:
             for j in range(2 * self.n):
                 lo = hi = F(0)
                 for (x, rx), (_, w, rw) in zip(nodes, parsed):
-                    cands = [(x - rx) ** j, (x + rx) ** j]
-                    pl, ph = (F(0), max(cands)) if j % 2 == 0 and x - rx <= 0 <= x + rx else (min(cands), max(cands))
+                    cands = [(x - rx) ** j, (x + rx) ** j]                # j = 0: exactly 1, also at a node 0
+                    pl, ph = (F(0), max(cands)) if 0 < j and j % 2 == 0 and x - rx <= 0 <= x + rx else (min(cands), max(cands))
                     prods = [(w - rw) * pl, (w - rw) * ph, (w + rw) * pl, (w + rw) * ph]
                     lo, hi = lo + min(prods), hi + max(prods)
                 sums.append((lo, hi))
@@ -263,7 +263,7 @@ def weight_constants(n, alpha, beta):
 
 def significant(x, digits):
     """(m, e): x rounded half away from zero to digits significant digits, x ~ m 10^(e - digits + 1)."""
-    e = len(str(x.numerator)) - len(str(x.denominator))
+    e = ((x.numerator.bit_length() - x.denominator.bit_length()) * 30103) // 100000      # not str(): 4300-digit cap
     while F(10) ** e > x:
         e -= 1
     while F(10) ** (e + 1) <= x:

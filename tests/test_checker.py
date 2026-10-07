@@ -134,6 +134,18 @@ class WeightOracleSelfTest(unittest.TestCase):
         bad = [(0, '1.428571429e+01', '1e-8'), (1, '4.100000000e+00', '1e-9')]
         self.assertTrue(check_moments(full_rule(roots, bad, False), 0, 6, 2))
 
+    def test_sum_rule(self):
+        # Chebyshev T, n = 4, d = 10 (the program's lines): check_weight is always inconclusive here and the normalized
+        # moments cannot see a common scale error; the sum rule against mu_0 = pi can
+        a = Fraction(-1, 2)
+        roots = [(0, '0.9238795325', '1.13e-11'), (1, '0.3826834324', '3.50e-11')]
+        good = [(0, '7.853981634e-01', '2.56e-12'), (1, '7.853981634e-01', '2.56e-12')]
+        self.assertEqual(check_moments(full_rule(roots, good, True), a, a, 4), [])
+        scaled = [(l, '7.853982419e-01', r) for l, _, r in good]                     # times 1 + 1e-7
+        fails = check_moments(full_rule(roots, scaled, True), a, a, 4)
+        self.assertEqual(len(fails), 1, fails)
+        self.assertTrue(fails[0].startswith('sum rule: '), fails)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2,7 +2,7 @@
 import unittest
 from fractions import Fraction as F
 
-from tests.verify_adversarial import JacobiVerifier, jacobi_polynomial, tie_parameters
+from tests.verify_adversarial import JacobiVerifier, jacobi_polynomial, tie_parameters, significant
 from tests.benchmark import selected_wall, regression_percent
 
 
@@ -88,6 +88,12 @@ class AdversarialVerifierSelfTest(unittest.TestCase):
         weights = [(0, '1.0471976e+00', '4.89e-08'), (1, '1.0471976e+00', '4.89e-08')]
         verifier = JacobiVerifier(3, F(-1, 2), F(-1, 2))
         self.assertEqual(verifier.check_weights(roots, weights, 8, F(-1, 2), F(-1, 2)), ([], 1))
+
+    def test_significant_beyond_4300_digits(self):
+        # Szego values at a twice-refined bracket (n = 8, d = 100) carry about 5800 digits; str() refuses more than 4300
+        self.assertEqual(significant(F(10 ** 5000 + 1, 3), 3), (333, 4999))
+        self.assertEqual(significant(F(1, 3) + F(1, 2 ** 20000), 5), (33333, -1))
+        self.assertEqual(significant(F('9.995e-3'), 3), (100, -2))
 
     def test_rounding_to_zero_has_open_tie_endpoints(self):
         verifier = JacobiVerifier(1, F(0), F(0))

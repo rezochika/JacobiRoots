@@ -37,6 +37,7 @@ class CommandLine(unittest.TestCase):
         rc, _, se = run('-x')
         self.assertEqual(rc, 2)
         self.assertIn('[-b P/Q]', se)
+        self.assertIn(' [-q] [-w] [-o FILE]', se)
 
     def test_k_range_general(self):
         rc, so, _ = run('-n', '6', '-b', '1', '-k', '5', '-d', '10')

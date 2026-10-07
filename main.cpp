@@ -729,7 +729,10 @@ static mpfr_prec_t mu0_prec(long n, long digits, const mpq_t alpha, const mpq_t 
 }
 
 // mu_0 in [lo, hi] (at their precision) through ln mu_0 = (s+1) ln 2 + lnGamma(alpha+1) + lnGamma(beta+1) - lnGamma(s+2);
-// false if it is out of range (MPFR's, or beyond 2^(+-2^24))
+// false if it is out of range (MPFR's, or beyond 2^(+-2^24)).  Each lnGamma term is evaluated at its own precision
+// q_i = p - Lmax + L_i (at least 64; L_i its lngamma_log2, Lmax the largest of them and of the |s+1| term): the same
+// absolute error for every term, and a small argument next to a huge one does not pay MPFR's lnGamma setup at the
+// huge one's precision.  The sum is accumulated at p with outward rounding.
 static bool mu0_enclose(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
     mpfr_prec_t p = mpfr_get_prec(lo);
     mpq_t a, s1; mpq_inits(a, s1, NULL);
@@ -741,8 +744,13 @@ static bool mu0_enclose(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t h
     if (mpfr_sgn(tl) >= 0)      { mpfr_mul(l, tl, ll, MPFR_RNDD); mpfr_mul(h, th, lh, MPFR_RNDU); }
     else if (mpfr_sgn(th) <= 0) { mpfr_mul(l, tl, lh, MPFR_RNDD); mpfr_mul(h, th, ll, MPFR_RNDU); }
     else                        { mpfr_mul(l, tl, lh, MPFR_RNDD); mpfr_mul(h, th, lh, MPFR_RNDU); }
+    long Li[3], Lmax = 0;                                            // the terms' sizes, as in mu0_prec
+    for (int i = 0; i < 3; i++) { mpq_set_ui(a, 1, 1); mpq_add(a, a, i == 0 ? alpha : i == 1 ? beta : s1); Li[i] = lngamma_log2(a); Lmax = std::max(Lmax, Li[i]); }
+    if (mpq_sgn(s1) != 0) { mpq_abs(a, s1); Lmax = std::max(Lmax, lngamma_log2(a)); }          // |s + 1|
     for (int i = 0; i < 3; i++) {                                    // + lnGamma(alpha+1) + lnGamma(beta+1) - lnGamma(s+2)
         mpq_set_ui(a, 1, 1); mpq_add(a, a, i == 0 ? alpha : i == 1 ? beta : s1);
+        mpfr_prec_t q = std::max<mpfr_prec_t>(64, p - (mpfr_prec_t)(Lmax - Li[i]));
+        mpfr_set_prec(gl, q); mpfr_set_prec(gh, q);
         lngamma_enclose(a, gl, gh);
         if (i < 2) { mpfr_add(l, l, gl, MPFR_RNDD); mpfr_add(h, h, gh, MPFR_RNDU); }
         else       { mpfr_sub(l, l, gh, MPFR_RNDD); mpfr_sub(h, h, gl, MPFR_RNDU); }
@@ -894,7 +902,8 @@ static void bruns_gap(long n, long k, mpfr_prec_t T, const mpq_t c, mpq_t delta)
 // -k: N(c + gu) = k and N(c - gd) = k + 1 (N(t) = eigenvalues > t) leave exactly the k-th eigenvalue in (c - gd, c + gu];
 // one side only at the ends (k = 0: nothing above; k = n - 1: nothing below).  gu, gd: the seeds in (raised to at least
 // 64 rho), the proven half-widths out (at least 4 rho, so the certified enclosure lies inside and its index is k).  A
-// wrong count halves that side (at most 4 times), an undecided one doubles the precision (at most twice).
+// wrong count halves that side (at most 4 times), an undecided one doubles the precision (at most twice); a count still
+// undecided at the last precision is treated as wrong (that side is halved).
 static bool sturm_gap(const Coeffs& co, long k, const mpq_t c, const mpq_t rho, mpq_t gu, mpq_t gd) {
     long n = co.n;
     bool up = k > 0, dn = k < n - 1;
@@ -1349,7 +1358,7 @@ static int run(int argc, char** argv) {
                     if (co.symmetric && k == m - 1) {                                  // below: 0 (odd n) or -x_k (even n)
                         mpq_set(ksd, roots[0].c);
                         if (n & 1) mpq_div_2exp(ksd, ksd, 1);
-                        else { mpq_set_ui(x, 63, 64); mpq_mul(ksd, ksd, x); }          // not the structural zero pivot at 0
+                        else { mpq_div_2exp(ksd, roots[0].c, 6); mpq_sub(ksd, roots[0].c, ksd); }   // not the structural zero pivot at 0
                     }
                     if (sturm_gap(co, k, roots[0].c, roots[0].rho, ksu, ksd)) {
                         kiv = inside = true; kiv_up = k > 0; kiv_dn = k < n - 1;
@@ -1429,7 +1438,7 @@ static int run(int argc, char** argv) {
             auto root_at = [&](long q) -> long { return !co.symmetric || q < m ? q : (q == m && (n & 1)) ? -1 : n - 1 - q; };
             MpfrVec zc, zr, S; std::vector<char> edge(nw);
             mpfr_prec_t pd = 0;
-            auto weight_pass = [&](mpfr_prec_t pw) {
+            auto weight_pass = [&](mpfr_prec_t wprec) {
                 unsigned long Bmax = 0; for (size_t j = 0; j < cnt; j++) Bmax = std::max(Bmax, roots[j].B);
                 pd = (mpfr_prec_t)Bmax + 8;                              // exact dyadic centers and differences
                 zc.init((size_t)n, pd); zr.init((size_t)n, 64); S.init(nw, 64);
@@ -1439,11 +1448,11 @@ static int run(int argc, char** argv) {
                     mpfr_set_q(zc[q], roots[j].c, MPFR_RNDN); if (co.symmetric && q >= m) mpfr_neg(zc[q], zc[q], MPFR_RNDN);
                     mpfr_set_q(zr[q], roots[j].rho, MPFR_RNDU);
                 }
-                mpfr_t wl, wh; mpfr_inits2(pw, wl, wh, (mpfr_ptr)0);
+                mpfr_t wl, wh; mpfr_inits2(wprec, wl, wh, (mpfr_ptr)0);
                 bool all = true;
                 for (size_t i = 0; i < nw; i++) {
                     bool e; Weight& w = wts[i];
-                    w.why = weight_product((long)i, n, zc.v.get(), zr.v.get(), wc[2], wc[3], Lp, Lm, pd, pw, wl, wh, S[i], &e);
+                    w.why = weight_product((long)i, n, zc.v.get(), zr.v.get(), wc[2], wc[3], Lp, Lm, pd, wprec, wl, wh, S[i], &e);
                     edge[i] = e;
                     if (w.why == WT_OK) { mpfr_get_q(w.lo, wl); mpfr_get_q(w.hi, wh); }
                     decide_weight(w, digits); all = all && w.ok;

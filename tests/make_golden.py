@@ -1,4 +1,7 @@
-"""Regenerates tests/golden/*.txt from the current build. Run only when the symmetric output is meant to change."""
+"""Regenerates every tests/golden/*.txt from the current build: the baseline records (CASES), the unproven-index
+records and the -w records.  Run it only when the output is meant to change, or regenerate a single record with
+record().  It writes every record with LF line endings; with core.autocrlf=true, check that `git diff` is empty, then
+restore the baseline files with `git checkout -- $(git ls-files tests/golden)`."""
 import pathlib
 import tempfile
 
@@ -39,7 +42,7 @@ UNPROVEN_INDEX_CASES = [
 WEIGHT_CASES = [
     ('weights_legendre_n5_d10', ['-n', '5', '-d', '10', '-w'], True),
     ('weights_general_n4_k2_d8', ['-n', '4', '-a', '1/2', '-b', '-1/3', '-d', '8', '-w', '-k', '2'], True),
-    ('weights_not_certified_n50', ['-n', '50', '-d', '30', '-B', '115', '-w', '-q'], False),
+    ('weights_not_certified_n50', ['-n', '50', '-d', '30', '-B', '115', '-w'], False),
     ('weights_index_failure_n4', ['-n', '4', '-d', '5', '-k', '0', '-B', '1', '-w'], False),
 ]
 

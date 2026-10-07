@@ -331,8 +331,8 @@ def full_rule(roots, weights, symmetric):
 
 
 def check_moments(rule, alpha, beta, n):
-    """Moment inclusion for the full rule, j = 0 .. 2n-1: exact moments (integer alpha, beta) and normalized moments
-    (any rational alpha, beta).  Returns a list of failures."""
+    """Moment inclusion for the full rule, j = 0 .. 2n-1: exact moments (integer alpha, beta), the sum rule sum w = mu_0
+    (wherever mu0_bounds knows mu_0) and normalized moments (any rational alpha, beta).  Returns a list of failures."""
     fails = []
     jmax = 2 * n - 1
     sums = []
@@ -349,6 +349,9 @@ def check_moments(rule, alpha, beta, n):
             if not sums[j][0] <= m <= sums[j][1]:
                 fails.append('moment %d: %s not in the rule interval' % (j, m))
     s0lo, s0hi = sums[0]
+    mu = mu0_bounds(a, b)                                          # j = 0 (x^0 = 1 exactly): the sum of the weights
+    if mu is not None and not (s0lo <= mu[1] and mu[0] <= s0hi):
+        fails.append('sum rule: the rule interval [%s, %s] not in mu_0 [%s, %s]' % (s0lo, s0hi, mu[0], mu[1]))
     for j, m in enumerate(normalized_moments(a, b, jmax)):
         lo, hi = sums[j]
         q = [lo / s0lo, lo / s0hi, hi / s0lo, hi / s0hi]
