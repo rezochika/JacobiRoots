@@ -1,7 +1,7 @@
 # Reproducing the article's native evidence
 
 This directory reproduces the numerical evidence for JacobiRoots reported in the accompanying article
-(T. Vashakmadze and R. Chikashua, *Orthogonal-polynomial methods for boundary-value problems and secular equations*):
+(T. Vashakmadze and R. Chikashua, *JacobiRoots: Certified Gauss–Jacobi Nodes and Weights for Rational Parameters*):
 a native results table of the pinned build, an independent Arb reference check of every printed node and every
 printed **unnormalized** Gauss–Jacobi weight, and timing comparisons with Arb/FLINT.
 
@@ -29,7 +29,9 @@ its report.)
 
 ## The independent reference checker
 
-`arb_reference.py` shares no code or formulas with the program:
+`arb_reference.py` shares no code with the program and differs from it in every layer below; its index proof
+uses the same Sturm-sequence principle as the program's pivot counts, in an independent formulation, and its Arb
+arithmetic (FLINT) ultimately builds on GMP and MPFR, as the program does:
 
 | | JacobiRoots (`main.cpp`) | `arb_reference.py` |
 |---|---|---|

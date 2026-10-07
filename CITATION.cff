@@ -6,8 +6,8 @@ authors:
   - family-names: Chikashua
     given-names: Revaz
     # orcid: "https://orcid.org/0000-0000-0000-0000"   # TODO(authors): add if available
-version: "1.0.0"
-# date-released: "2026-10-??"                          # TODO(authors): the release date
+version: "1.0.2"
+date-released: "2026-10-07"
 # doi: "10.5281/zenodo.???????"                        # TODO(authors): the archival DOI once deposited
 repository-code: "https://github.com/rezochika/JacobiRoots"
 keywords:
