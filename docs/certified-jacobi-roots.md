@@ -268,7 +268,7 @@ Precision adapts to the certificate. If root separation, identification, or deci
 
 An uncertified run still prints its values, and how much each line means depends on which check failed:
 
-- **DIGITS_NOT_CERTIFIED.** Completeness or the index is proven, so `root[k]` names the root with index $k$, and its radius bounds $|\lambda_k-z|$. Only the rounding of the roots (and, with -w, the weights) reported on standard error is unproven. Standard error names the first five and counts the rest. With -w the weights are still printed.
+- **DIGITS_NOT_CERTIFIED.** Completeness or the index is proven, so `root[k]` names the root with index $k$, and its radius bounds $|\lambda_k-z|$. Only the rounding of the roots reported on standard error is unproven; with -w, the weights listed there may also be undecided, or have no enclosure at all. Standard error names the first five and counts the rest. With -w the weights are still printed.
 - **WEIGHTS_NOT_CERTIFIED** (with -w). The zeros are certified. A weight whose enclosure does not fix $d$ significant digits is printed as its enclosure midpoint, rounded to $d$ significant digits, with a valid radius about that value. A weight without an enclosure (for example in -k mode with a small fixed -B) is printed as `weight[k] = undecided`, with the reason on standard error.
 - **NOT_CERTIFIED (all-roots mode), STURM_FAILED or BRUNS_AND_STURM_FAILED (single-root mode).** The index is not proven. The residual bound holds regardless, so each printed interval $[z-r_{\mathrm{print}},z+r_{\mathrm{print}}]$ contains a zero of $P_n^{(\alpha,\beta)}$, but not necessarily $\lambda_k$. In the symmetric case it may even be a negative zero, or zero itself.
 

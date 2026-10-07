@@ -58,8 +58,9 @@ with the dyadic center c_j = M_j / 2^{B_j}.
 
   (Equivalently: one Newton step from ±1 never passes the extreme zero.) L₊ is within a factor n of
   1 − x_0, and much closer for α near −1: 1/(1 − x_0) = 1/L₊ − Σ_{j>0} 1/(1 − x_j), so the relative
-  gap (1 − x_0 − L₊)/(1 − x_0) = L₊ Σ_{j>0} 1/(1 − x_j) is O((1+α)n²) (measured: about (1+α)/2). For
-  1 + α = 10⁻⁷⁰⁰ (n = 3, β = 0) it is 4.4·10⁻⁷⁰¹: L₊ matches 1 − x_0 to about 700 digits.
+  gap (1 − x_0 − L₊)/(1 − x_0) = L₊ Σ_{j>0} 1/(1 − x_j) is, to first order as α → −1 (the other zeros
+  tend to those of P_{n−1}^{(1,β)}), (1+α)(n−1)(n+β+1)/(2n(n+β)) < (1+α)/2. For 1 + α = 10⁻⁷⁰⁰ (n = 3,
+  β = 0) it is 4.4·10⁻⁷⁰¹: L₊ matches 1 − x_0 to about 700 digits.
 
 ### μ₀ enclosure
 

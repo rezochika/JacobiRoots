@@ -186,7 +186,7 @@ class Behaviour(unittest.TestCase):
         rc, _, _, _, weights, _, status = run_w('-n', '2', '-a', '1000000', '-b', '0', '-d', '10', '-w')
         self.assertEqual((rc, status), (0, 'COMPLETE_ENCLOSURE'))
         self.assertEqual(weights[0][1], '2.899842673e+301023')
-        # the 2^(+-2^24) cap from both sides: mu_0 = 2^(a+1) / (a+1) near 2^(2^24 - 239) is certified (about 0.6 s), near
+        # the 2^(+-2^24) cap from both sides: mu_0 = 2^(a+1) / (a+1) near 2^(2^24 - 239) is certified (about 0.5 s), near
         # 2^(2^24 + 7) refused
         rc, so, _ = run('-n', '2', '-a', '16777000', '-b', '0', '-d', '10', '-w', '-q')
         self.assertEqual((rc, parse(so)[2]), (0, 'COMPLETE_ENCLOSURE'))
@@ -277,7 +277,9 @@ class Behaviour(unittest.TestCase):
             return out
 
         def assert_contains(n, a, b, k, d, text, radius):
-            value, r = parse_weight(text, d)[1], Fraction(radius)
+            parsed = parse_weight(text, d)
+            self.assertIsNotNone(parsed, 'weight[%d] = %s is not %d significant digits' % (k, text, d))
+            value, r = parsed[1], Fraction(radius)
             for v in true_weight(n, a, b, k):
                 self.assertTrue(value - r <= v <= value + r, '%s +- %s misses the weight %.10f' % (text, radius, v))
 

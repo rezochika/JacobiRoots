@@ -1,7 +1,8 @@
 """Regenerates every tests/golden/*.txt from the current build: the baseline records (CASES), the unproven-index
 records and the -w records.  Run it only when the output is meant to change, or regenerate a single record with
-record().  It writes every record with LF line endings; with core.autocrlf=true, check that `git diff` is empty, then
-restore the baseline files with `git checkout -- $(git ls-files tests/golden)`."""
+record().  It writes every record with LF line endings; with core.autocrlf=true, check that `git diff` shows only the
+intended changes, then restore the line endings of the records whose content did not change with
+`git checkout -- <those files>` (with no intended change: `git checkout -- $(git ls-files tests/golden)`)."""
 import pathlib
 import tempfile
 

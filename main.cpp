@@ -43,7 +43,7 @@
 // Usage:  JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
 //   -n  polynomial order                -a  alpha > -1: integer, fraction P/Q or decimal (default 0)
 //   -b  beta  > -1, same syntax (default: beta = alpha; then only the positive zeros are computed, by symmetry,
-//       and with -w and odd n also the zero 0)
+//       and in all-roots mode with -w and odd n also the zero 0)
 //   -d  target decimal digits (100)     -B  fixed-point bits of the certificate (default: target bits + 64)
 //   -k  certify only the root with index k (0 = largest)      -q  summary only     -o  write roots to file
 //   -w  also the quadrature weights (d significant digits)
@@ -764,13 +764,13 @@ static bool mu0_enclose(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t h
     return ok;
 }
 
-// mu_0 in closed form when 2 alpha and 2 beta are integers, both at most 2^16 (Legendre, Chebyshev, Gegenbauer with
-// integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!) sqrt(pi), so
-// mu_0 is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a half-integer
-// exponent).  R is exact; R and the constant are rounded outward into [lo, hi] (at their precision).  MPFR's lnGamma
-// would cost a one-time setup that grows steeply with the precision (about 40 s at 34,000 bits).  False if not
-// applicable.  alpha, beta <= 2^16 keep |log2 mu_0| below 2^17, far inside the 2^24 cap, and nothing can overflow, so
-// no range check is needed.
+// mu_0 in closed form when alpha and beta are integers or half-integers, both at most 2^16 (Legendre, Chebyshev,
+// Gegenbauer with integer or half-integer lambda, integer pairs): Gamma(j) = (j-1)!, Gamma(j + 1/2) = (2j)! / (4^j j!)
+// sqrt(pi), so mu_0 is a rational R (two integers), R pi (two half-integers) or R sqrt(2) (one of each: 2^(s+1) has a
+// half-integer exponent).  R is exact; R and the constant are rounded outward into [lo, hi] (at their precision).
+// MPFR's lnGamma would cost a setup on every run that grows steeply with the precision (about 40 s at 34,000 bits for
+// small arguments).  False if not applicable.  alpha, beta <= 2^16 keep |log2 mu_0| below 2^17, far inside the 2^24
+// cap, and nothing can overflow, so no range check is needed.
 static bool mu0_exact(const mpq_t alpha, const mpq_t beta, mpfr_t lo, mpfr_t hi) {
     const unsigned long LIM = 1UL << 16;
     unsigned long twice[2];                                          // 2 alpha + 2, 2 beta + 2: twice the Gamma arguments
