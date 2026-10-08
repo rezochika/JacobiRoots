@@ -24,9 +24,11 @@ foreach(var GMP_INCLUDE_DIR MPFR_INCLUDE_DIR GMP_LIBRARY MPFR_LIBRARY)
     endif()
 endforeach()
 
+find_package(Threads REQUIRED)   # -j: std::thread workers (a no-op on MinGW and glibc >= 2.34; -pthread on older glibc)
+
 add_executable(JacobiRoots main.cpp)
 target_include_directories(JacobiRoots PRIVATE ${MPFR_INCLUDE_DIR} ${GMP_INCLUDE_DIR})
-target_link_libraries(JacobiRoots PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY})   # mpfr before gmp
+target_link_libraries(JacobiRoots PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY} Threads::Threads)   # mpfr before gmp
 
 # Run the Python regression suite against this build, including multi-config output layouts.
 include(CTest)
