@@ -263,7 +263,7 @@ prompt's one scoped final review of this diff, preserving independent file
 ownership and sequential commits, instead of restarting the original task-by-task
 or broad review process. Cost if wrong: an integration defect is found at the
 final gate rather than an intermediate gate. This decision is separate from the
-28 original decisions preserved in Appendix B; no follow-up verdict is inferred.
+28 original decisions preserved in Appendix B.
 
 ### Windows checks
 
@@ -374,8 +374,21 @@ No new numerical dataset or optional Arb installation was added.
 
 FD-capacity behavior and Windows console fallback remain deferred. All scheduled
 follow-up verification above is complete. The original review verdict applies
-only to `16e13b0..b385d20`; the single scoped follow-up review follows this
-documentation commit, and no result of that review is claimed here.
+only to `16e13b0..b385d20`. The one fresh independent scoped follow-up review
+approved the exact range
+`b385d2057b67d29a83df0aebb8b818dca3788abc..a4c073a77b7ab6d1919aaa18cc41e7417e1d01ef`,
+with no actionable Critical, Important or Minor finding. Its completed report is
+`final-review.md`; the stated coverage and scope limits remain applicable.
+
+The local temporary directory contains the verified evidence archive
+`jr-parallel-roots-followup-audit-20261009-final.zip`: 97 entries, 619,081 bytes,
+SHA-256 `1fa32db07b7c29b5b21622e1328602336ab147e803cb0ff8bd4f0a4591505a51`.
+It preserves the exact reviewed patch and report, final independent review,
+raw logs/metadata, all 35 Linux evidence files, mutation sources/logs and
+executable fingerprints. Duplicate mutation binaries are not stored. The
+coordinating agent verified the manifest, CRCs and all payload bytes; the archive
+size and SHA-256 were independently rechecked for this record. The archive
+represents reviewed head `a4c073a`, before this documentation-only status commit.
 
 ## Appendix A: verification milestones and superseded measurements
 
