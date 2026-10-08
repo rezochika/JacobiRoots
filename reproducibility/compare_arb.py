@@ -4,12 +4,12 @@ Both sides deliver the same certified, correctly rounded product: every node to 
 Gauss-Jacobi weight to D significant digits, both rounded half away from zero.
 
 Route L (Legendre, a = b = 0)
-    JacobiRoots  '-n N -d D -w -q' (all roots) or '-n N -k K -d D -w -q' (one root), whole process.
+    JacobiRoots  '-n N -d D -w -j 1 -q' (all roots) or '-n N -k K -d D -w -j 1 -q' (one root), whole process.
     Arb          python-flint arb.legendre_p_root(n, k, weight=True) (Johansson-Mezzarobba) for the same indices,
                  starting at prec = ceil(D log2 10) + 30 bits; the indices whose node or weight ball does not decide
                  its rounding are recomputed at doubled precision until every ball decides.
 Route G (general rational a, b; all roots)
-    JacobiRoots  '-n N -a A -b B -d D -w -q', whole process.
+    JacobiRoots  '-n N -a A -b B -d D -w -j 1 -q', whole process.
     FLINT/Arb    (1) construction: P_n^(a,b) exactly (fmpq_poly, DLMF 18.9.1 recurrence), its primitive integer
                  polynomial p = P_n * lc(p) / k_n, with k_n = prod_{j=1..n} (n+a+b+j) / (2^n n!) checked against
                  the recurrence's leading coefficient;
@@ -40,7 +40,7 @@ Route G (general rational a, b; all roots)
                  D = 1) only if real_roots happens to return the exact dyadic ball (FLINT 3.6.0 does at 2176
                  bits, the 7th attempt); ball code has no rigorous tie test. No grid case has a tie.
 Route S (general rational a, b; ONE node and its weight, from scratch)
-    JacobiRoots  '-n N -a A -b B -k K -d D -w -q', whole process.
+    JacobiRoots  '-n N -a A -b B -k K -d D -w -j 1 -q', whole process.
     Arb          the strongest certified generic route we know for a single zero, written as Python user code on
                  python-flint, in the same environment as the independent checker and with its machinery
                  (arb_reference.py: DLMF ratio recurrence in ball arithmetic, Sturm counts, Newton, proofs, Szego
@@ -88,7 +88,7 @@ Timing (medians of R fresh processes; R = 5 if the first run took < 10 s, else 3
     on the base interpreter of a venv (the venv python.exe is a launcher that would add its own start-up and
     hide the child's CPU time and memory).
     Start-up baselines (context, never subtracted from the timings): a trivial JacobiRoots run
-    ('-n 2 -d 1 -w -q'), an empty worker interpreter and one with 'import flint'. A time below twice its side's
+    ('-n 2 -d 1 -w -j 1 -q'), an empty worker interpreter and one with 'import flint'. A time below twice its side's
     baseline is marked as start-up dominated, and the ratio 'JacobiRoots net of start-up vs Arb compute' =
     (JacobiRoots - its baseline) / Arb compute is given only where JacobiRoots is not start-up dominated.
     Before each timed run the parent waits until system-wide CPU busy over 1 s is below --load-threshold
@@ -96,8 +96,10 @@ Timing (medians of R fresh processes; R = 5 if the first run took < 10 s, else 3
     run that starts without reaching the threshold (after --load-max-wait) is kept in the JSON but replaced by
     another run (up to twice the repeats in all) and left out of the medians; if no run of a side reaches the
     threshold, that side's medians use all its runs and the case is flagged. The busy % during every run (which
-    includes the measured process itself) is reported per case. Both sides use one core: JacobiRoots (commit
-    5fb6e43) is single-threaded; the worker sets flint ctx.threads = 1. The process CPU time / wall ratio is
+    includes the measured process itself) is reported per case. Both sides use one core: every JacobiRoots
+    invocation explicitly requests -j 1 (including the startup baseline and already-serial -k cases); the worker
+    sets flint ctx.threads = 1. Select a build supporting -j with --exe; historical builds need their historical
+    comparison harness (see reproducibility/README.md). The process CPU time / wall ratio is
     reported only for runs of at least 0.5 s (Windows process CPU time has a 15.6 ms granularity).
 
 Correctness cross-check (mandatory, untimed): for every case JacobiRoots runs once WITHOUT -q and every printed
@@ -147,7 +149,7 @@ GUARD_BITS = 30
 MAX_ATTEMPTS = 9                 # precisions p0, 2 p0, ..., 256 p0
 REPEAT_SPLIT_S = 10.0            # default repeats: 5 if the first run took less than this, else 3
 CERTIFIED = ('COMPLETE_ENCLOSURE', 'ISOLATED_BY_BRUNS', 'ISOLATED_BY_STURM')
-JR_BASELINE_ARGS = ['-n', '2', '-d', '1', '-w', '-q']   # trivial run: JacobiRoots' process start-up and exit
+JR_BASELINE_ARGS = ['-n', '2', '-d', '1', '-w', '-j', '1', '-q']   # serial trivial run: process start-up and exit
 STARTUP_FACTOR = 2.0             # a time below this multiple of its side's start-up baseline is start-up dominated
 CPU_WALL_MIN_S = 0.5             # CPU/wall is reported only for runs at least this long (15.6 ms CPU-time ticks)
 TIMER_TOKEN = re.compile(r'^[A-Za-z_]+=[0-9.]+s$')      # 'newton=0.00s', 'certificate=12.03s' in the summary line
@@ -593,7 +595,7 @@ def jr_args(case, quiet):
         args += ['-a', case['a'], '-b', case['b']]
     if case['mode'] == 'k':
         args += ['-k', str(case['k'])]
-    args += ['-d', str(case['d']), '-w']
+    args += ['-d', str(case['d']), '-w', '-j', '1']
     return args + (['-q'] if quiet else [])
 
 
