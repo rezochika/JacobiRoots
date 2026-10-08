@@ -55,6 +55,9 @@
 // Exit status: 0 certified, 1 not certified, 2 invalid arguments, -w weights out of range (mu_0 or, in all-roots mode,
 // K' = 4^(n-1) K beyond 2^(+-2^24)), output error or out of memory.
 
+#if defined(_WIN32) && !defined(_WIN32_WINNT)
+#define _WIN32_WINNT 0x0A00              // expose the SDK's creation-time job-list attribute (Windows 10+)
+#endif
 #include <cstdarg>                      // before gmp.h/mpfr.h: declares mpfr_vasprintf
 #include <gmp.h>
 #include <mpfr.h>
@@ -1238,9 +1241,9 @@ static bool parse_rational(const char* str, mpq_t a) {
 // serial for -k, -j 1, one task, or cnt n T below PAR_MIN_WORK_* (threads, processes); the test-only environment
 // variable JACOBI_PARALLEL=serial|thread|process forces a backend and ignores the thresholds.
 enum ParMode { PAR_SERIAL, PAR_THREADS, PAR_PROCESSES };
-// cnt * n * T below which a run stays serial; measured -j 16 crossovers doubled and rounded to one significant digit.
-// (tests/benchmark_parallel.py --calibrate --runs 5, 2026-10-08, Ryzen 9 7950X: processes 105 ms -> 3e7;
-// threads 13 ms -> 7e5 suggested; retained 5e5 is within 2x, not the exact doubled crossover.)
+// cnt * n * T below which a run stays serial; -j 16 suggestions double the measured crossovers, rounded up.
+// (tests/benchmark_parallel.py --calibrate --runs 5, 2026-10-08, Ryzen 9 7950X, creation-time job assignment:
+// processes 160 ms -> 6e7, threads 15 ms -> 7e5 suggested; retained 3e7/5e5 are within 2x, not exact doubled crossovers.)
 static const double PAR_MIN_WORK_THREADS = 5e5, PAR_MIN_WORK_PROCESSES = 3e7;
 static const char* const PROTOCOL = "JACOBI 1";                                // the worker protocol's version
 static const char* g_argv0 = NULL;                                             // POSIX: the executable, if /proc fails
@@ -1507,7 +1510,7 @@ void Parallel::weights_region(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t
 // K worker processes: this executable with --worker, a pipe to its stdin and one from its stdout, stderr inherited.
 // Started one after the other (about 10 ms each); a worker inherits exactly its three standard handles (Windows:
 // PROC_THREAD_ATTRIBUTE_HANDLE_LIST; POSIX: the main process's pipe ends are FD_CLOEXEC) and dies with the main process
-// (Windows: a job object with KILL_ON_JOB_CLOSE; POSIX: see worker_main; neither under the test-only
+// (Windows 10+/Server 2016+: creation-time job assignment with KILL_ON_JOB_CLOSE; POSIX: see worker_main; neither under the test-only
 // JACOBI_PARALLEL_NO_JOB, workers_untied).  The pipes are raw OS handles, not FILE*
 // streams, so no CRT stream limit caps -j.  The main process writes every worker's batch, then reads every worker's
 // results, in the order the tasks were dealt out; a worker reads its whole batch before it computes, and writes all
@@ -1631,7 +1634,8 @@ struct ProcPool {
     }
     bool spawn(W& wi) {
         std::wstring exe = self_path(), cmd = L"\"" + exe + L"\" --worker";
-        SIZE_T size = 0; InitializeProcThreadAttributeList(NULL, 1, 0, &size);
+        DWORD attributes = job ? 2 : 1;
+        SIZE_T size = 0; InitializeProcThreadAttributeList(NULL, attributes, 0, &size);
         if (exe.empty() || size == 0) return false;
         std::vector<char> mem(size);          // finish throwing allocations before taking raw handles
         LPPROC_THREAD_ATTRIBUTE_LIST al = (LPPROC_THREAD_ATTRIBUTE_LIST)mem.data();
@@ -1644,8 +1648,9 @@ struct ProcPool {
         if (e != NULL && e != INVALID_HANDLE_VALUE)
             ok = ok && DuplicateHandle(GetCurrentProcess(), e, GetCurrentProcess(), &err, 0, TRUE, DUPLICATE_SAME_ACCESS);
         HANDLE inherit[3] = { in_r, out_w, err };            // the only handles the worker gets
-        bool listed = InitializeProcThreadAttributeList(al, 1, 0, &size);
+        bool listed = InitializeProcThreadAttributeList(al, attributes, 0, &size);
         ok = ok && listed && UpdateProcThreadAttribute(al, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, (err ? 3 : 2) * sizeof(HANDLE), NULL, NULL);
+        if (job) ok = ok && UpdateProcThreadAttribute(al, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof job, NULL, NULL);
         STARTUPINFOEXW si = {}; si.StartupInfo.cb = sizeof si; si.StartupInfo.dwFlags = STARTF_USESTDHANDLES; si.lpAttributeList = al;
         si.StartupInfo.hStdInput = in_r; si.StartupInfo.hStdOutput = out_w; si.StartupInfo.hStdError = err;
         PROCESS_INFORMATION pi = {};
@@ -1654,8 +1659,8 @@ struct ProcPool {
         if (listed) DeleteProcThreadAttributeList(al);
         CloseHandle(in_r); CloseHandle(out_w); if (err) CloseHandle(err);
         if (!ok) { CloseHandle(in_w); CloseHandle(out_r); return false; }
-        // A required tie must succeed while the child is suspended; never resume an uncontained worker.
-        if ((job && !AssignProcessToJobObject(job, pi.hProcess)) || ResumeThread(pi.hThread) == (DWORD)-1) {
+        // Creation already assigned the required job: parent death cannot strand a suspended child before assignment.
+        if (ResumeThread(pi.hThread) == (DWORD)-1) {
             TerminateProcess(pi.hProcess, 1); WaitForSingleObject(pi.hProcess, INFINITE);
             CloseHandle(pi.hThread); CloseHandle(pi.hProcess); CloseHandle(in_w); CloseHandle(out_r);
             return false;
