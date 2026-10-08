@@ -399,7 +399,7 @@ The ratio divides JacobiRoots' `-w` time by Arb's time with weights. It sets a w
 **Reproduction.** One row, here $n=1000$, $d=100$:
 
 ```
-JacobiRoots -n 1000 -d 100 -w -q
+JacobiRoots -n 1000 -d 100 -w -q -j 1
 python -c "import flint, time; flint.ctx.prec = 363; t = time.perf_counter(); [flint.arb.legendre_p_root(1000, k, weight=True) for k in range(500)]; print(time.perf_counter() - t)"
 ```
 

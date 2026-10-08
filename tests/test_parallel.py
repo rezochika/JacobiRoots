@@ -18,7 +18,7 @@ import threading
 import time
 import unittest
 
-from tests.harness import exe, run
+from tests.harness import exe, normalize, run
 from tests.make_golden import CASES, UNPROVEN_INDEX_CASES, WEIGHT_CASES, GOLDEN, record
 
 # (name, arguments, with the -o file): the spec's varied set, on top of every golden command
@@ -110,18 +110,30 @@ class Determinism(unittest.TestCase):
     def test_default_j_above_the_threshold_is_the_serial_output(self):
         # no override: these runs are well above both PAR_MIN_WORK_* constants (cnt n T = 3.6e8 and 1.9e8 against 3e7 and
         # 5e5), so the default -j takes the backend the build allows; the output must equal -j 1 (the goldens pin -j 1).
-        # On a build without a thread-safe MPFR the backend is processes, which a worker failure at task 0 proves; with
-        # one the backend is threads, and the same failure request changes nothing (no worker process exists)
+        # Probe the executable's default with a forced process backend: the failure hook distinguishes a request for
+        # multiple workers from -j 1 (one hardware thread, or hardware_concurrency unknown).  Explicit -j 2 separately
+        # proves backend selection above the threshold even on a machine whose default stays serial.
+        rc, so, se = run('-n', '4', '-q', env={**PROCESS, 'JACOBI_WORKER_FAIL_AT': '0'})
+        self.assertIn(rc, (0, 2))
+        default_parallel = rc == 2
+        if default_parallel:
+            self.assertEqual((so, se), ('', 'parallel worker failed\n'))
+        else:
+            self.assertEqual(se, '')
+            self.assertIn('roots=2 ', so)
+            self.assertIn('COMPLETE_ENCLOSURE', so)
         for name, args, with_file in [('general_n1000_d100', ['-n', '1000', '-a', '1/2', '-b', '-1/3', '-d', '100'], False),
                                       ('legendre_n1000_d100_w', ['-n', '1000', '-d', '100', '-w'], True)]:
             with self.subTest(case=name):
                 serial = record('parallel', args + ['-j', '1'], with_file)
                 self.assertEqual(record('parallel', args, with_file), serial)
-                rc, so, se = run(*args, '-q', env={'JACOBI_WORKER_FAIL_AT': '0'})
-                if thread_safe():
-                    self.assertEqual((rc, se), (0, ''))
-                else:
-                    self.assertEqual((rc, so, se), (2, '', 'parallel worker failed\n'))
+                for jobs in ((), ('-j', '2')):
+                    with self.subTest(j=jobs):
+                        rc, so, se = run(*args, *jobs, '-q', env={'JACOBI_WORKER_FAIL_AT': '0'})
+                        if thread_safe() or (not jobs and not default_parallel):
+                            self.assertEqual((rc, se), (0, ''))
+                        else:
+                            self.assertEqual((rc, so, se), (2, '', 'parallel worker failed\n'))
 
     def test_default_j_below_the_threshold_is_serial(self):
         # a small run (cnt n T = 6.6e3) stays serial at the default -j: a worker failure request changes nothing
@@ -255,6 +267,29 @@ class ProcessLifetime(unittest.TestCase):
                 err = proc.stderr.read()
             results.append((proc.returncode, err))
         self.assertEqual(results[0], results[1])
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX file descriptors; Windows broken-pipe behavior is tested separately')
+    def test_initially_closed_standard_descriptors_preserve_serial_behavior(self):
+        # Close the actual descriptor before exec, rather than the reader of an open stdout pipe.  A missing stdout
+        # must remain an output error; a missing stdin or stderr must not prevent a valid all-roots computation.
+        args = ['-n', '100', '-d', '30']
+        rc, baseline, err = run(*args, '-j', '1', env={'JACOBI_PARALLEL': 'serial'})
+        self.assertEqual((rc, err), (0, ''))
+        self.assertIn('root[0] = ', baseline)
+        self.assertIn('roots=50 ', baseline)
+        self.assertIn('COMPLETE_ENCLOSURE', baseline)
+        for closed in ((0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)):
+            for j in ('1', '2'):
+                def close_descriptors():
+                    for fd in closed:
+                        os.close(fd)
+                with self.subTest(closed=closed, j=j):
+                    proc = subprocess.run([exe(), *args, '-j', j], stdin=subprocess.DEVNULL,
+                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, preexec_fn=close_descriptors,
+                                          env={**os.environ, **PROCESS}, timeout=120)
+                    result = (proc.returncode, normalize(proc.stdout.decode()), proc.stderr.decode())
+                    expected = (2, '', '' if 2 in closed else 'error writing standard output\n') if 1 in closed else (0, normalize(baseline), '')
+                    self.assertEqual(result, expected)
 
 
 if __name__ == '__main__':

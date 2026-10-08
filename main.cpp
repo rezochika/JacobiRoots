@@ -36,7 +36,7 @@
 // if it stays undecided.  No weights unless the indices are proven.  With alpha = beta and odd n, all-roots mode also
 // prints the exact zero 0, as root[n/2], and its weight once completeness is proven.
 //
-// Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
+// Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -pthread -o JacobiRoots main.cpp -lmpfr -lgmp
 //         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
 //         unless linked with -static-libgcc -static-libstdc++ next to a copy of libwinpthread-1.dll, as the
 //         CMake build does)
@@ -1563,6 +1563,7 @@ struct ProcPool {
 #else
     void (*old_sigpipe)(int) = SIG_DFL;
     bool sigpipe_saved = false;
+    bool filled_standard[3] = {};           // only /dev/null descriptors created by this pool
 #endif
     ProcPool(size_t K, const std::string& header) {
         w.resize(K);                         // no allocation after spawn to transfer ownership into the pool
@@ -1576,8 +1577,11 @@ struct ProcPool {
         }
 #else
         for (int fd = 0; fd < 3; fd++) if (fcntl(fd, F_GETFD) < 0) {
-            if (errno != EBADF || open("/dev/null", O_RDWR) != fd) startup_fail();
-        }                                    // fill closed standard descriptors: pipe ends stay above 2
+            if (errno != EBADF) startup_fail();
+            int filler = open("/dev/null", O_RDWR);
+            if (filler != fd) { if (filler >= 0) ::close(filler); startup_fail(); }
+            filled_standard[fd] = true;
+        }                                    // temporarily fill closed standard descriptors: pipe ends stay above 2
         struct rlimit rl;                                      // two descriptors per worker: raise the soft limit if it allows
         if (getrlimit(RLIMIT_NOFILE, &rl) == 0 && rl.rlim_cur < 2 * K + 16) { rl.rlim_cur = std::min<rlim_t>(rl.rlim_max, 2 * K + 16); setrlimit(RLIMIT_NOFILE, &rl); }
         old_sigpipe = signal(SIGPIPE, SIG_IGN);                // a dead worker: EPIPE on the write, not a signal (restored at the end)
@@ -1600,6 +1604,8 @@ struct ProcPool {
 #else
         if (sigpipe_saved) signal(SIGPIPE, old_sigpipe);
         sigpipe_saved = false;
+        for (int fd = 0; fd < 3; fd++) if (filled_standard[fd]) { ::close(fd); filled_standard[fd] = false; }
+                                             // restore missing stdio before output, or during constructor rollback
 #endif
     }
     [[noreturn]] void startup_fail() { cleanup(true); errorf("cannot start a worker process\n"); exit(2); }
