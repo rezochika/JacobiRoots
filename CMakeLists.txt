@@ -51,13 +51,20 @@ target_link_libraries(JacobiRoots PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY} Threads
 # Run the Python regression suite against this build, including multi-config output layouts.
 include(CTest)
 if(BUILD_TESTING)
+    # Private behavior fixtures: the parallel probe includes the real source with entrypoints renamed; the hardware
+    # probe is independent and asks the same C++ runtime. Neither changes the production CLI or its diagnostics.
+    add_executable(jacobi_parallel_probe tests/parallel_probe.cpp)
+    target_include_directories(jacobi_parallel_probe PRIVATE ${MPFR_INCLUDE_DIR} ${GMP_INCLUDE_DIR})
+    target_link_libraries(jacobi_parallel_probe PRIVATE ${MPFR_LIBRARY} ${GMP_LIBRARY} Threads::Threads)
+    add_executable(jacobi_hardware_probe tests/hardware_concurrency.cpp)
+    target_link_libraries(jacobi_hardware_probe PRIVATE Threads::Threads)
     find_package(Python3 3.9 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
         add_test(NAME jacobi_regression
             COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests -t . -v)
         set_tests_properties(jacobi_regression PROPERTIES
             WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-            ENVIRONMENT "JACOBI_EXE=$<TARGET_FILE:JacobiRoots>"
+            ENVIRONMENT "JACOBI_EXE=$<TARGET_FILE:JacobiRoots>;JACOBI_PARALLEL_PROBE=$<TARGET_FILE:jacobi_parallel_probe>;JACOBI_HARDWARE_PROBE=$<TARGET_FILE:jacobi_hardware_probe>"
             TIMEOUT 1200)
     else()
         message(STATUS "Python 3.9+ not found: regression tests are unavailable (set Python3_EXECUTABLE to enable them)")
@@ -71,6 +78,11 @@ endif()
 if(MINGW)
     target_compile_options(JacobiRoots PRIVATE -municode)
     target_link_options(JacobiRoots PRIVATE -municode -static-libgcc -static-libstdc++)
+    if(BUILD_TESTING)
+        foreach(probe jacobi_parallel_probe jacobi_hardware_probe)
+            target_link_options(${probe} PRIVATE -static-libgcc -static-libstdc++)
+        endforeach()
+    endif()
     set(WINPTHREAD_DLL "${COMPILER_BIN_DIR}/libwinpthread-1.dll")
     if(EXISTS "${WINPTHREAD_DLL}")
         # the exe's directory as CMake chooses it (a generator expression for multi-config generators)
@@ -116,6 +128,13 @@ if(MINGW)
         target_sources(JacobiRoots PRIVATE "${EXE_DIR}/libwinpthread-1.dll")   # generated with the target
         add_custom_command(TARGET JacobiRoots POST_BUILD                        # other output layouts: next to the exe
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WINPTHREAD_DLL}" "$<TARGET_FILE_DIR:JacobiRoots>")
+        if(BUILD_TESTING)
+            foreach(probe jacobi_parallel_probe jacobi_hardware_probe)
+                target_sources(${probe} PRIVATE "${EXE_DIR}/libwinpthread-1.dll")
+                add_custom_command(TARGET ${probe} POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${WINPTHREAD_DLL}" "$<TARGET_FILE_DIR:${probe}>")
+            endforeach()
+        endif()
     else()
         message(WARNING "libwinpthread-1.dll not found next to ${CMAKE_CXX_COMPILER}; "
                         "JacobiRoots.exe may need the compiler's bin directory on PATH to run.")

@@ -9,11 +9,17 @@ JACOBI_PARALLEL_CONCURRENCY=<c> runs c of them at once: an oversubscribed machin
 hides (the thread stress run of docs/verification.md uses 20 and 4).  JACOBI_PARALLEL_MAX_J=1 adds the 1024-worker case
 to test_max_j_starts_1024_workers (about 1,025 processes and 5 GB for 6 s); JACOBI_PARALLEL_NO_JOB=1, set by one lifetime
 test, leaves the workers untied from the main process's lifetime.
+
+BUILD_TESTING also builds two private probes: one executes this source's real threads/CLI and isolates Linux parent
+death, the other independently asks the same C++ runtime for hardware_concurrency. CTest supplies their exact paths;
+direct unittest uses helpers beside JACOBI_EXE (or JACOBI_PARALLEL_PROBE/JACOBI_HARDWARE_PROBE).
 """
 import concurrent.futures
 import functools
 import os
+import pathlib
 import subprocess
+import sys
 import threading
 import time
 import unittest
@@ -38,6 +44,8 @@ VARIED = [
     ('weights_ladder', ['-n', '3', '-a', '82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000',
                         '-b', '0', '-d', '3', '-w'], True),
     ('weights_endpoint_step', ['-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w'], False),
+    ('weights_beta_endpoint_edge', ['-n', '9', '-a', '1/2', '-b', '-0.' + '9' * 56, '-d', '40', '-w'], True),
+    ('weights_symmetric_refinement_steps', ['-n', '319', '-a', '-0.99999999', '-d', '16', '-w'], True),
     ('weights_fixed_B_general', ['-n', '50', '-a', '1/2', '-b', '-1/3', '-d', '30', '-B', '140', '-w'], False),
 ]
 DETERMINISM = ([(name, args, name == 'legendre_n10_d30') for name, args in CASES]
@@ -60,6 +68,11 @@ VARIED_EXPECTATIONS = {
     'weights_deficit_tier': (0, 'n=100 a=-999999/1000000 b=0 digits=40', 'weight[0] = 9.999918283768763752697445851703997506883e+05'),
     'weights_ladder': (0, 'n=3 a=82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000 b=0 digits=3', 'weight[0] = 4.01e-01'),
     'weights_endpoint_step': (0, 'digits=10 bits=3590 B=3654 roots=3', 'weight[0] = 1.000000000e+700'),
+    # n=9 has independently known precision/step bounds; n=319 was captured from the untouched b385d205 binary.
+    'weights_beta_endpoint_edge': (0, 'digits=40 bits=429 B=493 roots=9 max_newton_steps=5',
+                                   'weight[8] = 1.414213562373095048801688724209698078570e+56'),
+    'weights_symmetric_refinement_steps': (0, 'digits=16 bits=168 B=232 roots=160 max_newton_steps=4',
+                                          'weight[0] = 4.999999510231381e+07'),
     'weights_fixed_B_general': (0, 'n=50 a=1/2 b=-1/3 digits=30', 'weight[0] = 1.34384968744291151554650505947e-04'),
 }
 PROCESS = {'JACOBI_PARALLEL': 'process'}
@@ -67,6 +80,26 @@ THREAD = {'JACOBI_PARALLEL': 'thread'}
 NOT_THREAD_SAFE = 'JACOBI_PARALLEL=thread: the linked MPFR is not thread-safe'
 REPS = int(os.environ.get('JACOBI_PARALLEL_REPS', '1'))
 CONCURRENCY = int(os.environ.get('JACOBI_PARALLEL_CONCURRENCY', '1'))
+
+
+def fixture(name, variable):
+    """CTest supplies exact paths; direct unittest runs use helpers beside the selected executable."""
+    suffix = '.exe' if os.name == 'nt' else ''
+    path = pathlib.Path(os.environ.get(variable, str(pathlib.Path(exe()).with_name(name + suffix))))
+    if not path.is_file():
+        raise AssertionError('%s not found: build with BUILD_TESTING=ON or set %s' % (path, variable))
+    return str(path.resolve())
+
+
+@functools.lru_cache(maxsize=None)
+def default_jobs():
+    """An independent executable asks the same C++ runtime, without including JacobiRoots' default expression."""
+    result = subprocess.run([fixture('jacobi_hardware_probe', 'JACOBI_HARDWARE_PROBE')], capture_output=True,
+                            text=True, timeout=10, check=True)
+    assert result.stderr == '', result.stderr
+    hardware = int(result.stdout.strip())
+    assert hardware >= 0, hardware
+    return min(max(1, hardware), 1024)
 
 
 @functools.lru_cache(maxsize=None)
@@ -81,18 +114,20 @@ def thread_safe():
 
 
 class Determinism(unittest.TestCase):
-    def check(self, env):
+    def check(self, env, cases=DETERMINISM):
         """Every case at -j 2, 3 and 16 under env (REPS times, CONCURRENCY runs at once) equals its -j 1 record."""
-        reference = {name: record('parallel', args + ['-j', '1'], with_file, env=env) for name, args, with_file in DETERMINISM}
-        for name in GOLDEN_NAMES:
+        reference = {name: record('parallel', args + ['-j', '1'], with_file, env=env) for name, args, with_file in cases}
+        for name in GOLDEN_NAMES & reference.keys():
             with self.subTest(reference=name):
                 self.assertEqual(reference[name], (GOLDEN / (name + '.txt')).read_text(encoding='utf-8'))
         for name, expected in VARIED_EXPECTATIONS.items():
+            if name not in reference:
+                continue
             with self.subTest(reference=name):
                 self.assertTrue(reference[name].startswith('rc=%d\n' % expected[0]), reference[name][:300])
                 self.assertIn(expected[1], reference[name])
                 self.assertIn(expected[2], reference[name])
-        runs = [(name, args, with_file, j, rep) for rep in range(REPS) for name, args, with_file in DETERMINISM for j in (2, 3, 16)]
+        runs = [(name, args, with_file, j, rep) for rep in range(REPS) for name, args, with_file in cases for j in (2, 3, 16)]
         with concurrent.futures.ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
             texts = list(pool.map(lambda r: record('parallel', r[1] + ['-j', str(r[3])], r[2], env=env), runs))
         for (name, _, _, j, rep), text in zip(runs, texts):
@@ -107,15 +142,21 @@ class Determinism(unittest.TestCase):
             self.skipTest('the executable is linked with an MPFR that is not thread-safe (set JACOBI_EXE to cmake-build-ts)')
         self.check(THREAD)
 
+    def test_weight_refinement_edges_are_anchored(self):
+        cases = [case for case in VARIED if case[0] in ('weights_beta_endpoint_edge', 'weights_symmetric_refinement_steps')]
+        for env in ([PROCESS, THREAD] if thread_safe() else [PROCESS]):
+            with self.subTest(backend=env):
+                self.check(env, cases)
+
     def test_default_j_above_the_threshold_is_the_serial_output(self):
         # no override: these runs are well above both PAR_MIN_WORK_* constants (cnt n T = 3.6e8 and 1.9e8 against 3e7 and
         # 5e5), so the default -j takes the backend the build allows; the output must equal -j 1 (the goldens pin -j 1).
-        # Probe the executable's default with a forced process backend: the failure hook distinguishes a request for
-        # multiple workers from -j 1 (one hardware thread, or hardware_concurrency unknown).  Explicit -j 2 separately
+        # The independent same-runtime probe sets the expectation for the default. The process failure hook checks
+        # the executable against that expectation, including hardware_concurrency 0 or 1. Explicit -j 2 separately
         # proves backend selection above the threshold even on a machine whose default stays serial.
         rc, so, se = run('-n', '4', '-q', env={**PROCESS, 'JACOBI_WORKER_FAIL_AT': '0'})
-        self.assertIn(rc, (0, 2))
-        default_parallel = rc == 2
+        default_parallel = default_jobs() > 1
+        self.assertEqual(rc, 2 if default_parallel else 0)
         if default_parallel:
             self.assertEqual((so, se), ('', 'parallel worker failed\n'))
         else:
@@ -139,6 +180,60 @@ class Determinism(unittest.TestCase):
         # a small run (cnt n T = 6.6e3) stays serial at the default -j: a worker failure request changes nothing
         expected = (GOLDEN / 'legendre_n10_d30.txt').read_text(encoding='utf-8')
         self.assertEqual(record('legendre_n10_d30', ['-n', '10', '-d', '30'], True, env={'JACOBI_WORKER_FAIL_AT': '0'}), expected)
+
+
+class Engagement(unittest.TestCase):
+    """Observe real worker threads and an independent default, rather than inferring them from equal numerics."""
+
+    def probe(self, *args, env=None):
+        return subprocess.run([fixture('jacobi_parallel_probe', 'JACOBI_PARALLEL_PROBE'), *args], capture_output=True,
+                              text=True, encoding='utf-8', timeout=30, env={**os.environ, **(env or {})})
+
+    def test_run_threads_has_concurrent_distinct_workers(self):
+        if not thread_safe():
+            self.skipTest('run_threads needs thread-safe MPFR, including its per-thread cache cleanup')
+        result = self.probe('--rendezvous')
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, 'concurrent_workers=3\n', ''))
+
+    def check_cli_threads(self, args, env, parallel):
+        result = self.probe('--cli', *args, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stderr.splitlines()
+        self.assertEqual(len(lines), 1, result.stderr)
+        self.assertTrue(lines[0].startswith('observed_worker_threads='), result.stderr)
+        workers = int(lines[0].partition('=')[2])
+        if parallel:
+            self.assertGreaterEqual(workers, 2, 'the actual CLI did not execute worker threads')
+        else:
+            self.assertEqual(workers, 0)
+        self.assertIn('COMPLETE_ENCLOSURE', result.stdout)
+        rc, stdout, stderr = run(*args, env=env)
+        self.assertEqual((result.returncode, normalize(result.stdout), '\n'.join(lines[:-1])),
+                         (rc, normalize(stdout), stderr))
+
+    def test_automatic_tls_selection_executes_threads(self):
+        if not thread_safe():
+            self.skipTest('automatic threads require an MPFR build with TLS')
+        # Far above the thread threshold. This observes engagement, not elapsed time or speedup.
+        args = ['-n', '128', '-d', '30', '-q']
+        self.check_cli_threads(args + ['-j', '1'], {'JACOBI_PARALLEL': ''}, False)
+        self.check_cli_threads(args + ['-j', '2'], {'JACOBI_PARALLEL': ''}, True)
+        self.check_cli_threads(args, {'JACOBI_PARALLEL': ''}, default_jobs() > 1)
+
+    def test_forced_thread_cli_executes_threads(self):
+        if not thread_safe():
+            self.skipTest('forced threads require an MPFR build with TLS')
+        # Below both thresholds: the forced CLI backend must still execute its workers.
+        self.check_cli_threads(['-n', '4', '-d', '10', '-j', '2', '-q'], THREAD, True)
+
+    def test_default_jobs_matches_independent_runtime_probe(self):
+        result = run('-n', '4', '-q', env={**PROCESS, 'JACOBI_WORKER_FAIL_AT': '0'})
+        if default_jobs() > 1:
+            self.assertEqual(result, (2, '', 'parallel worker failed\n'))
+        else:
+            self.assertEqual((result[0], result[2]), (0, ''))
+            self.assertIn('roots=2 ', result[1])
+            self.assertIn('COMPLETE_ENCLOSURE', result[1])
 
 
 class Failures(unittest.TestCase):
@@ -203,6 +298,17 @@ class Failures(unittest.TestCase):
 
 class ProcessLifetime(unittest.TestCase):
     """The worker processes are tied to the main process and hold nothing of its parent's but stderr."""
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'PR_SET_PDEATHSIG and child subreaping are Linux-specific')
+    def test_stopped_worker_dies_by_pdeathsig_when_parent_is_killed(self):
+        # The fixture first gets a real worker response, then the spawning parent confirms SIGSTOP with waitpid.
+        # No task can run a parent check; the supervisor retains stdin. Killing the parent must kill the stopped
+        # worker with SIGKILL and close its output. A subreaper owns and reaps both processes, also on failures.
+        result = subprocess.run([fixture('jacobi_parallel_probe', 'JACOBI_PARALLEL_PROBE'), '--pdeathsig', exe()],
+                                capture_output=True, text=True, timeout=20,
+                                env={**os.environ, 'JACOBI_PARALLEL_NO_JOB': '', 'JACOBI_WORKER_FAIL_AT': ''})
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (0, 'worker_ready=1 stopped=1 signal=9 eof=1 reaped=2\n', ''))
 
     def test_killed_main_process_takes_its_workers_along(self):
         # a run whose first batch (the candidates of n = 3000 at 3354 bits) keeps every worker busy for many seconds is
