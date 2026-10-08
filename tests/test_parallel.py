@@ -157,7 +157,7 @@ class Failures(unittest.TestCase):
         for n, j in cases:
             with self.subTest(j=j):
                 args = ['-n', n, '-d', '10', '-q']
-                expected = record('parallel', args, False)
+                expected = record('parallel', args + ['-j', '1'], False, env=PROCESS)
                 self.assertTrue(expected.startswith('rc=0\n'), expected)
                 self.assertIn('n=%s ' % n, expected)
                 self.assertIn('roots=%s ' % str(int(n) // 2), expected)
