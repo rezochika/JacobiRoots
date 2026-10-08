@@ -21,7 +21,7 @@ class ExecutableDiscovery(unittest.TestCase):
 
     def test_explicit_executable_takes_precedence(self):
         with patch.dict('os.environ', {'JACOBI_EXE': 'chosen-binary'}):
-            self.assertEqual(harness.exe(), 'chosen-binary')
+            self.assertEqual(harness.exe(), str(pathlib.Path('chosen-binary').resolve()))   # made absolute
 
     def test_wrong_order_limit_is_not_normalized(self):
         diagnostic = "-n expects an integer in [2, 123], got '1'\n"

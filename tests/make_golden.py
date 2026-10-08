@@ -48,13 +48,13 @@ WEIGHT_CASES = [
 ]
 
 
-def record(name, args, with_file=None):
-    """The normalized record of one run; with_file adds the -o file (default: only for legendre_n10_d30)."""
+def record(name, args, with_file=None, env=None):
+    """The normalized record of one run; with_file adds the -o file (default: only for legendre_n10_d30); env as in run()."""
     if with_file is None:
         with_file = name == 'legendre_n10_d30'
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / 'roots.txt'
-        rc, so, se = run(*args, '-o', str(out)) if with_file else run(*args)
+        rc, so, se = run(*args, '-o', str(out), env=env) if with_file else run(*args, env=env)
         text = 'rc=%d\n--- stdout ---\n%s--- stderr ---\n%s' % (rc, normalize(so), normalize(se))
         if out.exists():
             text += '--- file ---\n' + out.read_text(encoding='utf-8')

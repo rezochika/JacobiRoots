@@ -1,0 +1,227 @@
+"""Parallel all-roots computation (-j): the same bytes for every worker count and backend, and the failure paths.
+
+The test-only variable JACOBI_PARALLEL=serial|thread|process forces a backend and ignores the size threshold (see
+docs/verification.md).  The thread backend needs an MPFR built thread-safe: with CLion's bundled MPFR those tests are
+skipped; JACOBI_EXE=cmake-build-ts/JacobiRoots.exe selects the thread-safe build.  Every determinism case is run at
+-j 1 (serial by definition) and at -j 2, 3 and 16 under the forced backend; stdout (timings normalized), stderr, the
+exit code and the -o file must be identical.  JACOBI_PARALLEL_REPS=<r> repeats the forced-backend runs r times and
+JACOBI_PARALLEL_CONCURRENCY=<c> runs c of them at once: an oversubscribed machine shows the data races that an idle one
+hides (the thread stress run of docs/verification.md uses 20 and 4).  JACOBI_PARALLEL_MAX_J=1 adds the 1024-worker case
+to test_max_j_starts_1024_workers (about 1,025 processes and 5 GB for 6 s); JACOBI_PARALLEL_NO_JOB=1, set by one lifetime
+test, leaves the workers untied from the main process's lifetime.
+"""
+import concurrent.futures
+import functools
+import os
+import subprocess
+import threading
+import time
+import unittest
+
+from tests.harness import exe, run
+from tests.make_golden import CASES, UNPROVEN_INDEX_CASES, WEIGHT_CASES, GOLDEN, record
+
+# (name, arguments, with the -o file): the spec's varied set, on top of every golden command
+VARIED = [
+    ('general_odd_n', ['-n', '7', '-a', '1/2', '-b', '-1/3', '-d', '40'], True),
+    ('general_even_n', ['-n', '8', '-a', '1/2', '-b', '-1/3', '-d', '40'], False),
+    ('alpha_near_minus_one', ['-n', '40', '-a', '-999/1000', '-b', '-1/2', '-d', '30'], False),
+    ('large_alpha', ['-n', '30', '-a', '200', '-b', '3', '-d', '20'], True),
+    ('symmetric_many', ['-n', '120', '-a', '3/2', '-d', '50'], False),
+    # P_2 with the exact zero 1/20 (tests.verify_adversarial.tie_parameters(1)): a rounding tie at d = 1 in all-roots
+    # mode with two tasks (alpha != beta); root[0] prints 0.1
+    ('tie_general_d1', ['-n', '2', '-a', '13/14', '-b', '-35/38', '-d', '1'], False),
+    ('fixed_B_uncertified_general', ['-n', '20', '-a', '1', '-b', '2', '-d', '50', '-B', '20'], False),
+    ('fixed_B_not_proven', ['-n', '13', '-a', '-1/2', '-d', '5', '-B', '1', '-w'], False),
+    ('weights_middle_node', ['-n', '9', '-a', '3/2', '-d', '12', '-w'], True),
+    ('weights_deficit_tier', ['-n', '100', '-a', '-999999/1000000', '-b', '0', '-d', '40', '-w'], False),
+    ('weights_ladder', ['-n', '3', '-a', '82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000',
+                        '-b', '0', '-d', '3', '-w'], True),
+    ('weights_endpoint_step', ['-n', '3', '-a', '-0.' + '9' * 700, '-b', '0', '-d', '10', '-w'], False),
+    ('weights_fixed_B_general', ['-n', '50', '-a', '1/2', '-b', '-1/3', '-d', '30', '-B', '140', '-w'], False),
+]
+DETERMINISM = ([(name, args, name == 'legendre_n10_d30') for name, args in CASES]
+               + [(name, args, False) for name, args in UNPROVEN_INDEX_CASES]
+               + [(name, args, with_file) for name, args, with_file in WEIGHT_CASES]
+               + VARIED)
+PROCESS = {'JACOBI_PARALLEL': 'process'}
+THREAD = {'JACOBI_PARALLEL': 'thread'}
+NOT_THREAD_SAFE = 'JACOBI_PARALLEL=thread: the linked MPFR is not thread-safe'
+REPS = int(os.environ.get('JACOBI_PARALLEL_REPS', '1'))
+CONCURRENCY = int(os.environ.get('JACOBI_PARALLEL_CONCURRENCY', '1'))
+
+
+@functools.lru_cache(maxsize=None)
+def thread_safe():
+    """Does the executable's MPFR allow the thread backend?  (The forced-thread run checks mpfr_buildopt_tls_p().)"""
+    rc, _, se = run('-n', '4', '-j', '2', env=THREAD)
+    if rc == 2:
+        assert NOT_THREAD_SAFE in se, se
+        return False
+    assert rc == 0, se
+    return True
+
+
+class Determinism(unittest.TestCase):
+    def check(self, env):
+        """Every case at -j 2, 3 and 16 under env (REPS times, CONCURRENCY runs at once) equals its -j 1 record."""
+        reference = {name: record('parallel', args + ['-j', '1'], with_file, env=env) for name, args, with_file in DETERMINISM}
+        runs = [(name, args, with_file, j, rep) for rep in range(REPS) for name, args, with_file in DETERMINISM for j in (2, 3, 16)]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
+            texts = list(pool.map(lambda r: record('parallel', r[1] + ['-j', str(r[3])], r[2], env=env), runs))
+        for (name, _, _, j, rep), text in zip(runs, texts):
+            with self.subTest(case=name, j=j, rep=rep):
+                self.assertEqual(text, reference[name])
+
+    def test_process_backend(self):
+        self.check(PROCESS)
+
+    def test_thread_backend(self):
+        if not thread_safe():
+            self.skipTest('the executable is linked with an MPFR that is not thread-safe (set JACOBI_EXE to cmake-build-ts)')
+        self.check(THREAD)
+
+    def test_default_j_above_the_threshold_is_the_serial_output(self):
+        # no override: these runs are well above both PAR_MIN_WORK_* constants (cnt n T = 3.6e8 and 1.9e8 against 3e7 and
+        # 5e5), so the default -j takes the backend the build allows; the output must equal -j 1 (the goldens pin -j 1).
+        # On a build without a thread-safe MPFR the backend is processes, which a worker failure at task 0 proves; with
+        # one the backend is threads, and the same failure request changes nothing (no worker process exists)
+        for name, args, with_file in [('general_n1000_d100', ['-n', '1000', '-a', '1/2', '-b', '-1/3', '-d', '100'], False),
+                                      ('legendre_n1000_d100_w', ['-n', '1000', '-d', '100', '-w'], True)]:
+            with self.subTest(case=name):
+                serial = record('parallel', args + ['-j', '1'], with_file)
+                self.assertEqual(record('parallel', args, with_file), serial)
+                rc, so, se = run(*args, '-q', env={'JACOBI_WORKER_FAIL_AT': '0'})
+                if thread_safe():
+                    self.assertEqual((rc, se), (0, ''))
+                else:
+                    self.assertEqual((rc, so, se), (2, '', 'parallel worker failed\n'))
+
+    def test_default_j_below_the_threshold_is_serial(self):
+        # a small run (cnt n T = 6.6e3) stays serial at the default -j: a worker failure request changes nothing
+        expected = (GOLDEN / 'legendre_n10_d30.txt').read_text(encoding='utf-8')
+        self.assertEqual(record('legendre_n10_d30', ['-n', '10', '-d', '30'], True, env={'JACOBI_WORKER_FAIL_AT': '0'}), expected)
+
+
+class Failures(unittest.TestCase):
+    def test_worker_failure_exits_2(self):
+        # the worker exits 3 at task 0 (the first candidate) and at task 7 (inside the weight pass of n = 6: ids 0-2
+        # candidates, 3-5 certificates, 6-8 weights); the main process reports it and exits 2
+        for fail_at, args in [('0', ['-n', '6', '-d', '10', '-j', '2']), ('7', ['-n', '6', '-d', '10', '-w', '-j', '2'])]:
+            with self.subTest(fail_at=fail_at):
+                rc, so, se = run(*args, env={**PROCESS, 'JACOBI_WORKER_FAIL_AT': fail_at})
+                self.assertEqual((rc, so, se), (2, '', 'parallel worker failed\n'))
+
+    def test_invalid_j(self):
+        for bad in ('0', '1025', 'x', ''):
+            with self.subTest(j=bad):
+                rc, so, se = run('-n', '6', '-j', bad)
+                self.assertEqual((rc, so, se), (2, '', "-j expects an integer in [1, 1024], got '%s'\n" % bad))
+        rc, _, se = run('-n', '6', '-j')
+        self.assertEqual(rc, 2)
+        self.assertIn('usage:', se)
+
+    def test_max_j_starts_1024_workers(self):
+        # worker counts beyond the 254 that the first revision's FILE* pipes allowed (the CRT's 512 streams), one task
+        # per worker (alpha = beta: n/2 positive zeros), the same output as -j 1.  Always: 300 workers (301 processes
+        # and about 1.5 GB of working set for 2 s on the 2026-10-07 machine); with JACOBI_PARALLEL_MAX_J=1 (Task 7's
+        # final verification sets it) also the documented maximum, 1024 workers with 1024 tasks (1,025 processes and
+        # about 5 GB for the 6 s of start-up)
+        cases = [('600', '300')] + ([('2048', '1024')] if os.environ.get('JACOBI_PARALLEL_MAX_J') == '1' else [])
+        for n, j in cases:
+            with self.subTest(j=j):
+                args = ['-n', n, '-d', '10', '-q']
+                self.assertEqual(record('parallel', args + ['-j', j], False, env=PROCESS), record('parallel', args + ['-j', '1'], False))
+
+    def test_j_with_k_is_accepted_and_serial(self):
+        expected = (GOLDEN / 'a5_n12_d30_k4.txt').read_text(encoding='utf-8')
+        for env in (None, PROCESS):
+            with self.subTest(env=env):
+                self.assertEqual(record('a5_n12_d30_k4', ['-n', '12', '-a', '5', '-d', '30', '-k', '4', '-j', '3'], False, env=env), expected)
+
+    def test_invalid_override(self):
+        rc, so, se = run('-n', '6', env={'JACOBI_PARALLEL': 'bogus'})
+        self.assertEqual((rc, so, se), (2, '', "JACOBI_PARALLEL must be serial, thread or process, got 'bogus'\n"))
+
+    def test_thread_override_reports_the_build(self):
+        rc, so, se = run('-n', '4', '-j', '2', env=THREAD)
+        if thread_safe():
+            self.assertEqual((rc, se), (0, ''))
+        else:
+            self.assertEqual((rc, so, se), (2, '', NOT_THREAD_SAFE + '\n'))
+
+    def test_serial_override_matches_golden(self):
+        expected = (GOLDEN / 'legendre_n10_d30.txt').read_text(encoding='utf-8')
+        self.assertEqual(record('legendre_n10_d30', ['-n', '10', '-d', '30'], True, env={'JACOBI_PARALLEL': 'serial'}), expected)
+
+
+class ProcessLifetime(unittest.TestCase):
+    """The worker processes are tied to the main process and hold nothing of its parent's but stderr."""
+
+    def test_killed_main_process_takes_its_workers_along(self):
+        # a run whose first batch (the candidates of n = 3000 at 3354 bits) keeps every worker busy for many seconds is
+        # killed after 1.5 s.  The workers inherit the main process's stderr (by design: their own messages go there),
+        # so stderr ends when the last worker is gone: at once (Windows: the job object; Linux: PR_SET_PDEATHSIG; other
+        # POSIX: at the next task), not minutes later at the end of the batch.  Whether the workers also hold the main
+        # process's stdout cannot be seen here, since they die with it: the next test looks at that
+        args = [exe(), '-n', '3000', '-a', '1/2', '-b', '-1/3', '-d', '1000', '-j', '4']
+        proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={**os.environ, **PROCESS})
+        try:
+            time.sleep(1.5)
+            proc.kill()
+            begin = time.perf_counter()
+            out, err = proc.communicate(timeout=120)
+            elapsed = time.perf_counter() - begin
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            self.fail('the workers outlived the killed main process by more than 120 s')
+        self.assertEqual((out, err), (b'', b''))
+        self.assertLess(elapsed, 3.0)
+
+    def test_untied_workers_hold_only_stderr_of_the_main_process(self):
+        # JACOBI_PARALLEL_NO_JOB=1 (test-only) leaves the workers untied from the main process's lifetime (Windows: no
+        # job object; Linux: no PR_SET_PDEATHSIG; other POSIX: no parent check), so when the main process is killed
+        # 0.2 s into the run they live on until their batch ends on its own (the candidates of n = 3000 at 365 bits:
+        # about a second at -j 4 on the idle 2026-10-07 machine, 2.5 s under load), and what they hold of the main
+        # process's handles shows in the two pipes: stdout reaches EOF with the main process (within 0.5 s of the kill:
+        # no worker holds it, by PROC_THREAD_ATTRIBUTE_HANDLE_LIST on Windows, FD_CLOEXEC elsewhere), stderr only when
+        # the last worker is gone.  With the tie in place the two pipes end together whether or not the workers hold
+        # stdout (a mutant without the handle list passes the test above and fails this one)
+        args = [exe(), '-n', '3000', '-a', '1/2', '-b', '-1/3', '-d', '100', '-j', '4']
+        proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                env={**os.environ, **PROCESS, 'JACOBI_PARALLEL_NO_JOB': '1'})
+        time.sleep(0.2)
+        proc.kill()
+        begin = time.perf_counter(); ends = {}
+
+        def drain(name):
+            ends[name] = (getattr(proc, name).read(), time.perf_counter() - begin)   # (content, seconds after the kill)
+        readers = [threading.Thread(target=drain, args=(name,), daemon=True) for name in ('stdout', 'stderr')]
+        for reader in readers:
+            reader.start()
+        for reader, limit in zip(readers, (5, 60)):
+            reader.join(limit)
+        proc.wait()
+        for name in ends:                              # a pipe still being read (the failure below) stays open
+            getattr(proc, name).close()
+        self.assertEqual(sorted(ends), ['stderr', 'stdout'], 'a pipe did not reach EOF: the untied workers outlived the main process by over 60 s')
+        self.assertEqual((ends['stdout'][0], ends['stderr'][0]), (b'', b''))
+        self.assertLess(ends['stdout'][1], 0.5)        # no worker holds the main process's stdout
+        self.assertGreater(ends['stderr'][1], 0.5)     # the workers, still at their batch, hold its stderr
+
+    def test_closed_stdout_behaves_as_in_a_serial_run(self):
+        # the reader of stdout goes away before anything is printed: the same exit code and stderr with and without
+        # the process backend (POSIX: the pool ignores SIGPIPE only while it exists and ends before the output stage,
+        # so a serial run's death by SIGPIPE stays; Windows: 'error writing standard output', exit 2, in both)
+        results = []
+        for env in ({'JACOBI_PARALLEL': 'serial'}, PROCESS):
+            with subprocess.Popen([exe(), '-n', '100', '-d', '30', '-j', '2'], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  env={**os.environ, **env}) as proc:
+                proc.stdout.close()
+                err = proc.stderr.read()
+            results.append((proc.returncode, err))
+        self.assertEqual(results[0], results[1])
+
+
+if __name__ == '__main__':
+    unittest.main()

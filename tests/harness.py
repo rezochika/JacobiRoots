@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def exe():
     p = os.environ.get('JACOBI_EXE')
     if p:
-        return p
+        return str(pathlib.Path(p).resolve())   # absolute: subprocess on Windows does not find 'dir/x.exe' without a './'
     for build in ('cmake-build-release', 'cmake-build-debug', 'build'):
         for config in ('', 'Release', 'Debug', 'RelWithDebInfo', 'MinSizeRel'):
             for name in ('JacobiRoots.exe', 'JacobiRoots'):
@@ -21,10 +21,14 @@ def exe():
     raise RuntimeError('JacobiRoots executable not found; build it or set JACOBI_EXE')
 
 
-def run(*args, cwd=None, timeout=1200):
-    """Returns (exit code, stdout, stderr); a run longer than timeout seconds raises subprocess.TimeoutExpired."""
+def run(*args, cwd=None, timeout=1200, env=None):
+    """Returns (exit code, stdout, stderr); a run longer than timeout seconds raises subprocess.TimeoutExpired.
+
+    env adds to (or overrides) the inherited environment variables, e.g. {'JACOBI_PARALLEL': 'process'}.
+    """
+    environment = None if env is None else {**os.environ, **env}
     r = subprocess.run([exe(), *map(str, args)], capture_output=True, text=True,
-                       encoding='utf-8', errors='replace', cwd=cwd, timeout=timeout)
+                       encoding='utf-8', errors='replace', cwd=cwd, timeout=timeout, env=environment)
     return r.returncode, r.stdout, r.stderr
 
 
