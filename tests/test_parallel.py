@@ -44,6 +44,24 @@ DETERMINISM = ([(name, args, name == 'legendre_n10_d30') for name, args in CASES
                + [(name, args, False) for name, args in UNPROVEN_INDEX_CASES]
                + [(name, args, with_file) for name, args, with_file in WEIGHT_CASES]
                + VARIED)
+GOLDEN_NAMES = {name for name, _ in CASES + UNPROVEN_INDEX_CASES} | {name for name, _, _ in WEIGHT_CASES}
+# Independently captured from the base executable without -j.  Each varied -j 1 reference must retain its expected
+# exit code, a case-specific summary, and a real root or weight line before comparisons to parallel runs are meaningful.
+VARIED_EXPECTATIONS = {
+    'general_odd_n': (0, 'n=7 a=1/2 b=-1/3 digits=40', 'root[0] = 0.9154589385476810351879202711096386425577'),
+    'general_even_n': (0, 'n=8 a=1/2 b=-1/3 digits=40', 'root[0] = 0.9337936300264164634574726750011340627851'),
+    'alpha_near_minus_one': (0, 'n=40 a=-999/1000 b=-1/2 digits=30', 'root[0] = 0.999998733576671221931419747688'),
+    'large_alpha': (0, 'n=30 a=200 b=3 digits=20', 'root[0] = -0.24277961755926348292'),
+    'symmetric_many': (0, 'n=120 a=3/2 digits=50', 'root[0] = 0.99932177672374519204147815303172314365812223104712'),
+    'tie_general_d1': (0, 'n=2 a=13/14 b=-35/38 digits=1', 'root[0] = 0.1'),
+    'fixed_B_uncertified_general': (1, 'n=20 a=1 b=2 digits=50', 'root[0] = 0.98483943939208984375000000000000000000000000000000'),
+    'fixed_B_not_proven': (1, 'n=13 a=-1/2 digits=5', 'root[0] = 0.50000'),
+    'weights_middle_node': (0, 'n=9 a=3/2 digits=12', 'weight[0] = 7.56360636351e-03'),
+    'weights_deficit_tier': (0, 'n=100 a=-999999/1000000 b=0 digits=40', 'weight[0] = 9.999918283768763752697445851703997506883e+05'),
+    'weights_ladder': (0, 'n=3 a=82994019698360706364440853431438851521215197/250000000000000000000000000000000000000000000 b=0 digits=3', 'weight[0] = 4.01e-01'),
+    'weights_endpoint_step': (0, 'digits=10 bits=3590 B=3654 roots=3', 'weight[0] = 1.000000000e+700'),
+    'weights_fixed_B_general': (0, 'n=50 a=1/2 b=-1/3 digits=30', 'weight[0] = 1.34384968744291151554650505947e-04'),
+}
 PROCESS = {'JACOBI_PARALLEL': 'process'}
 THREAD = {'JACOBI_PARALLEL': 'thread'}
 NOT_THREAD_SAFE = 'JACOBI_PARALLEL=thread: the linked MPFR is not thread-safe'
@@ -66,6 +84,14 @@ class Determinism(unittest.TestCase):
     def check(self, env):
         """Every case at -j 2, 3 and 16 under env (REPS times, CONCURRENCY runs at once) equals its -j 1 record."""
         reference = {name: record('parallel', args + ['-j', '1'], with_file, env=env) for name, args, with_file in DETERMINISM}
+        for name in GOLDEN_NAMES:
+            with self.subTest(reference=name):
+                self.assertEqual(reference[name], (GOLDEN / (name + '.txt')).read_text(encoding='utf-8'))
+        for name, expected in VARIED_EXPECTATIONS.items():
+            with self.subTest(reference=name):
+                self.assertTrue(reference[name].startswith('rc=%d\n' % expected[0]), reference[name][:300])
+                self.assertIn(expected[1], reference[name])
+                self.assertIn(expected[2], reference[name])
         runs = [(name, args, with_file, j, rep) for rep in range(REPS) for name, args, with_file in DETERMINISM for j in (2, 3, 16)]
         with concurrent.futures.ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
             texts = list(pool.map(lambda r: record('parallel', r[1] + ['-j', str(r[3])], r[2], env=env), runs))
@@ -131,7 +157,15 @@ class Failures(unittest.TestCase):
         for n, j in cases:
             with self.subTest(j=j):
                 args = ['-n', n, '-d', '10', '-q']
-                self.assertEqual(record('parallel', args + ['-j', j], False, env=PROCESS), record('parallel', args + ['-j', '1'], False))
+                expected = record('parallel', args, False)
+                self.assertTrue(expected.startswith('rc=0\n'), expected)
+                self.assertIn('n=%s ' % n, expected)
+                self.assertIn('roots=%s ' % str(int(n) // 2), expected)
+                parallel = record('parallel', args + ['-j', j], False, env=PROCESS)
+                self.assertTrue(parallel.startswith('rc=0\n'), parallel)
+                self.assertIn('n=%s ' % n, parallel)
+                self.assertIn('roots=%s ' % str(int(n) // 2), parallel)
+                self.assertEqual(parallel, expected)
 
     def test_j_with_k_is_accepted_and_serial(self):
         expected = (GOLDEN / 'a5_n12_d30_k4.txt').read_text(encoding='utf-8')
