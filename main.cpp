@@ -1508,8 +1508,9 @@ void Parallel::weights_region(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t
 }
 
 // K worker processes: this executable with --worker, a pipe to its stdin and one from its stdout, stderr inherited.
-// Started one after the other (about 10 ms each); a worker inherits exactly its three standard handles (Windows:
-// PROC_THREAD_ATTRIBUTE_HANDLE_LIST; POSIX: the main process's pipe ends are FD_CLOEXEC) and dies with the main process
+// Started one after the other (about 10 ms each); Windows restricts inheritance to the three standard handles with
+// PROC_THREAD_ATTRIBUTE_HANDLE_LIST. POSIX marks the pool's parent pipe ends FD_CLOEXEC; other inherited descriptors
+// without FD_CLOEXEC may pass to workers. A worker dies with the main process
 // (Windows 10+/Server 2016+: creation-time job assignment with KILL_ON_JOB_CLOSE; POSIX: see worker_main; neither under the test-only
 // JACOBI_PARALLEL_NO_JOB, workers_untied).  The pipes are raw OS handles, not FILE*
 // streams, so no CRT stream limit caps -j.  The main process writes every worker's batch, then reads every worker's

@@ -7,18 +7,26 @@ optional `ArbComparison` test imports python-flint when it is installed.
 ## Regression suite
 
 ```text
-python -m unittest discover -s tests -t . -v
-ctest --test-dir cmake-build-release --output-on-failure
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
 CTest selects the executable belonging to its build through `JACOBI_EXE`; it does
-not accidentally test a different Release or Debug binary. For multi-config
-generators add `-C Release`. Set `Python3_EXECUTABLE` at CMake configure time if
+not accidentally test a different Release or Debug binary. `-C Release` selects
+the configuration for multi-config generators. Set `Python3_EXECUTABLE` at CMake configure time if
 Python cannot be found, or set `BUILD_TESTING=OFF` to build without test discovery.
+With testing enabled, CMake also builds the private `jacobi_parallel_probe` and
+`jacobi_hardware_probe` executables. CTest supplies their paths through
+`JACOBI_PARALLEL_PROBE` and `JACOBI_HARDWARE_PROBE`. Direct Python runs find them
+beside `JACOBI_EXE`, unless those variables override the paths. Missing helpers
+fail with build instructions; build all targets with `BUILD_TESTING=ON` before
+running the parallel suite.
 
 Outside CTest, the harness discovers `cmake-build-release`, `cmake-build-debug`
 and `build`, including their Release/Debug/RelWithDebInfo/MinSizeRel directories
 and Windows/POSIX executable names. `JACOBI_EXE` overrides discovery.
+Run `python -m unittest discover -s tests -t . -v` for the direct Python suite.
 
 `tests/test_weights.py` covers the weights (`-w`): known values, the output format, statuses, the
 precision refinements, and two independent oracles from `tests/jacobi_check.py`. Szegő's classical
@@ -49,14 +57,27 @@ than two tasks, and work below the backend's threshold remain serial.
 
 `tests/test_parallel.py` compares all golden commands and varied cases against
 anchored `-j 1` references at `-j 2`, `3` and `16` under both forced backends.
-The 37 cases include parameters near −1, large and unequal parameters, odd and
+The 39 cases include parameters near −1, large and unequal parameters, odd and
 even degrees, an exact rounding tie, fixed `-B`, weight tiers and ladder rounds,
-and `-o` files. It compares stdout with only timings normalized, stderr, exit
+and `-o` files. Two independently anchored weight cases pin the degree-nine
+endpoint weight's `bits=429 B=493 max_newton_steps=5` and the degree-319
+refinement's `max_newton_steps=4`; both also compare `-o` files.
+It compares stdout with only timings normalized, stderr, exit
 status and output files. It also checks default worker selection above and below
 the threshold, CLI failures, `-j` with `-k`, worker failures, 300 worker processes
 (beyond the C runtime's 512-stream limit), killed-main containment, inherited
 handle isolation and closed stdout. These checks provide output-identity evidence
 for their actual cases; benchmark timing does not prove identity for every grid run.
+
+The private probes establish engagement separately from numerical equality.
+Three actual `run_threads` callbacks must reach a bounded rendezvous on distinct
+worker threads. A fixture-only observer counts real worker-thread cleanup calls
+through the program's automatic and forced CLI paths. An independent program
+asks the same C++ runtime for `hardware_concurrency()` and sets the default-job
+expectation, including unknown zero and one-worker defaults. Linux lifetime
+coverage completes a real worker response, observes that worker stopped by
+`SIGSTOP`, then kills its spawning parent while keeping protocol stdin open.
+This isolates `PR_SET_PDEATHSIG` from per-task parent checks and stdin EOF.
 
 Environment variables below are **for tests only**, absent from public usage:
 
@@ -68,15 +89,16 @@ Environment variables below are **for tests only**, absent from public usage:
   IDs start at 0 and count tasks sent across regions; serial regions take no ID.
   The main process reports `parallel worker failed`, cleans up and exits 2.
 - `JACOBI_PARALLEL_REPS=<r>` and `JACOBI_PARALLEL_CONCURRENCY=<c>` repeat each
-  determinism comparison r times with c executable runs at once. For 37 cases
-  and three worker counts, `r=20` means 2,220 parallel thread runs; `r=5` means
-  555 parallel process runs. Each stress invocation also creates 37 anchored
-  serial references. Final thread stress with `r=20,c=4` and process stress with
-  `r=5,c=4` both passed. Up to four `-j 16` runs may use 64 workers at once.
+  determinism comparison r times with c executable runs at once. For 39 cases
+  and three worker counts, `r=20` means 2,340 parallel thread runs; `r=5` means
+  585 parallel process runs. Each stress invocation also creates 39 anchored
+  serial references. The original October 8 stresses used 37 cases (2,220/555
+  comparisons); their results retain that historical count in the execution
+  report. Up to four `-j 16` runs may use 64 workers at once.
 - `JACOBI_PARALLEL_NO_JOB=1` disables the process lifetime tie: Windows job,
-  Linux parent-death signal, or other POSIX parent checks. This lets the lifetime
-  test observe that workers hold only the main process's stderr: its stdout
-  reaches EOF when it ends, stderr when the last untied worker ends.
+  Linux parent-death signal, or other POSIX parent checks. In the lifetime test,
+  captured main stdout reaches EOF when the main process ends; captured stderr
+  remains open until the last untied worker ends.
 - `JACOBI_PARALLEL_MAX_J=1` adds the maximum `-j 1024` case; ordinary suites
   stop at 300 workers. A manual 1024-worker run on the current Ryzen host took
   **45.043 s**, exited successfully and left no workers. Maximum mode can mean
@@ -94,28 +116,30 @@ JACOBI_PARALLEL_REPS=5 JACOBI_PARALLEL_CONCURRENCY=4 JACOBI_EXE=cmake-build-rele
 ### Selecting and building MPFR
 
 Backend selection uses the linked library's `mpfr_buildopt_tls_p()`, not the
-directory name. On this Windows host the two builds use newly prepared static
-MPFR 4.2.2: nonTLS in `Temp/jr-mpfr-serial/install`, TLS in
-`Temp/jr-mpfr-ts/install`. Both use matching static GMP 6.1.0 headers and archive
-staged at `Temp/jr-mpfr-gmp-static`; do not mix these with Conda's GMP 6.3 DLL
-headers/import library. The earlier temporary installations were absent and
-these dependencies were rebuilt from the official [MPFR 4.2.2 source](https://www.mpfr.org/mpfr-4.2.2/).
-The source archive's detached signature was verified against the fingerprint
-published on that release page; the source and installed public headers were
-kept unmodified. These are local setup paths, not shipped repository assets.
+directory name. To verify both automatic backends, prepare separate nonTLS and
+TLS MPFR installations. Their GMP headers and library must match the GMP linked
+by the application; avoid mixing headers for one GMP installation with another
+installation's DLL import library or static archive. The retained Windows run
+used static MPFR 4.2.2 and matching static GMP 6.1.0. Its official source signature
+was verified and public headers were unmodified; these dependencies are local
+build inputs, not shipped repository assets.
 
-In Git Bash, put CLion 2026.1's MinGW, CMake and Ninja directories on PATH, then:
+For example, in Git Bash with CLion's MinGW, CMake and Ninja on PATH, set the
+prefixes below to your actual installations:
 
 ```sh
 export PATH="/c/Program Files/JetBrains/CLion 2026.1/bin/mingw/bin:/c/Program Files/JetBrains/CLion 2026.1/bin/cmake/win/x64/bin:/c/Program Files/JetBrains/CLion 2026.1/bin/ninja/win/x64:$PATH"
-cmake -S . -B cmake-build-ts -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="C:/Program Files/JetBrains/CLion 2026.1/bin/mingw/bin/g++.exe" -DJACOBI_MPFR_ROOT=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-ts/install -DGMP_INCLUDE_DIR=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static/include -DGMP_LIBRARY=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static/lib/libgmp.a
+MPFR_TLS_ROOT="C:/deps/mpfr-tls"
+MPFR_SERIAL_ROOT="C:/deps/mpfr-serial"
+GMP_ROOT="C:/deps/gmp-static"
+cmake -S . -B cmake-build-ts -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="C:/Program Files/JetBrains/CLion 2026.1/bin/mingw/bin/g++.exe" -DJACOBI_MPFR_ROOT="$MPFR_TLS_ROOT" -DGMP_INCLUDE_DIR="$GMP_ROOT/include" -DGMP_LIBRARY="$GMP_ROOT/lib/libgmp.a"
 cmake --build cmake-build-ts
 JACOBI_PARALLEL=thread cmake-build-ts/JacobiRoots.exe -n 4 -j 2
 JACOBI_EXE=cmake-build-ts/JacobiRoots.exe python -m unittest discover -s tests -t . -v
 ```
 
 For `cmake-build-release`, use the same configuration with that build-directory
-name and `JACOBI_MPFR_ROOT=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-serial/install`;
+name and `-DJACOBI_MPFR_ROOT="$MPFR_SERIAL_ROOT"`;
 keep both GMP arguments unchanged. The forced-thread probe exits 0 on the TLS
 application and exits 2 with the exact diagnostic above on the nonTLS application.
 Keep MinGW's `libwinpthread-1.dll` available; the normal application build copies
@@ -130,31 +154,33 @@ paths and restores default search. When no explicit root has been selected,
 ordinary cached MPFR dependency injection remains supported. These transitions
 leave GMP cache selections untouched, so its header/archive must still match.
 
-To reproduce the dependency setup, stage the matching existing GMP 6.1.0
-`include/gmp.h` and `lib/libgmp.a` from
-`C:/Users/rezoc/anaconda3/envs/gpuTensor_20250715/Library/mingw-w64`, extract separate
-official MPFR source copies, and configure each in its own build directory:
+To build the dependencies, provide matching `include/gmp.h` and `lib/libgmp.a`
+at `$GMP_ROOT`, extract the official [MPFR source](https://www.mpfr.org/mpfr-4.2.2/),
+and configure each variant in its own build directory:
 
-```text
-../mpfr-4.2.2/configure --host=x86_64-w64-mingw32 --enable-thread-safe --disable-shared --enable-static --disable-dependency-tracking --with-gmp=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static --prefix=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-ts/install CC=gcc CFLAGS=-O2 MAKE=mingw32-make
+```sh
+../mpfr-4.2.2/configure --host=x86_64-w64-mingw32 --enable-thread-safe --disable-shared --enable-static --disable-dependency-tracking --with-gmp="$GMP_ROOT" --prefix="$MPFR_TLS_ROOT" CC=gcc CFLAGS=-O2 MAKE=mingw32-make
+mingw32-make
+mingw32-make install
 ```
 
-Use `--disable-thread-safe` and the `jr-mpfr-serial/install` prefix for the other
-variant. On this host the libtool command-line quoting prevented the ordinary
-build. The fallback compiles with the **generated `DEFS` in `build/src/Makefile`**,
+Use `--disable-thread-safe` and `--prefix="$MPFR_SERIAL_ROOT"` for the other
+variant. In the retained Windows setup, libtool command-line quoting prevented
+the ordinary build. Its manual fallback used the **generated `DEFS` in `build/src/Makefile`**,
 removing only `-DLT_OBJDIR=\".libs/\"`; MPFR has no `config.h` to substitute for
 these feature macros. TLS `DEFS` includes `-DMPFR_USE_THREAD_SAFE=1` and
 `-DMPFR_USE_C11_THREAD_SAFE=1`. From `build/src`, compile upstream `src/*.c`
-and `get_patches.c` (generated with upstream `tools/get_patches.sh` and `PATCHES`)
-using `gcc $DEFS -I. -I<upstream-src> -I<staged-GMP-include> -O2 -c`.
+and `get_patches.c` (generated with upstream `tools/get_patches.sh` and `PATCHES`).
+Each compilation uses those generated flags, `-O2`, the upstream source
+directory, `$GMP_ROOT/include` and the current build directory as include paths.
 The generated `mparam.h` is found through `-I.`. Exactly five included fragments
 are excluded as standalone translation units: `add1sp1_extracted.c`,
 `jyn_asympt.c`, `mul_1_extracted.c`, `round_raw_generic.c`, `sub1sp1_extracted.c`.
 Other compilation failures must be investigated. Archive the 257 objects with
 `ar rcs libmpfr.a`; install it and upstream `mpfr.h`, `mpf2mpfr.h` into the
 prefix. Verify version, TLS flag and arithmetic before using the library.
-The local bootstrap, configuration, direct-build and probe scripts/logs record
-this new setup; they must be recreated if these temporary assets are removed.
+The retained [execution report](verification/2026-10-08-parallel-roots-execution.md)
+records the actual dependency versions and verification for that setup.
 
 ### Worker lifetime and current coverage
 
@@ -178,73 +204,32 @@ The versioned line protocol is unchanged: exact hexadecimal integers/fractions
 and MPFR precision, integer mantissa and binary exponent, with no decimal
 round-trip. These are internal details, not public CLI options.
 
-Workers inherit only the main process's stderr in addition to their own protocol
-stdin/stdout (Windows handle list; POSIX parent pipe ends are `FD_CLOEXEC`).
+On Windows, the handle allowlist restricts worker inheritance to protocol
+stdin/stdout and the main process's stderr. On POSIX, the pool marks its parent
+pipe ends `FD_CLOEXEC`; arbitrary descriptors inherited by the main process
+without `FD_CLOEXEC` may also pass to workers.
 Construction rollback and exceptional unwinding terminate/reap workers and close
 resources. Focused Windows fault probes have checked job setup/assignment/resume
 failure and allocation failure during pool construction. Malformed replies and
 allocation failure during an already active region currently have code-inspection
-coverage rather than repeated fault-injection evidence. No observed refine-only
-region case or known finite-S endpoint case proves that a mutation of merged
-weight `edge` would be detected; transport and merge are implemented, but these
-are accepted coverage gaps.
+coverage rather than repeated fault-injection evidence. The new degree-nine
+endpoint-weight guard detects dropping the merged weight `edge`, and the
+degree-319 guard detects one neighboring-root Newton-step accumulator error.
+The original reported wrong-slot mutation was unavailable, and two other
+examined wrong-slot variants survive these two cases. Refine-only composite
+regions and broader rare endpoint/step variants therefore remain coverage gaps.
 
-POSIX-fixed-source verification on 2026-10-08 at `40af980` passed Windows nonTLS and
-TLS full suites: 107 methods each, 104/105 passing, three/two skips respectively
-(33.794 s and 40.127 s). Both skip optional Arb and the new POSIX descriptor
-regression; nonTLS also skips threads. The fix restores initially closed POSIX
-stdio after pool cleanup; all seven closed-descriptor combinations passed after
-four prior-core process failures. Four cleanup fault probes and a modeled
-single-processor test also passed RED/GREEN checks. On this host default `-j`
-is 32, bounded by available tasks.
-
-The earlier Windows maximum-worker suites (14 methods, nonTLS one skip/TLS none),
-thread stress (2,220 parallel comparisons plus 37 serial references), process
-stress (555 plus 37), CTest 1/1 and two adversarial matrices remain predecessor
-history. Each earlier adversarial audit passed 248 root runs, 708 root checks,
-62 reflections and 112 weight runs with zero failures. Rebuilt Windows binaries
-have changed raw SHA-256 due only to four timestamp/checksum header bytes; exact
-predecessor reconstruction proves all 11 sections and all other bytes identical.
-Those PE proofs describe the interim POSIX fix; the later atomic Windows change
-required fresh checks and fresh saved JSON rather than predecessor reuse.
-
-Fixed-core Linux verification in Ubuntu22.04.5/GCC11.4/MPFR4.1 TLS/GMP6.2.1
-passed 107 methods (106 pass, one Arb skip, 20.242 s), CTest 1/1 (20.52 s),
-and all 15 parallel/MAX_J methods (15.035 s), including 300 and 1024 workers.
-Renewed init-enabled Linux verification rebuilt the identical fixed-core SHA,
-passed both adversarial backends (248/708/62/112/zero failures), three parent
-probes and two actual lifetime tests, and confirmed no live workers or zombies
-of any process, with OOM/max counters zero and observed peak 268.0 MiB. The prior
-fix fixture had no live workers and 16 dead adopted zombies because its non-init
-PID 1 did not reap orphans; that limitation remains disclosed as history. Both
-fix/renewal containers and the unique temporary image were cleaned after evidence
-retention, with absence confirmed.
-macOS/other POSIX remain unverified. Optional large Arb `xcheck` was skipped
-because its script/environment were absent; no Arb/tooling was installed. The
-earlier timing grid stopped at 24 complete rows after the Windows startup race
-was confirmed; those rows remain historical. The atomic correction passed
-fresh Windows full suites (107 methods: nonTLS three skips, 33.507 s; TLS two skips, 39.466 s)
-and maximum-worker suites (15 methods: nonTLS two skips, 72.002 s; TLS one skip, 74.947 s),
-including 1024 workers. Its guarded changes leave the Linux code projection
-unchanged; the `40af980` Linux results remain evidence for that unchanged branch,
-with no additional Linux run claimed. A fresh 20-row atomic-startup calibration
-is complete, retaining existing thresholds under the factor-of-two rule. Scoped
-startup review approved `b6ad6a9`; fresh post-comment thread stress (2,220+37,
-10.717 s), process stress (555+37,8.336 s), CTest (1/1,32.81 s) and both current
-adversarial reports passed. The process/thread JSON each records248 root runs,
-708 root checks,62 reflections,112 weight runs, zero failures and passed=true;
-their verifier wall times are10.7664605 s and7.4843708 s. Current executable
-hashes are recorded in the execution report. The entirely fresh36-row timing
-grid completed with direct exit 0: 36 ordered unique cases, 32 measured successfully
-and four n=10000/d=1000 cases not measured because normal serial exceeded 300 s
-(general/Legendre, roots/weights). Times are minima of two fresh samples with
-normal nonTLS serial denominator and separate TLS serial column; no other heavy
-jobs overlapped, but the host was not guaranteed otherwise idle. No old 24 rows
-are reused. No JacobiRoots process remained after the grid. Documentation-task
-and whole-branch final verdict follow this documentation commit and are recorded
-in the controller handoff. Detailed attribution, PE proof,
-counts, commands, calibration, limits and all 28 rulings are retained in the
-[execution report](verification/2026-10-08-parallel-roots-execution.md).
+The retained [execution report](verification/2026-10-08-parallel-roots-execution.md)
+records the completed 2026-10-08 Windows and local Ubuntu 22.04 verification,
+source revisions, test counts, canonical audit hashes, calibration, full grid and
+28 historical decisions. Its [October 9 follow-up](verification/2026-10-08-parallel-roots-execution.md#follow-up-verification--2026-10-09)
+records new engagement/default/lifetime guards, representative mutation
+evidence and fresh verification separately. The final review of `16e13b0..b385d20` approved the
+original branch with all five findings addressed and no open Critical or
+Important issue. macOS and other POSIX systems remain unverified. Optional Arb
+comparison and the large `xcheck` were unavailable, so no fresh Arb agreement is
+claimed. The earlier externally reported Ubuntu 24.04 pass and the completed
+local October 9 Ubuntu 24.04 follow-up have separate attribution in the report.
 
 `tests/benchmark_parallel.py --calibrate` measures serial/backend crossover;
 `--grid` prints larger speed-up tables. Current thresholds and measurement
@@ -346,7 +331,7 @@ audit coverage.
 | [Benchmarks](verification/2026-10-06-windows-benchmark.json) | Two runs per case: symmetric all 5.160 s (-1.55%), general all 3.085 s, symmetric single 2.755 s (-2.49%) |
 | [Adversarial, worker processes](verification/2026-10-07-parallel-process-adversarial.json) | Fresh 2026-10-08 final atomic-source Windows audit: forced processes at default `-j`; 248 root runs, 708 root checks, 62 reflections, 112 weight runs; zero failures |
 | [Adversarial, threads](verification/2026-10-07-parallel-thread-adversarial.json) | Fresh 2026-10-08 final atomic-source TLS Windows audit: forced threads at default `-j`; same counts, zero failures |
-| [Parallel execution and verification](verification/2026-10-08-parallel-roots-execution.md) | Current Windows/Linux results, protocol/function map, calibration, build/test commands, accepted limits, 28 chronological rulings and completed grid (32 measured/4 capped cases) |
+| [Parallel execution and verification](verification/2026-10-08-parallel-roots-execution.md) | Original Windows/local Linux results, protocol/function map, calibration, build/test commands, accepted limits, all 28 historical decisions and completed grid (32 measured/4 capped cases) |
 
 Small timing differences are noisy. If a comparison approaches the 10% limit,
 repeat with `--runs 4` before interpreting it as a regression.

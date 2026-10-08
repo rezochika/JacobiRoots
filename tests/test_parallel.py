@@ -297,7 +297,9 @@ class Failures(unittest.TestCase):
 
 
 class ProcessLifetime(unittest.TestCase):
-    """The worker processes are tied to the main process and hold nothing of its parent's but stderr."""
+    """Workers are tied to the main process. Windows restricts inherited handles to protocol stdin/stdout and stderr;
+    POSIX marks the pool's parent pipe ends FD_CLOEXEC; unrelated inherited descriptors without that flag may pass.
+    """
 
     @unittest.skipUnless(sys.platform.startswith('linux'), 'PR_SET_PDEATHSIG and child subreaping are Linux-specific')
     def test_stopped_worker_dies_by_pdeathsig_when_parent_is_killed(self):
