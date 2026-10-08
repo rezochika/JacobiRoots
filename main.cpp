@@ -1238,8 +1238,9 @@ static bool parse_rational(const char* str, mpq_t a) {
 // serial for -k, -j 1, one task, or cnt n T below PAR_MIN_WORK_* (threads, processes); the test-only environment
 // variable JACOBI_PARALLEL=serial|thread|process forces a backend and ignores the thresholds.
 enum ParMode { PAR_SERIAL, PAR_THREADS, PAR_PROCESSES };
-// cnt * n * T below which a run stays serial: twice the work at which -j 16 first beat -j 1 by 10% on the 8-core i9
-// (tests/benchmark_parallel.py --calibrate, 2026-10-07: threads from about 30 ms of serial work, processes from about 180 ms)
+// cnt * n * T below which a run stays serial; measured -j 16 crossovers doubled and rounded to one significant digit.
+// (tests/benchmark_parallel.py --calibrate --runs 5, 2026-10-08, Ryzen 9 7950X: processes 105 ms -> 3e7;
+// threads 13 ms -> 7e5 suggested; retained 5e5 is within 2x, not the exact doubled crossover.)
 static const double PAR_MIN_WORK_THREADS = 5e5, PAR_MIN_WORK_PROCESSES = 3e7;
 static const char* const PROTOCOL = "JACOBI 1";                                // the worker protocol's version
 static const char* g_argv0 = NULL;                                             // POSIX: the executable, if /proc fails
