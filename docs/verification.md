@@ -71,8 +71,8 @@ Environment variables below are **for tests only**, absent from public usage:
   determinism comparison r times with c executable runs at once. For 37 cases
   and three worker counts, `r=20` means 2,220 parallel thread runs; `r=5` means
   555 parallel process runs. Each stress invocation also creates 37 anchored
-  serial references. The thread stress with `r=20,c=4` has passed; final process
-  stress is still pending. Up to four `-j 16` runs may use 64 workers at once.
+  serial references. Final thread stress with `r=20,c=4` and process stress with
+  `r=5,c=4` both passed. Up to four `-j 16` runs may use 64 workers at once.
 - `JACOBI_PARALLEL_NO_JOB=1` disables the process lifetime tie: Windows job,
   Linux parent-death signal, or other POSIX parent checks. This lets the lifetime
   test observe that workers hold only the main process's stderr: its stdout
@@ -88,7 +88,7 @@ For example, in Git Bash with the appropriate executable:
 
 ```sh
 JACOBI_PARALLEL_REPS=20 JACOBI_PARALLEL_CONCURRENCY=4 JACOBI_EXE=cmake-build-ts/JacobiRoots.exe python -m unittest tests.test_parallel.Determinism.test_thread_backend -v
-JACOBI_PARALLEL_REPS=5 JACOBI_PARALLEL_CONCURRENCY=2 JACOBI_EXE=cmake-build-release/JacobiRoots.exe python -m unittest tests.test_parallel.Determinism.test_process_backend -v
+JACOBI_PARALLEL_REPS=5 JACOBI_PARALLEL_CONCURRENCY=4 JACOBI_EXE=cmake-build-release/JacobiRoots.exe python -m unittest tests.test_parallel.Determinism.test_process_backend -v
 ```
 
 ### Selecting and building MPFR
@@ -158,9 +158,19 @@ this new setup; they must be recreated if these temporary assets are removed.
 
 ### Worker lifetime and current coverage
 
-Windows workers belong to a required kill-on-close job. Creation, configuration
-or assignment failure aborts startup; a child stays suspended until contained,
-and assignment/resume failures terminate and reap it. Linux workers require
+Windows tied process workers require **Windows 10 or Server 2016 or later** and
+creation-time `PROC_THREAD_ATTRIBUTE_JOB_LIST` support. The existing kill-on-close
+job is associated atomically with child creation, alongside the restricted handle
+allowlist; there is no separate creation/assignment interruption window. Job
+handles are not inherited by children. Unavailable job-list support or required
+job/attribute/process setup failure aborts startup without a racy fallback;
+resume failure terminates/reaps the already contained suspended child. An
+event-synchronized actual-main probe killed the parent immediately after child
+creation: the corrected child terminated and stderr reached EOF at the same
+pause point. The old sequence left a suspended child/stderr alive; the test-only
+NO_JOB negative control likewise remained alive and was explicitly cleaned.
+Seven startup API/rollback probes returned handle counts 62→62 with no remaining
+children and no resumes on startup failure. Linux workers require
 `PR_SET_PDEATHSIG` and check the expected parent before and after installing it;
 other POSIX workers check that parent between tasks. POSIX spawn passes the
 hidden `--worker <parent-pid>` argument to avoid adoption before initialization.
@@ -179,15 +189,62 @@ region case or known finite-S endpoint case proves that a mutation of merged
 weight `edge` would be detected; transport and merge are implemented, but these
 are accepted coverage gaps.
 
-As of 2026-10-08, Windows nonTLS and TLS full suites each ran 106 tests and passed
-(two skips and one skip respectively). The nonTLS build skips unsupported threads;
-both skip optional python-flint/Arb because it is unavailable. A local Ubuntu
-22.04.5 container with GCC 11.4, MPFR 4.1 TLS and GMP 6.2.1 also passed 106 tests
-(one optional Arb skip), including actual POSIX process, lifetime and handle
-checks. Final-head verification is still pending; macOS and other POSIX systems
-are unverified. Independent backend adversarial reports, final process stress,
-and optional large Arb `xcheck` remain later verification work; unavailable Arb
-tools are a current limitation, not a successful cross-check.
+POSIX-fixed-source verification on 2026-10-08 at `40af980` passed Windows nonTLS and
+TLS full suites: 107 methods each, 104/105 passing, three/two skips respectively
+(33.794 s and 40.127 s). Both skip optional Arb and the new POSIX descriptor
+regression; nonTLS also skips threads. The fix restores initially closed POSIX
+stdio after pool cleanup; all seven closed-descriptor combinations passed after
+four prior-core process failures. Four cleanup fault probes and a modeled
+single-processor test also passed RED/GREEN checks. On this host default `-j`
+is 32, bounded by available tasks.
+
+The earlier Windows maximum-worker suites (14 methods, nonTLS one skip/TLS none),
+thread stress (2,220 parallel comparisons plus 37 serial references), process
+stress (555 plus 37), CTest 1/1 and two adversarial matrices remain predecessor
+history. Each earlier adversarial audit passed 248 root runs, 708 root checks,
+62 reflections and 112 weight runs with zero failures. Rebuilt Windows binaries
+have changed raw SHA-256 due only to four timestamp/checksum header bytes; exact
+predecessor reconstruction proves all 11 sections and all other bytes identical.
+Those PE proofs describe the interim POSIX fix; the later atomic Windows change
+required fresh checks and fresh saved JSON rather than predecessor reuse.
+
+Fixed-core Linux verification in Ubuntu22.04.5/GCC11.4/MPFR4.1 TLS/GMP6.2.1
+passed 107 methods (106 pass, one Arb skip, 20.242 s), CTest 1/1 (20.52 s),
+and all 15 parallel/MAX_J methods (15.035 s), including 300 and 1024 workers.
+Renewed init-enabled Linux verification rebuilt the identical fixed-core SHA,
+passed both adversarial backends (248/708/62/112/zero failures), three parent
+probes and two actual lifetime tests, and confirmed no live workers or zombies
+of any process, with OOM/max counters zero and observed peak 268.0 MiB. The prior
+fix fixture had no live workers and 16 dead adopted zombies because its non-init
+PID 1 did not reap orphans; that limitation remains disclosed as history. Both
+fix/renewal containers and the unique temporary image were cleaned after evidence
+retention, with absence confirmed.
+macOS/other POSIX remain unverified. Optional large Arb `xcheck` was skipped
+because its script/environment were absent; no Arb/tooling was installed. The
+earlier timing grid stopped at 24 complete rows after the Windows startup race
+was confirmed; those rows remain historical. The atomic correction passed
+fresh Windows full suites (107 methods: nonTLS three skips, 33.507 s; TLS two skips, 39.466 s)
+and maximum-worker suites (15 methods: nonTLS two skips, 72.002 s; TLS one skip, 74.947 s),
+including 1024 workers. Its guarded changes leave the Linux code projection
+unchanged; the `40af980` Linux results remain evidence for that unchanged branch,
+with no additional Linux run claimed. A fresh 20-row atomic-startup calibration
+is complete, retaining existing thresholds under the factor-of-two rule. Scoped
+startup review approved `b6ad6a9`; fresh post-comment thread stress (2,220+37,
+10.717 s), process stress (555+37,8.336 s), CTest (1/1,32.81 s) and both current
+adversarial reports passed. The process/thread JSON each records248 root runs,
+708 root checks,62 reflections,112 weight runs, zero failures and passed=true;
+their verifier wall times are10.7664605 s and7.4843708 s. Current executable
+hashes are recorded in the execution report. The entirely fresh36-row timing
+grid completed with direct exit 0: 36 ordered unique cases, 32 measured successfully
+and four n=10000/d=1000 cases not measured because normal serial exceeded 300 s
+(general/Legendre, roots/weights). Times are minima of two fresh samples with
+normal nonTLS serial denominator and separate TLS serial column; no other heavy
+jobs overlapped, but the host was not guaranteed otherwise idle. No old 24 rows
+are reused. No JacobiRoots process remained after the grid. Documentation-task
+and whole-branch final verdict follow this documentation commit and are recorded
+in the controller handoff. Detailed attribution, PE proof,
+counts, commands, calibration, limits and all 28 rulings are retained in the
+[execution report](verification/2026-10-08-parallel-roots-execution.md).
 
 `tests/benchmark_parallel.py --calibrate` measures serial/backend crossover;
 `--grid` prints larger speed-up tables. Current thresholds and measurement
@@ -287,6 +344,9 @@ audit coverage.
 | [Independent numerics](verification/2026-10-06-windows-adversarial.json) | 248 runs, 708 roots, 62 reflection checks, no failures; actual rows and summaries retained |
 | [Symmetric comparisons](verification/2026-10-06-windows-symmetric.json) | All 18 current/pre-feature output records match |
 | [Benchmarks](verification/2026-10-06-windows-benchmark.json) | Two runs per case: symmetric all 5.160 s (-1.55%), general all 3.085 s, symmetric single 2.755 s (-2.49%) |
+| [Adversarial, worker processes](verification/2026-10-07-parallel-process-adversarial.json) | Fresh 2026-10-08 final atomic-source Windows audit: forced processes at default `-j`; 248 root runs, 708 root checks, 62 reflections, 112 weight runs; zero failures |
+| [Adversarial, threads](verification/2026-10-07-parallel-thread-adversarial.json) | Fresh 2026-10-08 final atomic-source TLS Windows audit: forced threads at default `-j`; same counts, zero failures |
+| [Parallel execution and verification](verification/2026-10-08-parallel-roots-execution.md) | Current Windows/Linux results, protocol/function map, calibration, build/test commands, accepted limits, 28 chronological rulings and completed grid (32 measured/4 capped cases) |
 
 Small timing differences are noisy. If a comparison approaches the 10% limit,
 repeat with `--runs 4` before interpreting it as a regression.
