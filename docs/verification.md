@@ -38,6 +38,161 @@ preserves a check of the accepted order range on both Windows LLP64 and Linux
 LP64. The numerical output, radii, statuses and remaining diagnostics stay exact.
 Do not regenerate goldens merely to make a failing test pass.
 
+## Parallel backends (`-j`)
+
+`-j N` accepts 1 through 1024, defaulting to hardware concurrency (or 1 if unknown).
+All-roots candidates, certificates, refinement rounds and `-w` weight passes can run
+on workers. The main process alone decides completeness, digits, ties and refinements,
+merges exact results by index, and prints output after the workers end. Thread-safe
+MPFR selects threads; other builds select processes. `-k`, `-j 1`, regions with fewer
+than two tasks, and work below the backend's threshold remain serial.
+
+`tests/test_parallel.py` compares all golden commands and varied cases against
+anchored `-j 1` references at `-j 2`, `3` and `16` under both forced backends.
+The 37 cases include parameters near −1, large and unequal parameters, odd and
+even degrees, an exact rounding tie, fixed `-B`, weight tiers and ladder rounds,
+and `-o` files. It compares stdout with only timings normalized, stderr, exit
+status and output files. It also checks default worker selection above and below
+the threshold, CLI failures, `-j` with `-k`, worker failures, 300 worker processes
+(beyond the C runtime's 512-stream limit), killed-main containment, inherited
+handle isolation and closed stdout. These checks provide output-identity evidence
+for their actual cases; benchmark timing does not prove identity for every grid run.
+
+Environment variables below are **for tests only**, absent from public usage:
+
+- `JACOBI_PARALLEL=serial|thread|process` forces a backend and bypasses its size
+  threshold. `-k`, `-j 1` and one-task regions stay serial. Forcing threads with
+  non-thread-safe MPFR exits 2 with
+  `JACOBI_PARALLEL=thread: the linked MPFR is not thread-safe`.
+- `JACOBI_WORKER_FAIL_AT=<task id>` makes a worker process exit 3 at that task.
+  IDs start at 0 and count tasks sent across regions; serial regions take no ID.
+  The main process reports `parallel worker failed`, cleans up and exits 2.
+- `JACOBI_PARALLEL_REPS=<r>` and `JACOBI_PARALLEL_CONCURRENCY=<c>` repeat each
+  determinism comparison r times with c executable runs at once. For 37 cases
+  and three worker counts, `r=20` means 2,220 parallel thread runs; `r=5` means
+  555 parallel process runs. Each stress invocation also creates 37 anchored
+  serial references. The thread stress with `r=20,c=4` has passed; final process
+  stress is still pending. Up to four `-j 16` runs may use 64 workers at once.
+- `JACOBI_PARALLEL_NO_JOB=1` disables the process lifetime tie: Windows job,
+  Linux parent-death signal, or other POSIX parent checks. This lets the lifetime
+  test observe that workers hold only the main process's stderr: its stdout
+  reaches EOF when it ends, stderr when the last untied worker ends.
+- `JACOBI_PARALLEL_MAX_J=1` adds the maximum `-j 1024` case; ordinary suites
+  stop at 300 workers. A manual 1024-worker run on the current Ryzen host took
+  **45.043 s**, exited successfully and left no workers. Maximum mode can mean
+  1,025 processes and substantial memory: the plan's approximate historical
+  footprints were 5 GB for 1024 workers and 1.5 GB for 300, not measured peaks
+  on this host. The old 6 s startup estimate is not this host's result.
+
+For example, in Git Bash with the appropriate executable:
+
+```sh
+JACOBI_PARALLEL_REPS=20 JACOBI_PARALLEL_CONCURRENCY=4 JACOBI_EXE=cmake-build-ts/JacobiRoots.exe python -m unittest tests.test_parallel.Determinism.test_thread_backend -v
+JACOBI_PARALLEL_REPS=5 JACOBI_PARALLEL_CONCURRENCY=2 JACOBI_EXE=cmake-build-release/JacobiRoots.exe python -m unittest tests.test_parallel.Determinism.test_process_backend -v
+```
+
+### Selecting and building MPFR
+
+Backend selection uses the linked library's `mpfr_buildopt_tls_p()`, not the
+directory name. On this Windows host the two builds use newly prepared static
+MPFR 4.2.2: nonTLS in `Temp/jr-mpfr-serial/install`, TLS in
+`Temp/jr-mpfr-ts/install`. Both use matching static GMP 6.1.0 headers and archive
+staged at `Temp/jr-mpfr-gmp-static`; do not mix these with Conda's GMP 6.3 DLL
+headers/import library. The earlier temporary installations were absent and
+these dependencies were rebuilt from the official [MPFR 4.2.2 source](https://www.mpfr.org/mpfr-4.2.2/).
+The source archive's detached signature was verified against the fingerprint
+published on that release page; the source and installed public headers were
+kept unmodified. These are local setup paths, not shipped repository assets.
+
+In Git Bash, put CLion 2026.1's MinGW, CMake and Ninja directories on PATH, then:
+
+```sh
+export PATH="/c/Program Files/JetBrains/CLion 2026.1/bin/mingw/bin:/c/Program Files/JetBrains/CLion 2026.1/bin/cmake/win/x64/bin:/c/Program Files/JetBrains/CLion 2026.1/bin/ninja/win/x64:$PATH"
+cmake -S . -B cmake-build-ts -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="C:/Program Files/JetBrains/CLion 2026.1/bin/mingw/bin/g++.exe" -DJACOBI_MPFR_ROOT=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-ts/install -DGMP_INCLUDE_DIR=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static/include -DGMP_LIBRARY=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static/lib/libgmp.a
+cmake --build cmake-build-ts
+JACOBI_PARALLEL=thread cmake-build-ts/JacobiRoots.exe -n 4 -j 2
+JACOBI_EXE=cmake-build-ts/JacobiRoots.exe python -m unittest discover -s tests -t . -v
+```
+
+For `cmake-build-release`, use the same configuration with that build-directory
+name and `JACOBI_MPFR_ROOT=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-serial/install`;
+keep both GMP arguments unchanged. The forced-thread probe exits 0 on the TLS
+application and exits 2 with the exact diagnostic above on the nonTLS application.
+Keep MinGW's `libwinpthread-1.dll` available; the normal application build copies
+it next to the executable.
+
+An explicit `JACOBI_MPFR_ROOT` searches only that prefix for MPFR and clears stale
+MPFR include/library selections, including previously cached `-DMPFR_*` values.
+Changing the root reselects both header and library. A missing explicit prefix
+is a configuration error; it does not fall back to toolchain or Conda libraries.
+Clearing a previously explicit root (`-DJACOBI_MPFR_ROOT=`) discards its MPFR
+paths and restores default search. When no explicit root has been selected,
+ordinary cached MPFR dependency injection remains supported. These transitions
+leave GMP cache selections untouched, so its header/archive must still match.
+
+To reproduce the dependency setup, stage the matching existing GMP 6.1.0
+`include/gmp.h` and `lib/libgmp.a` from
+`C:/Users/rezoc/anaconda3/envs/gpuTensor_20250715/Library/mingw-w64`, extract separate
+official MPFR source copies, and configure each in its own build directory:
+
+```text
+../mpfr-4.2.2/configure --host=x86_64-w64-mingw32 --enable-thread-safe --disable-shared --enable-static --disable-dependency-tracking --with-gmp=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-gmp-static --prefix=C:/Users/rezoc/AppData/Local/Temp/jr-mpfr-ts/install CC=gcc CFLAGS=-O2 MAKE=mingw32-make
+```
+
+Use `--disable-thread-safe` and the `jr-mpfr-serial/install` prefix for the other
+variant. On this host the libtool command-line quoting prevented the ordinary
+build. The fallback compiles with the **generated `DEFS` in `build/src/Makefile`**,
+removing only `-DLT_OBJDIR=\".libs/\"`; MPFR has no `config.h` to substitute for
+these feature macros. TLS `DEFS` includes `-DMPFR_USE_THREAD_SAFE=1` and
+`-DMPFR_USE_C11_THREAD_SAFE=1`. From `build/src`, compile upstream `src/*.c`
+and `get_patches.c` (generated with upstream `tools/get_patches.sh` and `PATCHES`)
+using `gcc $DEFS -I. -I<upstream-src> -I<staged-GMP-include> -O2 -c`.
+The generated `mparam.h` is found through `-I.`. Exactly five included fragments
+are excluded as standalone translation units: `add1sp1_extracted.c`,
+`jyn_asympt.c`, `mul_1_extracted.c`, `round_raw_generic.c`, `sub1sp1_extracted.c`.
+Other compilation failures must be investigated. Archive the 257 objects with
+`ar rcs libmpfr.a`; install it and upstream `mpfr.h`, `mpf2mpfr.h` into the
+prefix. Verify version, TLS flag and arithmetic before using the library.
+The local bootstrap, configuration, direct-build and probe scripts/logs record
+this new setup; they must be recreated if these temporary assets are removed.
+
+### Worker lifetime and current coverage
+
+Windows workers belong to a required kill-on-close job. Creation, configuration
+or assignment failure aborts startup; a child stays suspended until contained,
+and assignment/resume failures terminate and reap it. Linux workers require
+`PR_SET_PDEATHSIG` and check the expected parent before and after installing it;
+other POSIX workers check that parent between tasks. POSIX spawn passes the
+hidden `--worker <parent-pid>` argument to avoid adoption before initialization.
+The versioned line protocol is unchanged: exact hexadecimal integers/fractions
+and MPFR precision, integer mantissa and binary exponent, with no decimal
+round-trip. These are internal details, not public CLI options.
+
+Workers inherit only the main process's stderr in addition to their own protocol
+stdin/stdout (Windows handle list; POSIX parent pipe ends are `FD_CLOEXEC`).
+Construction rollback and exceptional unwinding terminate/reap workers and close
+resources. Focused Windows fault probes have checked job setup/assignment/resume
+failure and allocation failure during pool construction. Malformed replies and
+allocation failure during an already active region currently have code-inspection
+coverage rather than repeated fault-injection evidence. No observed refine-only
+region case or known finite-S endpoint case proves that a mutation of merged
+weight `edge` would be detected; transport and merge are implemented, but these
+are accepted coverage gaps.
+
+As of 2026-10-08, Windows nonTLS and TLS full suites each ran 106 tests and passed
+(two skips and one skip respectively). The nonTLS build skips unsupported threads;
+both skip optional python-flint/Arb because it is unavailable. A local Ubuntu
+22.04.5 container with GCC 11.4, MPFR 4.1 TLS and GMP 6.2.1 also passed 106 tests
+(one optional Arb skip), including actual POSIX process, lifetime and handle
+checks. Final-head verification is still pending; macOS and other POSIX systems
+are unverified. Independent backend adversarial reports, final process stress,
+and optional large Arb `xcheck` remain later verification work; unavailable Arb
+tools are a current limitation, not a successful cross-check.
+
+`tests/benchmark_parallel.py --calibrate` measures serial/backend crossover;
+`--grid` prints larger speed-up tables. Current thresholds and measurement
+conditions are in [related work](related-work.md#measurements).
+
 ## Independent numerical verifier
 
 ```text
@@ -97,7 +252,7 @@ On Windows, use CLion's bundled MinGW instead of CMake's default compiler select
 For example, in PowerShell (adjust the CLion installation directory if needed):
 
 ```powershell
-$clionDir = 'C:/Program Files/JetBrains/CLion 2026.2.3'
+$clionDir = 'C:/Program Files/JetBrains/CLion 2026.1'
 $cmakeTool = "$clionDir/bin/cmake/win/x64/bin/cmake.exe"
 & $cmakeTool -S ../JacobiRoots-baseline -B ../JacobiRoots-baseline/build -G Ninja "-DCMAKE_CXX_COMPILER=$clionDir/bin/mingw/bin/g++.exe" "-DCMAKE_MAKE_PROGRAM=$clionDir/bin/ninja/win/x64/ninja.exe" -DCMAKE_BUILD_TYPE=Release
 & $cmakeTool --build ../JacobiRoots-baseline/build
