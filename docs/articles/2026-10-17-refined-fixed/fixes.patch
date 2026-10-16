@@ -127,7 +127,7 @@ index 6fa8604..26a201a 100644
 -Every raised node is refined and recertified: a complete-rule node with $B$ equal to its new precision plus 64, a selected node with $B=B'$, the raised precision, after any needed refinement at $B'-64$ bits and the extra correction at $B'$. Completeness or index and node rounding are re-established before the next weight pass. With fixed \texttt{-B}, these raises are disabled. A nonpositive product factor, missing gap, $\bar\sigma\ge\eta^-$, or range failure leaves no weight enclosure; a valid but wide interval leaves only its rounding undecided. These outcomes are distinguished in the weight lines under \texttt{WEIGHTS\_NOT\_CERTIFIED}, subject to the precedence in Table~\ref{tab:1}.
 +Every raised node is refined and recertified: a complete-rule node with $B$ equal to its new precision plus 64, a selected node with $B=B'$, the raised precision, after any needed refinement at $B'-64$ bits and the extra correction at $B'$. Completeness or index and node rounding are re-established before the next weight pass. With fixed \texttt{-B}, these raises are disabled. A nonpositive product factor, missing gap, $\bar\sigma\ge\eta^-$, or range failure leaves no weight enclosure; a valid but wide interval leaves only its rounding undecided. These outcomes are distinguished in the weight lines under \mbox{\texttt{WEIGHTS\_NOT\_CERTIFIED}}, subject to the precedence in Table~\ref{tab:1}.
 diff --git a/designed/chunks/d07.tex b/designed/chunks/d07.tex
-index 66d0f57..ebe0a39 100644
+index 66d0f57..5393980 100644
 --- a/designed/chunks/d07.tex
 +++ b/designed/chunks/d07.tex
 @@ -26,7 +26,7 @@ The described implementation is the C++20 source at commit \texttt{5fb6e43}, ret
@@ -153,7 +153,7 @@ index 66d0f57..ebe0a39 100644
  in exact rational arithmetic and forms the Euclidean Sturm chain of $P_n$ and $P_n'$. It does not use the program's recurrence coefficients. Its degree-2-8 grids include unequal parameters, reflections, extreme rational inputs and constructed decimal ties. The saved report records 248 executable runs, 708 node checks, 62 reflection checks, eight exact tie polynomials, and 112 weight runs with 336 weights. Of those weights, 168 are value-checked by the exact-normalization Szeg\H{o} route. For the two pairs without a closed-form normalization, 140 complete-rule weights are checked only through normalized moments, which are insensitive to a common scale, and 28 selected-node weights only for format and index; the log-gamma normalization is exercised by the Arb checker and the normalization sweep instead. No failure is recorded. This grid is small-order and contains no equal-parameter pair; symmetric coverage comes from the other layers.
  
 -The companion report \cite[Section~9.3]{r30} supplies an additional small-order formulation audit as Supplement S1. Its exact cardinal-polynomial integrals check normalized weights, and its archived rational witnesses can be replayed with the Python standard library. The 48 parameter-order cases cover 216 residual enclosures and 216 enclosures from each weight path. This audit checks the formulas independently of the native executable; normalization cancels, so it does not duplicate the unnormalized-weight validation below.
-+Supplementary material S1, supplied with this article and also described in \cite[Section~9.3]{r30}, contains an additional small-order formulation audit. Its exact cardinal-polynomial integrals check normalized weights, and its exact rational witnesses, with a SHA-256 checksum manifest, can be replayed with the Python standard library alone. The 48 parameter-order cases cover 216 residual enclosures at $B=256$ of reference brackets of width at most $10^{-200}$, 432 reference-endpoint counts, 216 enclosures from each weight path, 216 node-rounding decisions at $d=30$ and 432 moment inclusions; no check fails. This audit checks the formulas independently of the native executable; normalization cancels, so it does not duplicate the unnormalized-weight validation below.
++Supplementary material S1, supplied with this article and also described in \cite[Section~9.3]{r30}, contains an additional small-order formulation audit. Its cardinal-polynomial integrals, evaluated in exact rational interval arithmetic against exact normalized moments, check both normalized-weight enclosures, and its exact rational witnesses, with a SHA-256 checksum manifest, can be replayed with the Python standard library alone. The 48 parameter-order cases cover 216 residual enclosures at $B=256$ of reference brackets of width at most $10^{-200}$, 432 reference-endpoint counts, 216 enclosures from each weight path, 216 node-rounding decisions at $d=30$ and 432 moment inclusions; no check fails. This audit checks the formulas independently of the native executable; normalization cancels, so it does not duplicate the unnormalized-weight validation below.
  
  \begin{table}[t]\small
  \caption{Different formulations used by the solver and independent reference checker.}\label{tab:4}
@@ -794,7 +794,7 @@ index 922968b..a59b644 100644
  \begin{equation}\label{eq:70}
  E\widehat{S}_k=F\widehat{S}_{k-1}-c_kI_n,\qquad\widehat{S}_n:=0.
 diff --git a/v5/chunks/v07.tex b/v5/chunks/v07.tex
-index 790864f..527096a 100644
+index 790864f..412b45b 100644
 --- a/v5/chunks/v07.tex
 +++ b/v5/chunks/v07.tex
 @@ -15,12 +15,12 @@ Table~\ref{tab:2} retains the v3 rerun for the matched solution and forcing \eqr
@@ -834,9 +834,17 @@ index 790864f..527096a 100644
  \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.466\linewidth}
  >{\raggedright\arraybackslash}p{0.146\linewidth}
  >{\raggedright\arraybackslash}p{0.338\linewidth}@{}}
-@@ -91,8 +91,8 @@ The largest internal residual radius in this audit is approximately $3.07\times1
+@@ -85,14 +85,14 @@ Normalized moments through $2n-1$ & 432 & Exact moments enclosed \\
+ \end{tabular}
+ \end{minipage}\par\vspace{15.2pt}
+ 
+-The largest internal residual radius in this audit is approximately $3.07\times10^{-76}$. Exact rational examples also verify the midpoint decisions $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ at one decimal place. For $n=2$, $(\alpha,\beta)=(0,6)$, direct integration gives
++The largest internal residual radius in this audit is approximately $3.07\times10^{-76}$. Exact rational examples also verify the midpoint decisions $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ at one decimal place. For $n=2$, $(\alpha,\beta)=(0,6)$, exact evaluation and Sturm counts confirm the indexed zeros, and direct integration of the cardinal polynomials against $(1+x)^6$ gives the weights:
+ \[
+ (\xi_0,\xi_1)=(13/15,1/3),\qquad(w_0,w_1)=(100/7,4),
  \]
- checking both the asymmetric node convention and the unnormalized Gaussian weights.
+-checking both the asymmetric node convention and the unnormalized Gaussian weights.
++with $\mu_0=128/7$; both pairs lie inside the audited reference intervals. This checks both the asymmetric node convention and the unnormalized Gaussian weights.
  
 -The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath.
 +The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath. It reproduces every count, and neither the audit nor the replay reports a failure.
@@ -1059,7 +1067,7 @@ index 3fda04e..a48b2f4 100644
 -The article connects the thesis and secular-equation work to a specified general nodes-and-weights implementation, described at the level needed to reproduce its acceptance decisions rather than only its approximate outputs.
 +The report connects the thesis and secular-equation work to a specified general nodes-and-weights implementation, described at the level needed to reproduce its acceptance decisions rather than only its approximate outputs.
 diff --git a/v5/chunks/v10.tex b/v5/chunks/v10.tex
-index 76aab66..b7f29dc 100644
+index 76aab66..805477c 100644
 --- a/v5/chunks/v10.tex
 +++ b/v5/chunks/v10.tex
 @@ -42,61 +42,65 @@ The same source reports recompilation of the 2009 C++ program against ARPREC 2.2
@@ -1074,7 +1082,7 @@ index 76aab66..b7f29dc 100644
 +
 +\textbf{Competing interests.} [To be added.]
 +
-+\textbf{Data and code identification.} The native implementation and execution evidence used in this companion report are identified as \JR{} \texttt{v1.0.1} \cite{r3}, commit \texttt{7522b27d9b113e0a357036d866b3becbc8208d37}, with C++ source identical to \texttt{5fb6e439a5d1d2f905da6b1332611cdf3faa51b9}. The software is released under the MIT licence; the licence file was added in release \texttt{v1.0.2}, whose C++ source is unchanged. The independent small-order formulation audit, its exact witnesses and a checksum manifest form Supplement S1, which is supplied with this report as supplementary material. The source-and-evidence snapshots, which are required to replay the native experiments, are available to reviewers on request; a public archive with a DOI will accompany publication. Predecessor records are distinct from this native release and are not part of Supplement S1; [identification of the v3 report to be added]. The exploratory selected-node timings in Table~\ref{tab:6} belong to this report's recorded measurement session; they are not the later route-S measurements reported in the standalone \JR{} article \cite{r47}.
++\textbf{Data and code identification.} The native implementation and execution evidence used in this companion report are identified as \JR{} \texttt{v1.0.1} \cite{r3}, commit \texttt{7522b27d9b113e0a357036d866b3becbc8208d37}, with C++ source identical to \texttt{5fb6e439a5d1d2f905da6b1332611cdf3faa51b9}. The software is released under the MIT licence; the licence file was added in release \texttt{v1.0.2}, whose C++ source is unchanged. The independent small-order formulation audit, its exact witnesses, a standard-library replay checker and a SHA-256 checksum manifest form Supplement S1, which is supplied with this report as supplementary material. The source-and-evidence snapshots, which are required to replay the native experiments, are available to reviewers on request; a public archive with a DOI will accompany publication. Predecessor records are distinct from this native release and are not part of Supplement S1; [identification of the v3 report to be added]. The exploratory selected-node timings in Table~\ref{tab:6} belong to this report's recorded measurement session; they are not the later route-S measurements reported in the standalone \JR{} article \cite{r47}.
  
  \begingroup
  \small\urlstyle{same}%

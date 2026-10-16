@@ -193,6 +193,7 @@ Made after the review rounds; where one overlaps an entry above, it amends that 
 - **Section 1.2, overlap disclosure.** Now also names the shared route L and G comparison runs (Section 10) and calls the unused material "exploratory route-S timings". OPM Table 6 reports the same L and G runs as JR Table 8, so the earlier wording "an exploratory selected-node timing session that is not used here" was incomplete.
 - **Reference [30] annotation.** Adds "route L and G comparison runs" to the material shared with this article.
 - **Section 12, Use of AI-assisted tools.** Claude Code is now also credited with "the formulation audit of Supplement S1". The text stays word-for-word identical to OPM.
+- **Section 8.1, S1 paragraph.** The cardinal-polynomial integrals are evaluated in exact rational interval arithmetic and give reference intervals, not exact values; the text now says that they check both normalized-weight enclosures (S1 verification of 2026-10-17).
 
 ## Not changed: needs the authors
 
@@ -210,7 +211,7 @@ Findings that recommended restoring en dashes were overridden by decision 1. Fin
 Generated from the two PDFs (`tools/textdiff.py`); running headers that moved between pages also show up as insert/delete pairs.
 
 ```text
-original tokens 22885, rebuilt tokens 23291, similarity 0.9592
+original tokens 22885, rebuilt tokens 23303, similarity 0.9589
 
 [insert] ...for Rational Parameters Tamaz Vashakmadze and Revaz Chikashua
    ORIG: 
@@ -341,6 +342,21 @@ original tokens 22885, rebuilt tokens 23291, similarity 0.9592
    ORIG: as Supplement S1
    NEW : 
    then: . Its exact cardinal - polynomial integrals check
+
+[delete] ...order formulation audit as Supplement S1 . Its
+   ORIG: exact
+   NEW : 
+   then: cardinal - polynomial integrals check normalized weights ,
+
+[insert] ...S1 . Its exact cardinal - polynomial integrals
+   ORIG: 
+   NEW : , evaluated in exact rational interval arithmetic against exact normalized moments ,
+   then: check normalized weights , and its archived rational
+
+[replace] .... Its exact cardinal - polynomial integrals check
+   ORIG: normalized weights
+   NEW : both normalizedweight enclosures
+   then: , and its archived rational witnesses can be
 
 [replace] ...polynomial integrals check normalized weights , and its
    ORIG: archived

@@ -1,9 +1,12 @@
 # Supplement S1 - independent small-order formulation audit
 
-Supplement S1 checks the certificate formulas in Section 5 of the article on
-a small grid of Gauss-Jacobi problems. The formulas are (30)-(33),
-(37)-(42), (46), (51)-(55) and (56)-(59). Each formula is implemented a second
-time from its printed form. Every certificate is then tested against
+Supplement S1 checks the certificate formulas in Section 5 of the companion
+report (T. Vashakmadze and R. Chikashua, Orthogonal-polynomial methods for
+boundary-value problems and secular equations) on a small grid of Gauss-Jacobi
+problems. Equation, section and table numbers below are those of that report.
+The formulas are (30)-(32), (37)-(42), (46), (51)-(55) and (56)-(59); (33) is
+used only to polish the untrusted candidates. Each formula is implemented a
+second time from its printed form. Every certificate is then tested against
 references built in other ways.
 
 ## Files
@@ -127,13 +130,20 @@ shifting one bracket by 10^-80, makes the replay fail.
 ## How to run
 
 ```
-python -X utf8 -P audit_formulation.py                # writes formulation_witnesses.json.gz
 python -X utf8 -P replay_formulation_witnesses.py     # stdlib only; checks SHA256SUMS if present
 sha256sum -c SHA256SUMS
+python -X utf8 -P audit_formulation.py OUTDIR         # needs SymPy and mpmath; writes OUTDIR/formulation_witnesses.json.gz
 ```
 
+Without OUTDIR the audit writes into its own folder and replaces the shipped
+witness file.
+
 The witness file is byte-for-byte reproducible: the gzip mtime is 0 and the
-JSON has no timestamps. Two consecutive audit runs gave the same SHA-256.
+JSON has no timestamps. It records the Python, platform, SymPy and mpmath
+versions, so a regenerated file equals the shipped one byte for byte only in
+the recorded environment. Two consecutive audit runs gave the same SHA-256, and
+on 2026-10-17 a fresh run into a separate folder, in that environment, gave a
+file identical to the shipped one.
 
 ## Results (this run)
 
@@ -168,17 +178,20 @@ nodes 1 and 3. Those nodes are the rational zeros +1/2 and -1/2.
 - Here b_i = 1/2 is rational and the dyadic center is exactly +-1/2.
 - The vector is exact, (S, S, 0, -S, -S), so the residual row is exactly zero.
 - Then rho = 1/(S isqrt(S_v)), about 3.7e-155.
-- The selected enclosure is therefore about 1e-154 wide. It contains the true
-  value w/mu0 = 1/4.
+- The selected enclosure contains the true value w/mu0 = 1/4. It is about
+  2.2e-78 wide, because eta^- = S/(2S+1) lies about 2^-258 below eta^+ = 1/2,
+  but its upper end lies only about 1.0e-154 above 1/4.
 - The reference interval, which depends on the irrational zeros +-sqrt(3)/2,
-  was about 1e-90 wide. Being wider than the enclosure, it could not be
-  contained in it.
+  was about 1e-90 wide and reached about 1e-90 above 1/4, beyond the upper end
+  of the enclosure, so it could not be contained in it.
 
 This was a limit of the reference's resolution, not an error in the formula.
 The fix narrows the reference rather than weakening the test. The brackets
 still satisfy the specified width bound of at most 10^-90. With B = 256, rho
-is never below 1/(S isqrt(S_v)), which is about 2^-512 / ||v||. So 10^-200 is
-narrower than any enclosure tested here.
+is never below 1/(S isqrt(S_v)), which is about 2^-512 / ||v||. In this run the
+smallest containment margins are about 3.0e-155 (residual intervals), 1.8e-154
+(product enclosures) and 1.0e-154 (selected enclosures), so brackets of width
+at most 10^-200 are far narrower than any margin tested here.
 
 ## Versions and timing
 
@@ -190,8 +203,8 @@ narrower than any enclosure tested here.
 
 ## Independence statement
 
-These scripts were written from the formulas printed in the article (Sections
-5.2-5.9, Section 9.3 and Table 4) and from standard identities: DLMF 18.5.8,
+These scripts were written from the formulas printed in the companion report
+(Sections 5.2-5.9, Section 9.3 and Table 4) and from standard identities: DLMF 18.5.8,
 the beta-integral moments, and Sturm's theorem. They do not read, import or
 call any part of the JacobiRoots repository, including its `main.cpp`, its
 `tests/` and its `reproducibility/` code. They do not run the native

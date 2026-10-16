@@ -85,11 +85,11 @@ Normalized moments through $2n-1$ & 432 & Exact moments enclosed \\
 \end{tabular}
 \end{minipage}\par\vspace{15.2pt}
 
-The largest internal residual radius in this audit is approximately $3.07\times10^{-76}$. Exact rational examples also verify the midpoint decisions $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ at one decimal place. For $n=2$, $(\alpha,\beta)=(0,6)$, direct integration gives
+The largest internal residual radius in this audit is approximately $3.07\times10^{-76}$. Exact rational examples also verify the midpoint decisions $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ at one decimal place. For $n=2$, $(\alpha,\beta)=(0,6)$, exact evaluation and Sturm counts confirm the indexed zeros, and direct integration of the cardinal polynomials against $(1+x)^6$ gives the weights:
 \[
 (\xi_0,\xi_1)=(13/15,1/3),\qquad(w_0,w_1)=(100/7,4),
 \]
-checking both the asymmetric node convention and the unnormalized Gaussian weights.
+with $\mu_0=128/7$; both pairs lie inside the audited reference intervals. This checks both the asymmetric node convention and the unnormalized Gaussian weights.
 
 The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath. It reproduces every count, and neither the audit nor the replay reports a failure.
 

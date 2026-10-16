@@ -287,6 +287,8 @@ Made after the review rounds; where one overlaps an entry above, it amends that 
 - **Reference [47] annotation.** Now says that [47] shares the native correctness evidence and the L and G comparison runs with this report, and reports the later load-gated selected-node comparison (OPM Table 6 caption already states that [47] reports the same L and G runs).
 - **Reference [3].** Adds "a public archive with a DOI will accompany publication", matching JR [7] and the Declarations.
 - **Declarations, Use of AI-assisted tools.** Claude Code is now also credited with "the formulation audit of Supplement S1" (the S1 scripts were written with Claude Code on 2026-10-16). The text stays word-for-word identical to JR.
+- **Section 9.3, the n = 2, (0,6) example.** S1 confirms the nodes 13/15 and 1/3 by exact evaluation and Sturm counts and obtains only the weights 100/7 and 4 by integrating the cardinal polynomials against (1+x)^6 (mu0 = 128/7); the text now says so (S1 verification of 2026-10-17).
+- **Declarations, data and code identification.** The list of S1 contents now includes the standard-library replay checker, as Sections 9.3 and 9.7 already did.
 
 ## Not changed: needs the authors
 
@@ -307,7 +309,7 @@ Findings that recommended restoring en dashes were overridden by decision 1. Fin
 Generated from the two PDFs (`tools/textdiff.py`); running headers that moved between pages also show up as insert/delete pairs.
 
 ```text
-original tokens 27338, rebuilt tokens 28043, similarity 0.9227
+original tokens 27338, rebuilt tokens 28095, similarity 0.9227
 
 [insert] ...Jacobi nodes and weights Tamaz Vashakmadze Revaz Chikashua
    ORIG: 
@@ -684,6 +686,26 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
    NEW : 0
    then: , SymPy 1 . 14 . 0 [
 
+[insert] ...) = ( 0 , 6 ) ,
+   ORIG: 
+   NEW : exact evaluation and Sturm counts confirm the indexed zeros , and
+   then: direct integration gives ( ξ0 , ξ1 )
+
+[insert] ...( 0 , 6 ) , direct integration
+   ORIG: 
+   NEW : of the cardinal polynomials against ( 1 + x ) 6
+   then: gives ( ξ0 , ξ1 ) = (
+
+[insert] ...0 , 6 ) , direct integration gives
+   ORIG: 
+   NEW : the weights :
+   then: ( ξ0 , ξ1 ) = ( 13
+
+[replace] ...( 100 / 7 , 4 ) ,
+   ORIG: checking
+   NEW : with μ0 = 128 / 7 ; both pairs lie inside the audited reference intervals . This checks
+   then: both the asymmetric node convention and the unnormalized
+
 [insert] ...This replay uses neither SymPy nor mpmath .
    ORIG: 
    NEW : It reproduces every count , and neither the audit nor the replay reports a failure .
@@ -709,15 +731,15 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
    NEW : SHA256SUMS
    then: . The predecessor symmetric - root results are
 
+[insert] ...The executable SHA - 256 is 8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946 .
+   ORIG: 
+   NEW : Orthogonal - polynomial methods
+   then: Runs are singlethreaded . CTest ' s single
+
 [replace] ...SHA - 256 is 8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946 . Runs are
    ORIG: singlethreaded
    NEW : single - threaded
    then: . CTest ' s single regression target passed
-
-[insert] ...Arb Gauss - Legendre comparison . The exact
-   ORIG: 
-   NEW : Orthogonal - polynomial methods
-   then: verifier constructs generalized - binomial Jacobi polynomials and
 
 [delete] ...The evidence tooling has 139 unit tests .
    ORIG: Orthogonal - polynomial methods
@@ -731,7 +753,7 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
 
 [insert] ...Linux reproduction below ran all 40 together .
    ORIG: 
-   NEW : Independent reference check . A separate Arb - based program shares no source code with JacobiRoots and differs in its polynomial normalization , arithmetic model , weight formula , and gamma implementation ; on Windows it ran under Python 3 . 14 . 0 with python - flint 0 . 9 . 0 ( FLINT 3 . 6 . 0 ) . It evaluates the standardnormalization recurrence [ 5 ] , Eq . 18 . 9 . 2 as a ratio recurrence in Arb [ 24 ] , [ 25 ] , rather than the monic Jacobi matrix in the program ' s integer and directed - rounding arithmetic . Both stacks ultimately use GMP , and FLINT links MPFR . Sturm sign counts at exact dyadic points x ∗ ± εprove the index independently . Szegő ' s formula [ 33 ] , Eq . ( 15 . 3 . 1 ) , gives the unnormalized weight : wj = 2α + β + 1Γ ( n + α + 1 ) Γ ( n + β + 1 ) Γ ( n + α + β + 1 ) n ! ( 1 - ξ2 j ) [ P ( α , β ) ′ n ( ξj ) ] 2 . The derivative is evaluated through the ( α + 1 , β + 1 ) family [ 5 ] , Eq . 18 . 9 . 15 , and gamma values through Arb , rather than through node products , eigenvector bounds , or MPFR log - gamma . Exact comparisons check every printed radius and every decimal that carries a rounding claim , together with output format , indices , summary maxima , status , and exit code . Failure cases are checked only for the weaker statements their statuses assert . When the program names only the first five undecided entries of a kind and reports the rest only by their number K , the unnamed entries cannot be attributed individually , and the checker only bounds their misroundings by K ; in Table 5 this affects only the DNC run , where all 15 unnamed entries are weights without a rounding claim . Complete rules are also checked for moment inclusions μ0 , . . . , μ4 , or through μ3 when n = 2 ; this native check is distinct from the through - 2n - 1 small - order audit . Across Table 5 , the checker verified 20 , 383 printed nodes and 19 , 368 printed unnormalized weights , comprising 20 , 369 index proofs , 39 , 726 rounding decisions , and 39 , 751 radius containments . The checker confirmed all 39 , 711 decimal outputs carrying a rounding claim . The other 15 rounding decisions examined unclaimed weights from the DNC run ; five differed from the correctly rounded value , consistently with that status . Of the containments , 14 in four weak - status runs establish only that the interval contains some zero . There were 526 additional comparisons with Arb ' s dedicated Gauss - Legendre routine [ 23 ] , at no more than 432 bits ; the checker ' s highest working precision , 33 , 505 bits , occurred in the d = 104 case . No checked claim failed . The signed ties 1 / 4 ↦ → 0 . 3 and - 1 / 4 ↦ → - 0 . 3 were confirmed in complete - rule and selected - node modes . These are counts of checked printed entries ; symmetry supplies reflected rule entries without new printed lines . Mutation tests of the checker alter digits , radii , indices , normalization , status , exit codes , and summary fields and require the corruptions to be rejected . Normalization sweep . Of the 34 Table 5 runs printing weights , 25 use the general MPFR log - gamma path ; these account for 16 , 837 checked weights . A separate sweep covers 105 distinct parameter pairs , 36 on closed forms and 69 on log - gamma , in 451 runs with n ∈ { 3 , 8 } and d ∈ { 30 , 100 } , including both modes . The 101 in - range pairs produced independently checked weights : 2 , 017 weights and 1 , 965 moment inclusions through degree 4 in 393 complete - rule runs . Four deliberately out - of - range pairs produced 20 predicted refusals . Thus 431 runs passed their certification checks , 20 were correctly refused , and none failed its expected outcome . The sweep includes seven pairs with α + β + 1 = 0 ( six using log - gamma ) , seven with α + β + 1 < 0 , integers Orthogonal - polynomial methods
+   NEW : Independent reference check . A separate Arb - based program shares no source code with JacobiRoots and differs in its polynomial normalization , arithmetic model , weight formula , and gamma implementation ; on Windows it ran under Python 3 . 14 . 0 with python - flint 0 . 9 . 0 ( FLINT 3 . 6 . 0 ) . It evaluates the standardnormalization recurrence [ 5 ] , Eq . 18 . 9 . 2 as a ratio recurrence in Arb [ 24 ] , [ 25 ] , rather than the monic Jacobi matrix in the program ' s integer and directed - rounding arithmetic . Both stacks ultimately use GMP , and FLINT links MPFR . Sturm sign counts at exact dyadic points x ∗ ± εprove the index independently . Szegő ' s formula [ 33 ] , Eq . ( 15 . 3 . 1 ) , gives the unnormalized weight : wj = 2α + β + 1Γ ( n + α + 1 ) Γ ( n + β + 1 ) Γ ( n + α + β + 1 ) n ! ( 1 - ξ2 j ) [ P ( α , β ) ′ n ( ξj ) ] 2 . The derivative is evaluated through the ( α + 1 , β + 1 ) family [ 5 ] , Eq . 18 . 9 . 15 , and gamma values through Arb , rather than through node products , eigenvector bounds , or MPFR log - gamma . Exact comparisons check every printed radius and every decimal that carries a rounding claim , together with output format , indices , summary maxima , status , and exit code . Failure cases are checked only for the weaker statements their statuses assert . When the program names only the first five undecided entries of a kind and reports the rest only by their number K , the unnamed entries cannot be attributed individually , and the checker only bounds their misroundings by K ; in Table 5 this affects only the DNC run , where all 15 unnamed entries are weights without a rounding claim . Complete rules are also checked for moment inclusions μ0 , . . . , μ4 , or through μ3 when n = 2 ; this native check is distinct from the through - 2n - 1 small - order audit . Across Table 5 , the checker verified 20 , 383 printed nodes and 19 , 368 printed unnormalized weights , comprising 20 , 369 index proofs , 39 , 726 rounding decisions , and 39 , 751 radius containments . The checker confirmed all 39 , 711 decimal outputs carrying a rounding claim . The other 15 rounding decisions examined unclaimed weights from the DNC run ; five differed from the correctly rounded value , consistently with that status . Of the containments , 14 in four weak - status runs establish only that the interval contains some zero . There were 526 additional comparisons with Arb ' s dedicated Gauss - Legendre routine [ 23 ] , at no more than 432 bits ; the checker ' s highest working precision , 33 , 505 bits , occurred in the d = 104 case . No checked claim failed . The signed ties 1 / 4 ↦ → 0 . 3 and - 1 / 4 ↦ → - 0 . 3 were confirmed in complete - rule and selected - node modes . These are counts of checked printed entries ; symmetry supplies reflected rule entries without new printed lines . Mutation tests of the checker alter digits , radii , indices , normalization , status , exit codes , and summary fields and require the corruptions to be rejected . Normalization sweep . Of the 34 Table 5 runs printing weights , 25 use the general MPFR log - gamma path ; these account for 16 , 837 checked weights . A separate sweep covers 105 distinct parameter pairs , 36 on closed forms and 69 on log - gamma , in 451 runs with n ∈ { 3 , 8 } and d ∈ { 30 , 100 } , including both modes . The 101 in - range pairs produced independently checked weights : 2 , 017 weights and 1 , 965 moment inclusions through degree 4 in 393 complete - rule runs . Four deliberately out - of - range pairs produced 20 predicted refusals . Thus 431 runs passed their certification checks , 20 were correctly refused , and none failed its expected outcome . Orthogonal - polynomial methods
    then: Table 5 . Native results of the pinned
 
 [insert] ...runs , with ranges in the text .
@@ -760,9 +782,14 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
    then: - 1 / 2 k = 1 IS
 
 [delete] .... 3 5 intervals Orthogonal - polynomial methods
-   ORIG: Independent reference check . A separate Arb - based program shares no source code with JacobiRoots and differs in its polynomial normalization , arithmetic model , weight formula , and gamma implementation ; on Windows it ran under Python 3 . 14 . 0 with python - flint 0 . 9 . 0 ( FLINT 3 . 6 . 0 ) . It evaluates the standardnormalization recurrence [ 5 ] , Eq . 18 . 9 . 2 as a ratio recurrence in Arb [ 24 ] , [ 25 ] , rather than the monic Jacobi matrix in the program ' s integer and directed - rounding arithmetic . Both stacks ultimately use GMP , and FLINT links MPFR . Sturm sign counts at exact dyadic points x ∗ ± εprove the index independently . Szegő ' s formula [ 33 ] , Eq . ( 15 . 3 . 1 ) , gives the unnormalized weight : wj = 2α + β + 1Γ ( n + α + 1 ) Γ ( n + β + 1 ) Γ ( n + α + β + 1 ) n ! ( 1 - ξ2 j ) [ P ( α , β ) ′ n ( ξj ) ] 2 . The derivative is evaluated through the ( α + 1 , β + 1 ) family and gamma values through Arb , rather than through node products , eigenvector bounds , or MPFR log - gamma [ 33 ] . Exact comparisons check every printed radius and every decimal that carries a rounding claim , together with output format , indices , summary maxima , status , and exit code . Failure cases are checked only for the weaker statements their statuses assert . When the program names only the first five undecided entries of a kind and reports the rest only by their number K , the unnamed entries cannot be attributed individually , and the checker only bounds their misroundings by K ; in Table 5 this affects only the DNC run , where all 15 unnamed entries are weights without a rounding claim . Complete rules are also checked for moment inclusions μ0 , . . . , μ4 , or through μ3 when n = 2 ; this native check is distinct from the through - 2n - 1 small - order audit . Across Table 5 , the checker verified 20 , 383 printed nodes and 19 , 368 printed unnormalized weights , comprising 20 , 369 index proofs , 39 , 726 rounding decisions , and 39 , 751 radius containments . The checker confirmed all 39 , 711 decimal outputs carrying a rounding claim . The other 15 rounding decisions examined unclaimed weights from the DNC run ; five differed from the correctly rounded value , consistently with that status . Of the containments , 14 in four weak - status runs establish only that the interval contains some zero . There were 526 additional comparisons with Arb ' s dedicated Gauss - Legendre routine [ 23 ] , at no more than 432 bits ; the checker ' s highest working precision , 33 , 505 bits , occurred in the d = 104 case . No check failed . The signed ties 1 / 4 ↦ → 0 . 3 and - 1 / 4 ↦ → - 0 . 3 were confirmed in complete - rule and selected - node modes . These are counts of checked printed entries ; symmetry supplies reflected rule entries without new printed lines . Mutation tests of the checker alter digits , radii , indices , normalization , status , exit codes , and summary fields and require the corruptions to be rejected . Normalization sweep . Of the 34 Table 5 runs printing weights , 25 use the general MPFR log - gamma path ; these account for 16 , 837 checked weights . A separate sweep covers 105 distinct parameter pairs , 36 on closed forms and 69 on log - gamma , in 451 runs with n ∈ { 3 , 8 } and d ∈ { 30 , 100 } , including both modes . The 101 in - range pairs produced independently checked weights : 2 , 017 weights and 393 moment sum rules . Four deliberately out - of - range pairs produced 20 predicted refusals . Thus 431 runs passed their certification checks , 20 were correctly refused , and none failed its expected outcome . The sweep includes seven pairs with α + β + 1 = 0 ( six using log - gamma ) , seven with a negative sum , integers
+   ORIG: Independent reference check . A separate Arb - based program shares no source code with JacobiRoots and differs in its polynomial normalization , arithmetic model , weight formula , and gamma implementation ; on Windows it ran under Python 3 . 14 . 0 with python - flint 0 . 9 . 0 ( FLINT 3 . 6 . 0 ) . It evaluates the standardnormalization recurrence [ 5 ] , Eq . 18 . 9 . 2 as a ratio recurrence in Arb [ 24 ] , [ 25 ] , rather than the monic Jacobi matrix in the program ' s integer and directed - rounding arithmetic . Both stacks ultimately use GMP , and FLINT links MPFR . Sturm sign counts at exact dyadic points x ∗ ± εprove the index independently . Szegő ' s formula [ 33 ] , Eq . ( 15 . 3 . 1 ) , gives the unnormalized weight : wj = 2α + β + 1Γ ( n + α + 1 ) Γ ( n + β + 1 ) Γ ( n + α + β + 1 ) n ! ( 1 - ξ2 j ) [ P ( α , β ) ′ n ( ξj ) ] 2 . The derivative is evaluated through the ( α + 1 , β + 1 ) family and gamma values through Arb , rather than through node products , eigenvector bounds , or MPFR log - gamma [ 33 ] . Exact comparisons check every printed radius and every decimal that carries a rounding claim , together with output format , indices , summary maxima , status , and exit code . Failure cases are checked only for the weaker statements their statuses assert . When the program names only the first five undecided entries of a kind and reports the rest only by their number K , the unnamed entries cannot be attributed individually , and the checker only bounds their misroundings by K ; in Table 5 this affects only the DNC run , where all 15 unnamed entries are weights without a rounding claim . Complete rules are also checked for moment inclusions μ0 , . . . , μ4 , or through μ3 when n = 2 ; this native check is distinct from the through - 2n - 1 small - order audit . Across Table 5 , the checker verified 20 , 383 printed nodes and 19 , 368 printed unnormalized weights , comprising 20 , 369 index proofs , 39 , 726 rounding decisions , and 39 , 751 radius containments . The checker confirmed all 39 , 711 decimal outputs carrying a rounding claim . The other 15 rounding decisions examined unclaimed weights from the DNC run ; five differed from the correctly rounded value , consistently with that status . Of the containments , 14 in four weak - status runs establish only that the interval contains some zero . There were 526 additional comparisons with Arb ' s dedicated Gauss - Legendre routine [ 23 ] , at no more than 432 bits ; the checker ' s highest working precision , 33 , 505 bits , occurred in the d = 104 case . No check failed . The signed ties 1 / 4 ↦ → 0 . 3 and - 1 / 4 ↦ → - 0 . 3 were confirmed in complete - rule and selected - node modes . These are counts of checked printed entries ; symmetry supplies reflected rule entries without new printed lines . Mutation tests of the checker alter digits , radii , indices , normalization , status , exit codes , and summary fields and require the corruptions to be rejected . Normalization sweep . Of the 34 Table 5 runs printing weights , 25 use the general MPFR log - gamma path ; these account for 16 , 837 checked weights . A separate sweep covers 105 distinct parameter pairs , 36 on closed forms and 69 on log - gamma , in 451 runs with n ∈ { 3 , 8 } and d ∈ { 30 , 100 } , including both modes . The 101 in - range pairs produced independently checked weights : 2 , 017 weights and 393 moment sum rules . Four deliberately out - of - range pairs produced 20 predicted refusals . Thus 431 runs passed their certification checks , 20 were correctly refused , and none failed its expected outcome .
    NEW : 
-   then: and half - integers above 216 , denominators
+   then: The sweep includes seven pairs with α +
+
+[replace] ...using log - gamma ) , seven with
+   ORIG: a negative sum
+   NEW : α + β + 1 < 0
+   then: , integers and half - integers above 216
 
 [delete] ...09 s ) was within sample variation .
    ORIG: Orthogonal - polynomial methods
@@ -789,6 +816,11 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
    NEW : . It runs on python - flint and reuses the counting , locating and weight code of the reference checker of Section 9 . 4
    then: . All three routes ran under Python 3
 
+[insert] ...process column does not isolate algorithmic speedup .
+   ORIG: 
+   NEW : Orthogonal - polynomial methods
+   then: The trivial JacobiRoots process took 12 . 6
+
 [insert] ...trivial JacobiRoots process took 12 . 6 ms
    ORIG: 
    NEW : ( 13
@@ -796,7 +828,7 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
 
 [replace] ...JacobiRoots process took 12 . 6 ms .
    ORIG: The
-   NEW : 0 ms in the S * session ) . Outside the timed in - process work , Orthogonal - polynomial methods the
+   NEW : 0 ms in the S * session ) . Outside the timed in - process work , the
    then: Python worker added approximately 83 - 97 ms
 
 [replace] ...12 . 6 ms . The Python worker
@@ -1001,7 +1033,7 @@ original tokens 27338, rebuilt tokens 28043, similarity 0.9227
 
 [insert] ...The independent smallorder formulation audit and exact witnesses
    ORIG: 
-   NEW : and a checksum manifest
+   NEW : , a standard - library replay checker and a SHA - 256 checksum manifest
    then: form Supplement S1 . Access to the recorded
 
 [insert] ...formulation audit and exact witnesses form Supplement S1
