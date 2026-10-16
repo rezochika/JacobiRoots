@@ -117,16 +117,34 @@ unittest command and restore its previous value afterward. Both binaries must
 match the same 18 normalized records, including exit codes, stderr and the
 retained `-o` case.
 
-## Saved audit results
+## Saved results of the release
 
-Reports under `docs/verification/` retain the 2026-10-06 Windows audit's actual
-coverage, executable hashes and timing samples. They are snapshots; rerun the
-commands above after changing the executable. The original Linux execution
-reported sanitizer runs, 915 stdout comparisons, 193 file comparisons and about
-42,000 numerical checks. Those historical counts are distinct from the saved
-audit coverage.
+The release evidence belongs to commit `5fb6e43`, whose `main.cpp`, `CMakeLists.txt` and `tests/` are
+unchanged in tags v1.0.0 to v1.0.2. It is saved under `reproducibility/results/`; see
+[reproducibility/README.md](../reproducibility/README.md) for the native matrix, the Arb reference checks, the
+normalization sweep and the comparisons. The two reports for the commands above are those of the Windows
+Release build (executable SHA-256 `8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946`), from
+2026-10-07:
 
 | Saved Windows report | Result |
+| --- | --- |
+| [Regression](../reproducibility/results/2026-10-07-windows/ctest-5fb6e43.log) | The CTest target `jacobi_regression` ran 91 Python unittest cases, all passing; none was skipped (python-flint was installed, so `ArbComparison` ran) |
+| [Independent numerics](../reproducibility/results/2026-10-07-windows/verify-adversarial-5fb6e43.json) | 248 runs (124 all-roots, 124 single-root), 708 roots, 62 reflection checks, 8 exact tie polynomials and 112 weight runs with 336 weights, of which 168 were also checked against Szegő's formula where `mu_0` is known exactly; no failures |
+
+The Linux reproduction of tag v1.0.0 by the GitHub Actions workflow
+([`results/2026-10-07-linux/`](../reproducibility/results/2026-10-07-linux/README.md); a different executable,
+SHA-256 `5e72c5ac…`) passed CTest, and its verifier report has the same counts.
+
+## Earlier snapshot (before the weights)
+
+Reports under `docs/verification/` retain the 2026-10-06 Windows audit of an earlier build (executable SHA-256
+`9314c2d2c6a65a393417bc1cd69ebb0d2345dd29ce286eda6baac2c7808a798c`), made before `-w` existed: its regression
+suite had 41 tests, and its verifier report has no weight checks. They are kept as a historical record and as the
+only saved runs of the symmetric comparison and the benchmark. The original Linux execution reported sanitizer
+runs, 915 stdout comparisons, 193 file comparisons and about 42,000 numerical checks. Those historical counts are
+distinct from the saved audit coverage.
+
+| Saved Windows report (pre-weights build) | Result |
 | --- | --- |
 | [Regression](verification/2026-10-06-windows-regression.json) | Release/Debug builds, strict compile, 41 passing tests through CTest, Debug spot check |
 | [Independent numerics](verification/2026-10-06-windows-adversarial.json) | 248 runs, 708 roots, 62 reflection checks, no failures; actual rows and summaries retained |

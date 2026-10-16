@@ -36,12 +36,12 @@ On Windows, CLion's bundled MinGW toolchain already contains GMP and MPFR; see
 ## Usage
 
 ```
-JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
+JacobiRoots [-n N] [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
 ```
 
 | Option | Meaning |
 |---|---|
-| `-n` | polynomial order $n\ge2$ |
+| `-n` | polynomial order $n\ge2$ (default 100) |
 | `-a`, `-b` | $\alpha,\beta>-1$: integer, fraction `P/Q` or finite decimal, taken exactly (default $\alpha=0$, $\beta=\alpha$) |
 | `-d` | decimal places for nodes and significant digits for weights (default 100) |
 | `-k` | certify only the zero with this index (0 = largest) |

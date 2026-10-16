@@ -1,4 +1,4 @@
-"""Format the article's compact Tables 5 and 6 (LaTeX, booktabs) from the saved JSON reports.
+"""Format the article's compact Tables 5 and 8 (LaTeX, booktabs) from the saved JSON reports.
 
 Every number in the two tables comes from the reports; nothing is typed by hand.
 
