@@ -36,20 +36,28 @@
 // if it stays undecided.  No weights unless the indices are proven.  With alpha = beta and odd n, all-roots mode also
 // prints the exact zero 0, as root[n/2], and its weight once completeness is proven.
 //
-// Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
+// Build:  cmake (see CMakeLists.txt), or  g++ -O2 -std=c++20 -pthread -o JacobiRoots main.cpp -lmpfr -lgmp
 //         (MinGW: add -municode for Unicode arguments; that exe needs the toolchain's bin directory on PATH
 //         unless linked with -static-libgcc -static-libstdc++ next to a copy of libwinpthread-1.dll, as the
 //         CMake build does)
-// Usage:  JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
+// Usage:  JacobiRoots -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-j N] [-q] [-w] [-o FILE]
 //   -n  polynomial order                -a  alpha > -1: integer, fraction P/Q or decimal (default 0)
 //   -b  beta  > -1, same syntax (default: beta = alpha; then only the positive zeros are computed, by symmetry,
 //       and in all-roots mode with -w and odd n also the zero 0)
 //   -d  target decimal digits (100)     -B  fixed-point bits of the certificate (default: target bits + 64)
 //   -k  certify only the root with index k (0 = largest)      -q  summary only     -o  write roots to file
 //   -w  also the quadrature weights (d significant digits)
+//   -j  workers in all-roots mode (default: the logical processors, 1 if unknown).  The zeros' work is independent,
+//       so candidates, certificates and weights are computed K at a time: in threads when the linked MPFR is
+//       thread-safe (mpfr_buildopt_tls_p), else in worker processes (this executable with the hidden argument
+//       --worker, exact values over pipes).  -k, -j 1 and small runs stay serial.  Every printed value, radius,
+//       status and file is the same for every -j and backend; only newton= and certificate= differ.
 // Exit status: 0 certified, 1 not certified, 2 invalid arguments, -w weights out of range (mu_0 or, in all-roots mode,
 // K' = 4^(n-1) K beyond 2^(+-2^24)), output error or out of memory.
 
+#if defined(_WIN32) && !defined(_WIN32_WINNT)
+#define _WIN32_WINNT 0x0A00              // expose the SDK's creation-time job-list attribute (Windows 10+)
+#endif
 #include <cstdarg>                      // before gmp.h/mpfr.h: declares mpfr_vasprintf
 #include <gmp.h>
 #include <mpfr.h>
@@ -68,6 +76,12 @@
 #include <memory>
 #include <new>
 #include <numbers>
+#include <atomic>
+#include <cstdint>
+#include <exception>
+#include <mutex>
+#include <system_error>
+#include <thread>
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -80,7 +94,19 @@
 #include <fcntl.h>
 #else
 #include <sys/stat.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
+extern char** environ;
 #endif
 
 #ifdef __MINGW32__
@@ -1159,15 +1185,20 @@ static FILE* open_output(const char* name, bool existed, bool truncate, const ch
     return f;
 }
 
-[[noreturn]] static void out_of_memory() { fputs("out of memory\n", stderr); exit(2); }
+static thread_local bool on_worker_thread = false;             // a worker thread cannot unwind: it ends the process at once
+[[noreturn]] static void out_of_memory() { fputs("out of memory\n", stderr); if (on_worker_thread) _Exit(2); exit(2); }
 static void* xmalloc(size_t size) { void* ptr = malloc(size); if (!ptr) out_of_memory(); return ptr; }
 static void* xrealloc(void* ptr, size_t, size_t size) { ptr = realloc(ptr, size); if (!ptr) out_of_memory(); return ptr; }
 static void xfree(void* ptr, size_t) { free(ptr); }
 
-static bool get_long(const char* opt, const char* s, long lo, long hi, long* out) {
+static bool parse_long(const char* s, long lo, long hi, long* out) {   // a decimal integer in [lo, hi], no leading blanks
     errno = 0; char* end; long v = strtol(s, &end, 10);
-    bool start_ok = (s[0] >= '0' && s[0] <= '9') || s[0] == '-' || s[0] == '+';          // no leading blanks
+    bool start_ok = (s[0] >= '0' && s[0] <= '9') || s[0] == '-' || s[0] == '+';
     if (start_ok && end != s && *end == 0 && errno == 0 && v >= lo && v <= hi) { *out = v; return true; }
+    return false;
+}
+static bool get_long(const char* opt, const char* s, long lo, long hi, long* out) {
+    if (parse_long(s, lo, hi, out)) return true;
     errorf("%s expects an integer in [%ld, %ld], got '%s'\n", opt, lo, hi, s);
     return false;
 }
@@ -1200,14 +1231,594 @@ static bool parse_rational(const char* str, mpq_t a) {
     return true;
 }
 
+// ---------------------------------------------------------------- parallel all-roots computation (-j)
+// In all-roots mode the work per zero is independent.  A root task is the candidate at precision P, or the refinement
+// of an exact x at P (P > 0), then the certificate with B bits (B > 0); a weight task is weight_product at one position
+// over the exact centers and radii of all zeros.  Both are pure functions of exact inputs, so every backend gives the
+// same bits: serial runs them in index order (the loops of the 2009 program), threads in K std::threads (MPFR built
+// thread-safe), processes in K copies of this executable started with --worker (a line protocol over pipes, exact
+// values only).  Workers compute; the main thread merges by index and makes every decision.  Selection per run:
+// serial for -k, -j 1, one task, or cnt n T below PAR_MIN_WORK_* (threads, processes); the test-only environment
+// variable JACOBI_PARALLEL=serial|thread|process forces a backend and ignores the thresholds.
+enum ParMode { PAR_SERIAL, PAR_THREADS, PAR_PROCESSES };
+// cnt * n * T below which a run stays serial; -j 16 suggestions double the measured crossovers, rounded up.
+// (tests/benchmark_parallel.py --calibrate --runs 5, 2026-10-08, Ryzen 9 7950X, creation-time job assignment:
+// processes 160 ms -> 6e7, threads 15 ms -> 7e5 suggested; retained 3e7/5e5 are within 2x, not exact doubled crossovers.)
+static const double PAR_MIN_WORK_THREADS = 5e5, PAR_MIN_WORK_PROCESSES = 3e7;
+static const char* const PROTOCOL = "JACOBI 1";                                // the worker protocol's version
+static const char* g_argv0 = NULL;                                             // POSIX: the executable, if /proc fails
+
+struct Problem {                        // the exact setup of every root task, built the same way in run() and in a worker
+    Coeffs co; mpq_t a, b; double alpha, beta; int cheb;      // cheb: exact Chebyshev starts (alpha = beta = -1/2: -1, 1/2: +1)
+    std::unique_ptr<StartValues> sv;                           // start_values(): where run() times it (newton=)
+    Problem(long n, const mpq_t aq, const mpq_t bq) : co(n, aq, bq), alpha(mpq_get_d(aq)), beta(mpq_get_d(bq)), cheb(0) {
+        mpq_inits(a, b, NULL); mpq_set(a, aq); mpq_set(b, bq);
+        if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
+        if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), 1) == 0) cheb = +1;
+    }
+    ~Problem() { mpq_clears(a, b, NULL); }
+    Problem(const Problem&) = delete; Problem& operator=(const Problem&) = delete;
+    void start_values() { if (cheb == 0 && !sv) sv.reset(new StartValues(co)); }
+};
+static void wide_exponent_range() { mpfr_set_emax(mpfr_get_emax_max()); mpfr_set_emin(mpfr_get_emin_min()); }   // -w
+
+// one root task on r = root l: steps is set by the candidate and added to by a refinement
+static void root_task(const Problem& pr, Newton* N, long l, bool from_candidate, mpfr_prec_t P, unsigned long B, Root& r, int& steps) {
+    if (from_candidate) { mpfr_set_prec(r.x, P); steps = N->candidate(l, pr.alpha, pr.beta, pr.cheb, pr.sv.get(), r.x); }
+    else if (P > 0) { mpfr_prec_round(r.x, P, MPFR_RNDN); steps += N->refine(r.x); }
+    if (B > 0) certify_root(pr.co, r, B);
+}
+
+struct WeightCtx {                      // one weight pass: the exact centers (pd bits) and radii (64) of the n zeros, K', L+-
+    long n; mpfr_t* zc; mpfr_t* zr; mpfr_ptr Kl, Kh; mpq_srcptr Lp, Lm; mpfr_prec_t pd, pw;
+};
+// one weight task: position p into w.why, w.lo, w.hi (exact), S (64 bits) and edge
+static void weight_task(const WeightCtx& c, long p, Weight& w, mpfr_t S, char& edge) {
+    mpfr_t wl, wh; mpfr_inits2(c.pw, wl, wh, (mpfr_ptr)0); bool e;
+    w.why = weight_product(p, c.n, c.zc, c.zr, c.Kl, c.Kh, c.Lp, c.Lm, c.pd, c.pw, wl, wh, S, &e);
+    edge = (char)e;
+    if (w.why == WT_OK) { mpfr_get_q(w.lo, wl); mpfr_get_q(w.hi, wh); }
+    mpfr_clears(wl, wh, (mpfr_ptr)0);
+}
+
+// K threads take the next task from a counter (the costly zeros near +-1 do not stall the region); with -w each sets
+// the exponent range; an exception is kept and rethrown on the main thread after the join (out of memory, exit 2);
+// MPFR's per-thread caches are freed before a thread ends.  A thread that cannot be started (std::system_error) stops
+// the ones already running, "cannot start a worker thread", exit 2.
+template <class F> static void run_threads(size_t tasks, size_t K, bool wide, F task) {
+    std::atomic<size_t> next(0); std::atomic<bool> stop(false); std::exception_ptr err; std::mutex guard;
+    std::vector<std::thread> th; th.reserve(K);
+    try {
+        for (size_t w = 0; w < K; w++) th.emplace_back([&]() {
+            on_worker_thread = true;
+            if (wide) wide_exponent_range();
+            try { for (size_t t; !stop && (t = next.fetch_add(1)) < tasks; ) task(t); }
+            catch (...) { std::lock_guard<std::mutex> lock(guard); if (!err) err = std::current_exception(); stop = true; }
+            mpfr_free_cache2(MPFR_FREE_LOCAL_CACHE);
+        });
+    } catch (const std::system_error&) {
+        stop = true; for (std::thread& t : th) t.join();
+        errorf("cannot start a worker thread\n"); exit(2);
+    } catch (...) {                      // e.g. bad_alloc in a thread constructor: never destroy joinable threads
+        stop = true; for (std::thread& t : th) t.join();
+        throw;
+    }
+    for (std::thread& t : th) t.join();
+    if (err) std::rethrow_exception(err);
+}
+
+// ---- the worker protocol (docs/superpowers/plans/2026-10-07-parallel-roots.md fixes it): one request or result per
+// line, fields separated by one space.  Exact values: integers in hex, fractions num/den in hex (canonical), MPFR numbers
+// <prec>:<mantissa hex>:<exponent> from mpfr_get_z_2exp (zero <prec>:0:0; <prec>:inf, <prec>:-inf, <prec>:nan); "-" is absent.
+//   main -> worker   JACOBI 1 <n> <alpha> <beta> <cheb> <wide>                    once; wide 1: the -w exponent range
+//                    R <from_candidate> <P> <B>  then  <id> <l> <x|->  ...  then  .     a root batch
+//                    W <n> <pd> <pw> <Kl> <Kh> <Lp> <Lm>  then n lines  <zc> <zr>  then  <id> <p>  ...  then  .
+//   worker -> main   <id> <steps> <x> <c|-> <rho|->  ...  then  .                  root results, in the batch's order
+//                    <id> <why> <edge> <S> <wl|-> <wh|->  ...  then  .              weight results
+// Task ids count every task sent to workers, consecutively from 0 (a region of one task stays serial and takes no id);
+// worker w of K gets tasks w, w + K, ... of a region (JACOBI_WORKER_FAIL_AT).
+static std::string hex_z(mpz_srcptr z) { std::string s(mpz_sizeinbase(z, 16) + 2, '\0'); mpz_get_str(&s[0], 16, z); s.resize(strlen(s.c_str())); return s; }
+static std::string hex_q(mpq_srcptr q) { return hex_z(mpq_numref(q)) + "/" + hex_z(mpq_denref(q)); }
+static std::string enc_f(mpfr_srcptr x) {
+    std::string s = std::to_string((long)mpfr_get_prec(x)) + ":";
+    if (mpfr_nan_p(x)) return s + "nan";
+    if (mpfr_inf_p(x)) return s + (mpfr_sgn(x) > 0 ? "inf" : "-inf");
+    if (mpfr_zero_p(x)) return s + "0:0";
+    mpz_t m; mpz_init(m); mpfr_exp_t e = mpfr_get_z_2exp(m, x);
+    s += hex_z(m) + ":" + std::to_string((long)e); mpz_clear(m);
+    return s;
+}
+static bool read_line(FILE* f, std::string& line) {           // without its '\n'; false at EOF or an unterminated end
+    line.clear(); char buf[1 << 16];
+    while (fgets(buf, sizeof buf, f)) {
+        line += buf;
+        if (line.back() == '\n') { line.pop_back(); return true; }
+    }
+    return false;
+}
+struct Fields {                         // the fields of one line, consumed left to right; ok stays false after a bad one
+    std::string line; size_t pos = 0; bool ok = true;
+    explicit Fields(const std::string& l) : line(l) {}
+    std::string next() {                                       // "" after the end (every field is non-empty)
+        if (pos > line.size()) { ok = false; return ""; }
+        size_t e = line.find(' ', pos); if (e == std::string::npos) e = line.size();
+        std::string f = line.substr(pos, e - pos); pos = e + 1;
+        if (f.empty()) ok = false;
+        return f;
+    }
+    bool done() { if (pos <= line.size()) ok = false; return ok; }   // nothing may follow the last field
+    long num(long lo, long hi) { std::string f = next(); long v = 0; if (!f.empty() && !parse_long(f.c_str(), lo, hi, &v)) ok = false; return v; }
+    void z(mpz_t out) { std::string f = next(); if (!f.empty() && mpz_set_str(out, f.c_str(), 16) != 0) ok = false; }
+    void q(mpq_t out) {
+        std::string f = next(); size_t s = f.find('/');
+        if (f.empty()) return;
+        if (s == std::string::npos || s == 0 || s + 1 >= f.size() || mpz_set_str(mpq_numref(out), f.substr(0, s).c_str(), 16) != 0
+            || mpz_set_str(mpq_denref(out), f.substr(s + 1).c_str(), 16) != 0 || mpz_sgn(mpq_denref(out)) <= 0) { ok = false; return; }
+        mpq_canonicalize(out);
+    }
+    void f(mpfr_t out) {                                       // sets out's precision; the value is exact
+        std::string s = next(); if (s.empty()) return;
+        size_t c1 = s.find(':'); long prec;
+        if (c1 == std::string::npos || !parse_long(s.substr(0, c1).c_str(), MPFR_PREC_MIN, MPFR_PREC_MAX, &prec)) { ok = false; return; }
+        mpfr_set_prec(out, (mpfr_prec_t)prec);
+        std::string rest = s.substr(c1 + 1);
+        if (rest == "nan") { mpfr_set_nan(out); return; }
+        if (rest == "inf") { mpfr_set_inf(out, 1); return; }
+        if (rest == "-inf") { mpfr_set_inf(out, -1); return; }
+        size_t c2 = rest.find(':'); long e;
+        if (c2 == std::string::npos || !parse_long(rest.substr(c2 + 1).c_str(), LONG_MIN, LONG_MAX, &e)) { ok = false; return; }
+        mpz_t m; mpz_init(m);
+        if (mpz_set_str(m, rest.substr(0, c2).c_str(), 16) != 0 || mpz_sizeinbase(m, 2) > (size_t)prec) ok = false;
+        else if (mpz_sgn(m) == 0) mpfr_set_ui(out, 0, MPFR_RNDN);
+        else if (mpfr_set_z_2exp(out, m, (mpfr_exp_t)e, MPFR_RNDN) != 0) ok = false;
+        mpz_clear(m);
+    }
+};
+
+struct ProcPool;                        // the worker processes (below)
+
+// --worker: serves root and weight batches on stdin/stdout until EOF, writing only protocol data to stdout.  Exit 2
+// after its own message (a protocol error; out of memory through out_of_memory), 3 at JACOBI_WORKER_FAIL_AT (test-only,
+// no message), 0 at EOF.  The Newton table of the most recent precision is kept, no other.  A worker dies with the main
+// process: Windows through the job object it was assigned to; Linux by PR_SET_PDEATHSIG; other POSIX systems when it
+// sees a new parent between two tasks (and, idle, at the EOF on stdin); under JACOBI_PARALLEL_NO_JOB none of this: it
+// ends its batch and finds the pipe gone.
+// JACOBI_PARALLEL_NO_JOB (test-only): the workers are not tied to the main process's lifetime (Windows: no job object;
+// Linux: no PR_SET_PDEATHSIG; other POSIX: no parent check), so that a test which kills the main process can see what
+// the workers hold of its handles (stderr, nothing else); with the tie they die with it, whatever they hold.
+static bool workers_untied() { const char* s = getenv("JACOBI_PARALLEL_NO_JOB"); return s && *s; }
+[[noreturn]] static void worker_error(const char* what) { errorf("worker: %s\n", what); exit(2); }
+static void read_batch(std::vector<std::string>& items) {    // the lines up to the end marker
+    items.clear(); std::string line;
+    while (read_line(stdin, line) && line != ".") items.push_back(line);
+    if (line != ".") worker_error("truncated batch");
+}
+static int worker_main(int argc, char** argv) {
+#ifdef _WIN32
+    (void)argc; (void)argv;
+    _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY);
+    auto orphaned = []() { return false; };
+#else
+    signal(SIGPIPE, SIG_IGN);                                  // the main process gone: a failed write, not a signal
+    bool tied = !workers_untied();
+    pid_t parent = getppid();                 // bare --worker remains usable for manual protocol probes
+    if (argc >= 3) {
+        long expected;
+        if (argc != 3 || !parse_long(argv[2], 1, LONG_MAX, &expected) || (long)(pid_t)expected != expected)
+            worker_error("bad parent pid");
+        parent = (pid_t)expected;
+    }
+    if (tied && getppid() != parent) return 2;   // the spawning parent may have died before we started
+#ifdef __linux__
+    if (tied && prctl(PR_SET_PDEATHSIG, SIGKILL) != 0) worker_error("cannot tie worker to parent");
+#endif
+    if (tied && getppid() != parent) return 2;   // close the registration race with PR_SET_PDEATHSIG
+    auto orphaned = [parent, tied]() { return tied && getppid() != parent; };
+#endif
+    long fail_at = -1; if (const char* s = getenv("JACOBI_WORKER_FAIL_AT")) if (!parse_long(s, 0, LONG_MAX, &fail_at)) fail_at = -1;
+    std::string line;
+    if (!read_line(stdin, line)) return 0;
+    Fields h(line);
+    if (h.next() != "JACOBI" || h.next() != "1") worker_error("protocol version mismatch");
+    long n = h.num(2, LONG_MAX / 4); mpq_t aq, bq; mpq_inits(aq, bq, NULL); h.q(aq); h.q(bq);
+    long cheb = h.num(-1, 1), wide = h.num(0, 1);
+    if (!h.done() || mpq_cmp_si(aq, -1, 1) <= 0 || mpq_cmp_si(bq, -1, 1) <= 0) worker_error("bad header");
+    if (wide) wide_exponent_range();
+    Problem pr(n, aq, bq); mpq_clears(aq, bq, NULL);
+    if (pr.cheb != cheb) worker_error("bad header");
+    std::unique_ptr<Newton> N; mpfr_prec_t NP = 0;
+    std::vector<std::string> items; std::string out; Root r;
+    while (read_line(stdin, line)) {
+        Fields b(line); std::string kind = b.next(); out.clear();
+        if (kind == "R") {
+            long from_candidate = b.num(0, 1), P = b.num(0, MPFR_PREC_MAX), B = b.num(0, LONG_MAX);
+            if (!b.done() || (from_candidate && P == 0)) worker_error("bad root batch");
+            read_batch(items);
+            if (from_candidate) pr.start_values();
+            if (P > 0 && NP != (mpfr_prec_t)P) { N.reset(new Newton(pr.co, (mpfr_prec_t)P)); NP = (mpfr_prec_t)P; }
+            for (const std::string& it : items) {
+                Fields f(it); long id = f.num(0, LONG_MAX), l = f.num(0, n - 1); int steps = 0;
+                if (from_candidate) { if (f.next() != "-") f.ok = false; } else f.f(r.x);
+                if (!f.done()) worker_error("bad root task");
+                if (id == fail_at) exit(3);
+                if (orphaned()) _Exit(2);
+                root_task(pr, N.get(), l, from_candidate != 0, (mpfr_prec_t)P, (unsigned long)B, r, steps);
+                out += std::to_string(id) + " " + std::to_string(steps) + " " + enc_f(r.x) + " "
+                     + (B > 0 ? hex_q(r.c) + " " + hex_q(r.rho) : std::string("- -")) + "\n";
+            }
+        } else if (kind == "W") {
+            long wn = b.num(1, LONG_MAX / 4), pd = b.num(MPFR_PREC_MIN, MPFR_PREC_MAX), pw = b.num(MPFR_PREC_MIN, MPFR_PREC_MAX);
+            mpfr_t Kl, Kh, wl, wh, S; mpfr_inits2(MPFR_PREC_MIN, Kl, Kh, (mpfr_ptr)0); b.f(Kl); b.f(Kh);
+            mpq_t Lp, Lm; mpq_inits(Lp, Lm, NULL); b.q(Lp); b.q(Lm);
+            if (!b.done() || wn != n) worker_error("bad weight pass");
+            MpfrVec zc, zr; zc.init((size_t)n, (mpfr_prec_t)pd); zr.init((size_t)n, 64);
+            for (long q = 0; q < n; q++) {
+                if (!read_line(stdin, line)) worker_error("truncated weight pass");
+                Fields f(line); f.f(zc[q]); f.f(zr[q]);
+                if (!f.done() || mpfr_get_prec(zc[q]) != (mpfr_prec_t)pd || mpfr_get_prec(zr[q]) != 64) worker_error("bad center");
+            }
+            read_batch(items);
+            mpfr_inits2((mpfr_prec_t)pw, wl, wh, (mpfr_ptr)0); mpfr_init2(S, 64);
+            for (const std::string& it : items) {
+                Fields f(it); long id = f.num(0, LONG_MAX), p = f.num(0, n - 1);
+                if (!f.done()) worker_error("bad weight task");
+                if (id == fail_at) exit(3);
+                if (orphaned()) _Exit(2);
+                bool edge;
+                int why = weight_product(p, n, zc.v.get(), zr.v.get(), Kl, Kh, Lp, Lm, (mpfr_prec_t)pd, (mpfr_prec_t)pw, wl, wh, S, &edge);
+                out += std::to_string(id) + " " + std::to_string(why) + " " + (edge ? "1 " : "0 ") + enc_f(S) + " "
+                     + (why == WT_OK ? enc_f(wl) + " " + enc_f(wh) : std::string("- -")) + "\n";
+            }
+            mpfr_clears(Kl, Kh, wl, wh, S, (mpfr_ptr)0); mpq_clears(Lp, Lm, NULL);
+        } else worker_error("unknown command");
+        out += ".\n";
+        if (fwrite(out.data(), 1, out.size(), stdout) != out.size() || fflush(stdout) != 0) return 2;   // the main process is gone
+    }
+    return 0;
+}
+
+struct Parallel {                       // the backend of the all-roots regions
+    ParMode mode; size_t K; bool wide; const Problem& pr; const std::vector<long>& idx; Root* roots; int* steps;
+    std::unique_ptr<ProcPool> pool;     // PAR_PROCESSES: started at the first region, ended by finish() or the destructor
+    Parallel(ParMode m, size_t K_, bool wide_, const Problem& p, const std::vector<long>& i, Root* r, int* s)
+        : mode(m), K(K_), wide(wide_), pr(p), idx(i), roots(r), steps(s) {}
+    ~Parallel();
+    void finish();                      // ends the workers; called before the output stage (the pool changes no output)
+    ProcPool& workers();
+    // the root tasks js: candidates at P (from_candidate), or refinements at P (P > 0), then certificates with B bits
+    void roots_region(const std::vector<size_t>& js, bool from_candidate, mpfr_prec_t P, unsigned long B);
+    // the weight tasks 0..nw-1: wts[i].why/lo/hi, S[i], edge[i]
+    void weights_region(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t* S, char* edge);
+    void roots_by_processes(const std::vector<size_t>& js, bool from_candidate, mpfr_prec_t P, unsigned long B);
+    void weights_by_processes(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t* S, char* edge);
+};
+void Parallel::roots_region(const std::vector<size_t>& js, bool from_candidate, mpfr_prec_t P, unsigned long B) {
+    size_t tasks = js.size();
+    if (mode == PAR_PROCESSES && tasks >= 2) { roots_by_processes(js, from_candidate, P, B); return; }
+    std::unique_ptr<Newton> N; if (from_candidate || P > 0) N.reset(new Newton(pr.co, P));
+    auto task = [&](size_t t) { size_t j = js[t]; root_task(pr, N.get(), idx[j], from_candidate, P, B, roots[j], steps[j]); };
+    if (mode == PAR_THREADS && tasks >= 2) run_threads(tasks, std::min(K, tasks), wide, task);
+    else for (size_t t = 0; t < tasks; t++) task(t);
+}
+void Parallel::weights_region(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t* S, char* edge) {
+    if (mode == PAR_PROCESSES && nw >= 2) { weights_by_processes(c, nw, wts, S, edge); return; }
+    auto task = [&](size_t t) { weight_task(c, (long)t, wts[t], S[t], edge[t]); };
+    if (mode == PAR_THREADS && nw >= 2) run_threads(nw, std::min(K, nw), wide, task);
+    else for (size_t t = 0; t < nw; t++) task(t);
+}
+
+// K worker processes: this executable with --worker, a pipe to its stdin and one from its stdout, stderr inherited.
+// Started one after the other (about 10 ms each); Windows restricts inheritance to the three standard handles with
+// PROC_THREAD_ATTRIBUTE_HANDLE_LIST. POSIX marks the pool's parent pipe ends FD_CLOEXEC; other inherited descriptors
+// without FD_CLOEXEC may pass to workers. A worker dies with the main process
+// (Windows 10+/Server 2016+: creation-time job assignment with KILL_ON_JOB_CLOSE; POSIX: see worker_main; neither under the test-only
+// JACOBI_PARALLEL_NO_JOB, workers_untied).  The pipes are raw OS handles, not FILE*
+// streams, so no CRT stream limit caps -j.  The main process writes every worker's batch, then reads every worker's
+// results, in the order the tasks were dealt out; a worker reads its whole batch before it computes, and writes all
+// results after it, so neither side ever blocks the other.  A worker that ends early stops the run: the others are
+// terminated, "parallel worker failed" is printed unless the worker ended with code 2 after its own message (it gets
+// 5 s to end), exit 2; a malformed answer is the same, the worker killed at once.  The pool ends before the output
+// stage (Parallel::finish: every stdin closed, exit 0 at the EOF, waited for; POSIX: SIGPIPE restored) or, unwinding
+// an out-of-memory exception in the middle of a region, by the destructor, which terminates the workers.
+struct ProcPool {
+    struct Pipe {                       // one end of a worker's pipe in the main process, raw OS I/O with read-ahead
+#ifdef _WIN32
+        HANDLE h = INVALID_HANDLE_VALUE;
+        bool valid() const { return h != NULL && h != INVALID_HANDLE_VALUE; }
+        size_t read(char* p, size_t n) { DWORD k = 0; return ReadFile(h, p, (DWORD)n, &k, NULL) ? k : 0; }   // 0: EOF (or an error)
+        bool write(const char* p, size_t n) {
+            while (n) { DWORD k = 0; if (!WriteFile(h, p, (DWORD)std::min<size_t>(n, 1u << 20), &k, NULL) || k == 0) return false; p += k; n -= k; }
+            return true;
+        }
+        void close() { if (valid()) CloseHandle(h); h = INVALID_HANDLE_VALUE; }
+#else
+        int h = -1;
+        bool valid() const { return h >= 0; }
+        size_t read(char* p, size_t n) { for (;;) { ssize_t k = ::read(h, p, n); if (k >= 0) return (size_t)k; if (errno != EINTR) return 0; } }
+        bool write(const char* p, size_t n) {
+            while (n) { ssize_t k = ::write(h, p, n); if (k < 0) { if (errno == EINTR) continue; return false; } if (k == 0) return false; p += k; n -= (size_t)k; }
+            return true;
+        }
+        void close() { if (valid()) ::close(h); h = -1; }
+#endif
+        std::string buf; size_t pos = 0;                       // read ahead, consumed up to pos
+        bool line(std::string& out) {                          // the next line without its '\n'; false at EOF (an unterminated tail is dropped)
+            size_t from = pos;
+            for (;;) {
+                size_t nl = buf.find('\n', from);
+                if (nl != std::string::npos) { out.assign(buf, pos, nl - pos); pos = nl + 1; return true; }
+                buf.erase(0, pos); pos = 0; from = buf.size();
+                char chunk[1 << 16]; size_t got = read(chunk, sizeof chunk);
+                if (got == 0) return false;
+                buf.append(chunk, got);
+            }
+        }
+    };
+    struct W { Pipe to, from;
+#ifdef _WIN32
+        HANDLE proc = NULL;
+#else
+        pid_t pid = -1;
+#endif
+    };
+    std::vector<W> w; long next_id = 0; bool busy = false;     // busy: a region is in flight
+#ifdef _WIN32
+    HANDLE job = NULL;
+#else
+    void (*old_sigpipe)(int) = SIG_DFL;
+    bool sigpipe_saved = false;
+    bool filled_standard[3] = {};           // only /dev/null descriptors created by this pool
+#endif
+    ProcPool(size_t K, const std::string& header) {
+        w.resize(K);                         // no allocation after spawn to transfer ownership into the pool
+        const std::string greeting = header + "\n";
+        try {
+#ifdef _WIN32
+        if (!workers_untied()) {                               // the job object is closed with our last handle, i.e. when we end: kills the workers
+            job = CreateJobObjectW(NULL, NULL);
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION li = {}; li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            if (!job || !SetInformationJobObject(job, JobObjectExtendedLimitInformation, &li, sizeof li)) startup_fail();
+        }
+#else
+        for (int fd = 0; fd < 3; fd++) if (fcntl(fd, F_GETFD) < 0) {
+            if (errno != EBADF) startup_fail();
+            int filler = open("/dev/null", O_RDWR);
+            if (filler != fd) { if (filler >= 0) ::close(filler); startup_fail(); }
+            filled_standard[fd] = true;
+        }                                    // temporarily fill closed standard descriptors: pipe ends stay above 2
+        struct rlimit rl;                                      // two descriptors per worker: raise the soft limit if it allows
+        if (getrlimit(RLIMIT_NOFILE, &rl) == 0 && rl.rlim_cur < 2 * K + 16) { rl.rlim_cur = std::min<rlim_t>(rl.rlim_max, 2 * K + 16); setrlimit(RLIMIT_NOFILE, &rl); }
+        old_sigpipe = signal(SIGPIPE, SIG_IGN);                // a dead worker: EPIPE on the write, not a signal (restored at the end)
+        if (old_sigpipe == SIG_ERR) startup_fail();
+        sigpipe_saved = true;
+#endif
+        for (size_t i = 0; i < K; i++) {
+            if (!spawn(w[i])) startup_fail();
+        }
+        for (size_t i = 0; i < K; i++) send(i, greeting);
+        } catch (...) { cleanup(true); throw; }    // a constructor has no destructor on an exception
+    }
+    ~ProcPool() { cleanup(busy); }
+    void cleanup(bool terminate) noexcept {
+        for (size_t i = 0; i < w.size(); i++) { if (terminate) kill(i); w[i].to.close(); w[i].from.close(); }   // idle: EOF on stdin, exit 0
+        for (W& wi : w) wait(wi);
+#ifdef _WIN32
+        if (job) CloseHandle(job);
+        job = NULL;
+#else
+        if (sigpipe_saved) signal(SIGPIPE, old_sigpipe);
+        sigpipe_saved = false;
+        for (int fd = 0; fd < 3; fd++) if (filled_standard[fd]) { ::close(fd); filled_standard[fd] = false; }
+                                             // restore missing stdio before output, or during constructor rollback
+#endif
+    }
+    [[noreturn]] void startup_fail() { cleanup(true); errorf("cannot start a worker process\n"); exit(2); }
+    ProcPool(const ProcPool&) = delete; ProcPool& operator=(const ProcPool&) = delete;
+    void send(size_t i, const std::string& s) { if (!w[i].to.write(s.data(), s.size())) fail(i, true); }
+    [[noreturn]] void fail(size_t i, bool ended) {           // ended (EOF, a refused write): its exit code decides the message; a bad answer: killed
+        busy = false;
+        for (size_t j = 0; j < w.size(); j++) if (j != i) kill(j);
+        int code = -1;
+        if (ended) { w[i].to.close(); code = finish(i, 5000); } else kill(i);
+        if (code != 2) errorf("parallel worker failed\n");
+        exit(2);
+    }
+#ifdef _WIN32
+    static std::wstring self_path() {
+        std::wstring p(MAX_PATH, L'\0');
+        for (;;) {
+            DWORD len = GetModuleFileNameW(NULL, &p[0], (DWORD)p.size());
+            if (len == 0) return L"";
+            if (len < p.size()) { p.resize(len); return p; }
+            p.resize(p.size() * 2);
+        }
+    }
+    bool spawn(W& wi) {
+        std::wstring exe = self_path(), cmd = L"\"" + exe + L"\" --worker";
+        DWORD attributes = job ? 2 : 1;
+        SIZE_T size = 0; InitializeProcThreadAttributeList(NULL, attributes, 0, &size);
+        if (exe.empty() || size == 0) return false;
+        std::vector<char> mem(size);          // finish throwing allocations before taking raw handles
+        LPPROC_THREAD_ATTRIBUTE_LIST al = (LPPROC_THREAD_ATTRIBUTE_LIST)mem.data();
+        SECURITY_ATTRIBUTES sa = { sizeof sa, NULL, TRUE };
+        HANDLE in_r, in_w, out_r, out_w, err = NULL;
+        if (!CreatePipe(&in_r, &in_w, &sa, 0)) return false;
+        if (!CreatePipe(&out_r, &out_w, &sa, 0)) { CloseHandle(in_r); CloseHandle(in_w); return false; }
+        bool ok = SetHandleInformation(in_w, HANDLE_FLAG_INHERIT, 0) && SetHandleInformation(out_r, HANDLE_FLAG_INHERIT, 0);
+        HANDLE e = GetStdHandle(STD_ERROR_HANDLE);           // the worker's stderr is ours (an inheritable duplicate)
+        if (e != NULL && e != INVALID_HANDLE_VALUE)
+            ok = ok && DuplicateHandle(GetCurrentProcess(), e, GetCurrentProcess(), &err, 0, TRUE, DUPLICATE_SAME_ACCESS);
+        HANDLE inherit[3] = { in_r, out_w, err };            // the only handles the worker gets
+        bool listed = InitializeProcThreadAttributeList(al, attributes, 0, &size);
+        ok = ok && listed && UpdateProcThreadAttribute(al, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, (err ? 3 : 2) * sizeof(HANDLE), NULL, NULL);
+        if (job) ok = ok && UpdateProcThreadAttribute(al, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &job, sizeof job, NULL, NULL);
+        STARTUPINFOEXW si = {}; si.StartupInfo.cb = sizeof si; si.StartupInfo.dwFlags = STARTF_USESTDHANDLES; si.lpAttributeList = al;
+        si.StartupInfo.hStdInput = in_r; si.StartupInfo.hStdOutput = out_w; si.StartupInfo.hStdError = err;
+        PROCESS_INFORMATION pi = {};
+        ok = ok && !exe.empty() && CreateProcessW(exe.c_str(), &cmd[0], NULL, NULL, TRUE, CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT,
+                                                  NULL, NULL, &si.StartupInfo, &pi);
+        if (listed) DeleteProcThreadAttributeList(al);
+        CloseHandle(in_r); CloseHandle(out_w); if (err) CloseHandle(err);
+        if (!ok) { CloseHandle(in_w); CloseHandle(out_r); return false; }
+        // Creation already assigned the required job: parent death cannot strand a suspended child before assignment.
+        if (ResumeThread(pi.hThread) == (DWORD)-1) {
+            TerminateProcess(pi.hProcess, 1); WaitForSingleObject(pi.hProcess, INFINITE);
+            CloseHandle(pi.hThread); CloseHandle(pi.hProcess); CloseHandle(in_w); CloseHandle(out_r);
+            return false;
+        }
+        CloseHandle(pi.hThread); wi.proc = pi.hProcess;
+        wi.to.h = in_w; wi.from.h = out_r;
+        return true;
+    }
+    void kill(size_t i) { if (w[i].proc) { TerminateProcess(w[i].proc, 1); WaitForSingleObject(w[i].proc, INFINITE); } }
+    int finish(size_t i, DWORD ms) {                           // its exit code once it ends (terminated after ms)
+        if (!w[i].proc) return -1;
+        if (WaitForSingleObject(w[i].proc, ms) != WAIT_OBJECT_0) kill(i);
+        DWORD code = 1; return GetExitCodeProcess(w[i].proc, &code) ? (int)code : -1;
+    }
+    static void wait(W& wi) { if (wi.proc) { WaitForSingleObject(wi.proc, INFINITE); CloseHandle(wi.proc); wi.proc = NULL; } }
+#else
+    static std::string self_path() {
+#ifdef __APPLE__
+        uint32_t size = 0; _NSGetExecutablePath(NULL, &size); std::string p(size + 1, '\0');
+        if (size > 0 && _NSGetExecutablePath(&p[0], &size) == 0) { p.resize(strlen(p.c_str())); return p; }
+#else
+        char buf[4096]; ssize_t len = readlink("/proc/self/exe", buf, sizeof buf);
+        if (len > 0 && (size_t)len < sizeof buf) return std::string(buf, (size_t)len);   // a full buffer may be truncated
+#endif
+        return g_argv0 ? std::string(g_argv0) : std::string();   // no /proc: argv[0] (a bare name is searched on PATH)
+    }
+    bool spawn(W& wi) {
+        std::string exe = self_path(), parent = std::to_string((long)getpid());
+        if (exe.empty()) return false;        // allocations precede the raw descriptors
+        char arg[] = "--worker"; char* argv[] = { &exe[0], arg, &parent[0], NULL };
+        int in[2], out[2];
+        if (pipe(in) != 0) return false;
+        if (pipe(out) != 0) { ::close(in[0]); ::close(in[1]); return false; }
+        if (fcntl(in[1], F_SETFD, FD_CLOEXEC) < 0 || fcntl(out[0], F_SETFD, FD_CLOEXEC) < 0) {
+            ::close(in[0]); ::close(in[1]); ::close(out[0]); ::close(out[1]); return false;
+        }                                    // our ends: for no child
+        posix_spawn_file_actions_t fa; int rc = posix_spawn_file_actions_init(&fa);
+        if (rc == 0) {
+            if (rc == 0) rc = posix_spawn_file_actions_adddup2(&fa, in[0], 0);
+            if (rc == 0) rc = posix_spawn_file_actions_adddup2(&fa, out[1], 1);
+            if (rc == 0) rc = posix_spawn_file_actions_addclose(&fa, in[0]);    // above 2: see the constructor
+            if (rc == 0) rc = posix_spawn_file_actions_addclose(&fa, out[1]);
+            if (rc == 0) rc = exe.empty() ? -1 : exe.find('/') == std::string::npos
+                           ? posix_spawnp(&wi.pid, exe.c_str(), &fa, NULL, argv, environ) : posix_spawn(&wi.pid, exe.c_str(), &fa, NULL, argv, environ);
+            int destroyed = posix_spawn_file_actions_destroy(&fa);
+            if (rc == 0 && destroyed != 0) {
+                ::kill(wi.pid, SIGKILL); int st;
+                while (waitpid(wi.pid, &st, 0) < 0 && errno == EINTR) {}
+                rc = destroyed;
+            }
+        }
+        ::close(in[0]); ::close(out[1]);                       // the child's ends
+        if (rc != 0) { ::close(in[1]); ::close(out[0]); wi.pid = -1; return false; }
+        wi.to.h = in[1]; wi.from.h = out[0];
+        return true;
+    }
+    void kill(size_t i) { if (w[i].pid > 0) { ::kill(w[i].pid, SIGKILL); wait(w[i]); } }
+    int finish(size_t i, int ms) {                             // its exit code once it ends (killed after ms)
+        int st = 0; if (w[i].pid <= 0) return -1;
+        for (int t = 0; t < ms; t += 10) {
+            pid_t ended = waitpid(w[i].pid, &st, WNOHANG);
+            if (ended == w[i].pid) { w[i].pid = -1; return WIFEXITED(st) ? WEXITSTATUS(st) : -1; }
+            if (ended < 0 && errno != EINTR) { w[i].pid = -1; return -1; }
+            usleep(10000);
+        }
+        kill(i); return -1;
+    }
+    static void wait(W& wi) { if (wi.pid > 0) { int st = 0; while (waitpid(wi.pid, &st, 0) < 0 && errno == EINTR) {} wi.pid = -1; } }
+#endif
+    // a root region: worker i gets the tasks i, i + K, ... and answers them in that order
+    void roots(const std::vector<size_t>& js, bool from_candidate, mpfr_prec_t P, unsigned long B, const std::vector<long>& idx, Root* roots, int* steps) {
+        size_t K = std::min(w.size(), js.size()); busy = true;
+        for (size_t i = 0; i < K; i++) {
+            std::string batch = "R " + std::string(from_candidate ? "1 " : "0 ") + std::to_string((long)P) + " " + std::to_string(B) + "\n";
+            for (size_t t = i; t < js.size(); t += K) {
+                size_t j = js[t];
+                batch += std::to_string(next_id + (long)t) + " " + std::to_string(idx[j]) + " " + (from_candidate ? std::string("-") : enc_f(roots[j].x)) + "\n";
+            }
+            send(i, batch + ".\n");
+        }
+        std::string line;
+        for (size_t i = 0; i < K; i++) {
+            for (size_t t = i; t < js.size(); t += K) {
+                if (!w[i].from.line(line)) fail(i, true);
+                Fields f(line); size_t j = js[t];
+                long id = f.num(0, LONG_MAX), s = f.num(0, INT_MAX); if (id != next_id + (long)t) f.ok = false;
+                f.f(roots[j].x);
+                if (B > 0) { f.q(roots[j].c); f.q(roots[j].rho); if (mpq_sgn(roots[j].rho) < 0) f.ok = false; }
+                else if (f.next() != "-" || f.next() != "-") f.ok = false;
+                if (!f.done()) fail(i, false);
+                if (B > 0) roots[j].B = B;
+                steps[j] = from_candidate ? (int)s : steps[j] + (int)s;
+            }
+            if (!w[i].from.line(line)) fail(i, true);
+            if (line != ".") fail(i, false);
+        }
+        next_id += (long)js.size(); busy = false;
+    }
+    // a weight pass: the context (all n centers) to every worker, then its positions
+    void weights(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t* S, char* edge) {
+        size_t K = std::min(w.size(), nw); busy = true;
+        std::string ctx = "W " + std::to_string(c.n) + " " + std::to_string((long)c.pd) + " " + std::to_string((long)c.pw) + " "
+                        + enc_f(c.Kl) + " " + enc_f(c.Kh) + " " + hex_q(c.Lp) + " " + hex_q(c.Lm) + "\n";
+        for (long q = 0; q < c.n; q++) ctx += enc_f(c.zc[q]) + " " + enc_f(c.zr[q]) + "\n";
+        for (size_t i = 0; i < K; i++) {
+            std::string batch = ctx;
+            for (size_t t = i; t < nw; t += K) batch += std::to_string(next_id + (long)t) + " " + std::to_string((long)t) + "\n";
+            send(i, batch + ".\n");
+        }
+        std::string line; mpfr_t wl, wh; mpfr_inits2(c.pw, wl, wh, (mpfr_ptr)0);
+        for (size_t i = 0; i < K; i++) {
+            for (size_t t = i; t < nw; t += K) {
+                if (!w[i].from.line(line)) fail(i, true);
+                Fields f(line);
+                long id = f.num(0, LONG_MAX), why = f.num(WT_OK, WT_VECTOR), e = f.num(0, 1); if (id != next_id + (long)t) f.ok = false;
+                f.f(S[t]); if (mpfr_get_prec(S[t]) != 64) f.ok = false;
+                if (why == WT_OK) {
+                    f.f(wl); f.f(wh);
+                    if (!f.ok || mpfr_get_prec(wl) != c.pw || mpfr_get_prec(wh) != c.pw || !mpfr_regular_p(wl) || !mpfr_regular_p(wh)) f.ok = false;
+                    else { mpfr_get_q(wts[t].lo, wl); mpfr_get_q(wts[t].hi, wh); }
+                } else if (f.next() != "-" || f.next() != "-") f.ok = false;
+                if (!f.done()) fail(i, false);
+                wts[t].why = (int)why; edge[t] = (char)e;
+            }
+            if (!w[i].from.line(line)) fail(i, true);
+            if (line != ".") fail(i, false);
+        }
+        mpfr_clears(wl, wh, (mpfr_ptr)0);
+        next_id += (long)nw; busy = false;
+    }
+};
+Parallel::~Parallel() {}
+void Parallel::finish() { pool.reset(); }
+ProcPool& Parallel::workers() {
+    if (!pool) {
+        std::string h = std::string(PROTOCOL) + " " + std::to_string(pr.co.n) + " " + hex_q(pr.a) + " " + hex_q(pr.b) + " "
+                      + std::to_string(pr.cheb) + (wide ? " 1" : " 0");
+        pool.reset(new ProcPool(K, h));
+    }
+    return *pool;
+}
+void Parallel::roots_by_processes(const std::vector<size_t>& js, bool from_candidate, mpfr_prec_t P, unsigned long B) {
+    workers().roots(js, from_candidate, P, B, idx, roots, steps);
+}
+void Parallel::weights_by_processes(const WeightCtx& c, size_t nw, Weight* wts, mpfr_t* S, char* edge) {
+    workers().weights(c, nw, wts, S, edge);
+}
+
 static int usage(const char* prog) {
-    errorf("usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]\n", prog);
+    errorf("usage: %s -n N [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-j N] [-q] [-w] [-o FILE]\n", prog);
     return 2;
 }
 
 // ---------------------------------------------------------------- main
 static int run(int argc, char** argv) {
     long n = 100, k = -1, digits = 100, Bopt = 0; bool quiet = false, want_w = false; const char* outfile = NULL;
+    long jobs = std::min<long>(std::max<long>(1, (long)std::thread::hardware_concurrency()), 1024);   // -j default
     const char* astr = "0"; const char* bstr = NULL;
     const long N_MAX = LONG_MAX / 4, D_MAX = 100000000, B_MAX = 400000000;   // keeps 2n+1, precisions, 2B in range
     for (int i = 1; i < argc; i++) {
@@ -1222,9 +1833,15 @@ static int run(int argc, char** argv) {
         else if (!strcmp(opt, "-d")) { if (!get_long(opt, val, 1, D_MAX, &digits)) return 2; }
         else if (!strcmp(opt, "-B")) { if (!get_long(opt, val, 1, B_MAX, &Bopt)) return 2; }
         else if (!strcmp(opt, "-k")) { if (!get_long(opt, val, 0, LONG_MAX, &k)) return 2; }
+        else if (!strcmp(opt, "-j")) { if (!get_long(opt, val, 1, 1024, &jobs)) return 2; }
         else if (!strcmp(opt, "-o")) outfile = val;
         else return usage(argv[0]);
     }
+    const char* force = getenv("JACOBI_PARALLEL"); if (force && !*force) force = NULL;   // test-only: forces a backend
+    if (force && strcmp(force, "serial") && strcmp(force, "thread") && strcmp(force, "process")) {
+        errorf("JACOBI_PARALLEL must be serial, thread or process, got '%s'\n", force); return 2;
+    }
+    if (force && !strcmp(force, "thread") && !mpfr_buildopt_tls_p()) { errorf("JACOBI_PARALLEL=thread: the linked MPFR is not thread-safe\n"); return 2; }
     if (!bstr && k >= n / 2) { errorf("-k must be in [0, %ld)\n", n / 2); return 2; }   // symmetric: checked first, as before
     mpq_t aq, bq; mpq_inits(aq, bq, NULL);
     for (int which = 0; which < 2; which++) {                        // alpha, then beta (beta = alpha if not given)
@@ -1237,7 +1854,7 @@ static int run(int argc, char** argv) {
             mpq_clears(aq, bq, NULL); return 2;
         }
     }
-    Coeffs co(n, aq, bq);                                            // symmetric: alpha = beta, positive zeros only
+    Problem pr(n, aq, bq); const Coeffs& co = pr.co;                // symmetric: alpha = beta, positive zeros only
     long m = co.symmetric ? n / 2 : n;
     if (k >= m) { errorf("-k must be in [0, %ld)\n", m); mpq_clears(aq, bq, NULL); return 2; }
     bool out_existed = false, out_special = false;
@@ -1256,7 +1873,7 @@ static int run(int argc, char** argv) {
     MpfrVec wc;                                                      // mu_0 in [wc[0], wc[1]], K' in [wc[2], wc[3]]
     mpq_t Lp, Lm; mpq_inits(Lp, Lm, NULL);                           // 1 - x_0 >= Lp, 1 + x_{n-1} >= Lm
     if (want_w) {
-        mpfr_set_emax(mpfr_get_emax_max()); mpfr_set_emin(mpfr_get_emin_min());
+        wide_exponent_range();
         wc.init(4, mu0_prec(n, digits, aq, bq));
         bool inrange = (mu0_exact(aq, bq, wc[0], wc[1]) || mu0_enclose(aq, bq, wc[0], wc[1]))
                        && (k >= 0 || kprime_enclose(co, aq, bq, wc[0], wc[1], wc[2], wc[3]));
@@ -1271,15 +1888,12 @@ static int run(int argc, char** argv) {
         mpq_get_str(&s[0], 10, v); s.resize(strlen(s.c_str())); return s;
     };
     std::string params = "a=" + canon(aq) + (co.symmetric ? "" : " b=" + canon(bq));
-    double alpha = mpq_get_d(aq), beta = mpq_get_d(bq);
-    int cheb = 0;                                                    // exact Chebyshev starts: alpha = beta = -1/2, 1/2
-    if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), -1) == 0) cheb = -1;
-    if (co.symmetric && mpz_cmp_ui(mpq_denref(aq), 2) == 0 && mpz_cmp_si(mpq_numref(aq), 1) == 0) cheb = +1;
+    double alpha = pr.alpha, beta = pr.beta; int cheb = pr.cheb;    // exact Chebyshev starts: alpha = beta = -1/2, 1/2
     bool a_is_zero = co.symmetric && mpq_sgn(aq) == 0;              // Legendre: Bruns' isolation available
     mpq_clears(aq, bq, NULL);
 
     auto t0 = Clock::now();
-    std::unique_ptr<StartValues> sv; if (cheb == 0) sv.reset(new StartValues(co));
+    pr.start_values(); StartValues* sv = pr.sv.get();
     // target bits + 32 guard bits, and at least enough to resolve zeros about 1/n^2 apart; plus the bits that zeros
     // clustered near +-1 need (alpha != beta only)
     mpfr_prec_t T = std::max<mpfr_prec_t>((mpfr_prec_t)std::ceil((double)digits * 3.3219280948873626) + 32, 32 + 2 * bitlen(n))
@@ -1291,12 +1905,22 @@ static int run(int argc, char** argv) {
     size_t cnt = idx.size();
     std::unique_ptr<Root[]> roots(new Root[cnt]); std::vector<int> steps(cnt, 0);
     if (want_w && k >= 0) roots[0].keep_sv = true;                     // only the -k weight reads ||v||
-
-    {
-        Newton N(co, T, want_w && k >= 0 ? std::max<mpfr_prec_t>(T, (mpfr_prec_t)B) : 0);
-        for (size_t j = 0; j < cnt; j++) { mpfr_set_prec(roots[j].x, T); steps[j] = N.candidate(idx[j], alpha, beta, cheb, sv.get(), roots[j].x); }
-        if (want_w && k >= 0) steps[0] += extra_step(N, roots[0].x, std::max<mpfr_prec_t>(T, (mpfr_prec_t)B));
+    // -j: the backend of the all-roots regions; -k, -j 1, one task and little work stay serial
+    ParMode mode = PAR_SERIAL;
+    if (k < 0 && jobs > 1 && cnt >= 2) {
+        double work = (double)cnt * (double)n * (double)T; bool tls = mpfr_buildopt_tls_p() != 0;
+        if (force) mode = !strcmp(force, "serial") ? PAR_SERIAL : !strcmp(force, "thread") ? PAR_THREADS : PAR_PROCESSES;
+        else if (tls) mode = work >= PAR_MIN_WORK_THREADS ? PAR_THREADS : PAR_SERIAL;
+        else mode = work >= PAR_MIN_WORK_PROCESSES ? PAR_PROCESSES : PAR_SERIAL;
     }
+    Parallel par(mode, (size_t)std::min<long>(jobs, (long)cnt), want_w, pr, idx, roots.get(), steps.data());
+    std::vector<size_t> every(cnt); for (size_t j = 0; j < cnt; j++) every[j] = j;   // the tasks of a full region
+
+    if (k >= 0) {                                                    // -k: one zero, with -w at the certificate's precision
+        Newton N(co, T, want_w ? std::max<mpfr_prec_t>(T, (mpfr_prec_t)B) : 0);
+        mpfr_set_prec(roots[0].x, T); steps[0] = N.candidate(k, alpha, beta, cheb, sv, roots[0].x);
+        if (want_w) steps[0] += extra_step(N, roots[0].x, std::max<mpfr_prec_t>(T, (mpfr_prec_t)B));
+    } else par.roots_region(every, true, T, 0);
     mpq_t seed_up, seed_dn; mpq_inits(seed_up, seed_dn, NULL);      // -w -k: half the estimated distances to zeros k -+ 1
     if (want_w && k >= 0) {
         auto guess = [&](long l) { return std::cos(std::numbers::pi * (4.0 * (double)l + 2.0 * alpha + 3.0)
@@ -1312,11 +1936,11 @@ static int run(int argc, char** argv) {
             if (k + 1 < m) mpq_set_d(seed_dn, 0.5 * std::fabs(z(k) - z(k + 1)));
         }
     }
-    sv.reset();
+    pr.sv.reset(); sv = NULL;
     double t_newton = secs(t0);
 
     auto t1 = Clock::now();
-    for (size_t j = 0; j < cnt; j++) certify_root(co, roots[j], B);
+    if (k >= 0) certify_root(co, roots[0], B); else par.roots_region(every, false, 0, B);
 
     // checks: completeness (all-roots mode) or index (single-root mode); digits of every root
     mpz_t pw, pw5, X5; mpz_inits(pw, pw5, X5, NULL); mpz_ui_pow_ui(pw, 10, digits); mpz_ui_pow_ui(pw5, 10, digits + 5);
@@ -1397,16 +2021,14 @@ static int run(int argc, char** argv) {
     for (int r = 0; r < 3 && Bopt == 0 && !bad.empty(); r++) {
         Tused += (mpfr_prec_t)64 << r; Bused = (unsigned long)(Tused + 64);
         auto t2 = Clock::now();
-        {
-            Newton N(co, Tused, want_w && k >= 0 ? std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused) : 0);
-            for (size_t j : bad) {
-                mpfr_prec_round(roots[j].x, Tused, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
-                if (want_w && k >= 0) steps[j] += extra_step(N, roots[j].x, std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused));
-                raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
-            }
-        }
+        if (k >= 0) {
+            Newton N(co, Tused, want_w ? std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused) : 0);
+            mpfr_prec_round(roots[0].x, Tused, MPFR_RNDN); steps[0] += N.refine(roots[0].x);
+            if (want_w) steps[0] += extra_step(N, roots[0].x, std::max<mpfr_prec_t>(Tused, (mpfr_prec_t)Bused));
+        } else par.roots_region(bad, false, Tused, 0);
+        for (size_t j : bad) { raised[j] = 1; tie_done[j] = tie_tried[j] = 0; }
         t_newton += secs(t2); t2 = Clock::now();
-        for (size_t j : bad) certify_root(co, roots[j], Bused);
+        if (k >= 0) certify_root(co, roots[0], Bused); else par.roots_region(bad, false, 0, Bused);
         assess();
         t_cert += secs(t2);
     }
@@ -1424,14 +2046,11 @@ static int run(int argc, char** argv) {
             std::vector<std::pair<mpfr_prec_t, size_t>> todo;
             for (size_t j = 0; j < cnt; j++) if (target[j] > mpfr_get_prec(roots[j].x)) todo.push_back({target[j], j});
             std::sort(todo.begin(), todo.end());
-            for (size_t a = 0; a < todo.size(); ) {
-                mpfr_prec_t P = todo[a].first; Newton N(co, P);
-                for (; a < todo.size() && todo[a].first == P; a++) {
-                    size_t j = todo[a].second;
-                    mpfr_prec_round(roots[j].x, P, MPFR_RNDN); steps[j] += N.refine(roots[j].x);
-                    certify_root(co, roots[j], (unsigned long)P + 64);
-                    raised[j] = 1; tie_done[j] = tie_tried[j] = 0;
-                }
+            for (size_t a = 0; a < todo.size(); ) {                  // one region per precision: refine at P, certify at P + 64
+                mpfr_prec_t P = todo[a].first; std::vector<size_t> group;
+                for (; a < todo.size() && todo[a].first == P; a++) group.push_back(todo[a].second);
+                par.roots_region(group, false, P, (unsigned long)P + 64);
+                for (size_t j : group) { raised[j] = 1; tie_done[j] = tie_tried[j] = 0; }
             }
             assess();
         };
@@ -1450,16 +2069,10 @@ static int run(int argc, char** argv) {
                     mpfr_set_q(zc[q], roots[j].c, MPFR_RNDN); if (co.symmetric && q >= m) mpfr_neg(zc[q], zc[q], MPFR_RNDN);
                     mpfr_set_q(zr[q], roots[j].rho, MPFR_RNDU);
                 }
-                mpfr_t wl, wh; mpfr_inits2(wprec, wl, wh, (mpfr_ptr)0);
+                WeightCtx ctx = { n, zc.v.get(), zr.v.get(), wc[2], wc[3], Lp, Lm, pd, wprec };
+                par.weights_region(ctx, nw, wts.get(), S.v.get(), edge.data());
                 bool all = true;
-                for (size_t i = 0; i < nw; i++) {
-                    bool e; Weight& w = wts[i];
-                    w.why = weight_product((long)i, n, zc.v.get(), zr.v.get(), wc[2], wc[3], Lp, Lm, pd, wprec, wl, wh, S[i], &e);
-                    edge[i] = e;
-                    if (w.why == WT_OK) { mpfr_get_q(w.lo, wl); mpfr_get_q(w.hi, wh); }
-                    decide_weight(w, digits); all = all && w.ok;
-                }
-                mpfr_clears(wl, wh, (mpfr_ptr)0);
+                for (size_t i = 0; i < nw; i++) { decide_weight(wts[i], digits); all = all && wts[i].ok; }
                 return all;
             };
             bool all = complete && weight_pass(pw0);
@@ -1558,6 +2171,7 @@ static int run(int argc, char** argv) {
                                : (!index_ok ? (bruns ? "BRUNS_AND_STURM_FAILED" : "STURM_FAILED")
                                             : !digits_ok ? "DIGITS_NOT_CERTIFIED" : !weights_ok ? "WEIGHTS_NOT_CERTIFIED" : index_how);
     int rc = ok ? 0 : 1;
+    par.finish();                                                    // the workers end before anything is printed
 
     // output: the printed value X / 10^d, the radius is about the printed value; the -o text is prepared first,
     // so that an existing file is emptied only right before it is written
@@ -1684,8 +2298,11 @@ static int run(int argc, char** argv) {
 
 static int start(int argc, char** argv) {
     mp_set_memory_functions(xmalloc, xrealloc, xfree);               // GMP/MPFR out of memory: exit 2, not abort
-    try { return run(argc, argv); }
+    g_argv0 = argc > 0 ? argv[0] : NULL;
+    try { return argc >= 2 && !strcmp(argv[1], "--worker") ? worker_main(argc, argv) : run(argc, argv); }
     catch (const std::bad_alloc&) { out_of_memory(); }
+    catch (const std::exception& e) { errorf("unexpected exception: %s\n", e.what()); return 2; }
+    catch (...) { errorf("unexpected exception\n"); return 2; }
 }
 
 #ifdef _WIN32

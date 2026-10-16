@@ -2,16 +2,23 @@
 
 This directory reproduces the numerical evidence for JacobiRoots reported in the accompanying article
 (T. Vashakmadze and R. Chikashua, *JacobiRoots: Certified Gauss–Jacobi Nodes and Weights for Rational Parameters*):
-a native results table of the pinned build, an independent Arb reference check of every printed node and every
-printed **unnormalized** Gauss–Jacobi weight, and timing comparisons with Arb/FLINT.
+a native results table of the pinned build, independent Arb reference checks of printed nodes and printed
+**unnormalized** Gauss–Jacobi weights, and timing comparisons with Arb/FLINT.
 
-The C++ program is not modified here: `main.cpp` and `CMakeLists.txt` are identical to commit
-`5fb6e439a5d1d2f905da6b1332611cdf3faa51b9`, the commit the article describes. (`native_results.py` records this check in
-its report.)
+The article's saved results below describe the serial build from commit
+`5fb6e439a5d1d2f905da6b1332611cdf3faa51b9`. The current checkout includes later parallel-execution changes to
+`main.cpp` and `CMakeLists.txt`; its source and timings must not be attributed to that pinned build.
+`native_results.py` records the selected executable's SHA-256 and compares the runner checkout's source files
+with the pinned commit (Git objects, raw bytes, and bytes after CRLF-to-LF normalization). It also records source
+provenance beside the executable when that checkout is discoverable. These are read-only provenance records,
+not a requirement enforced by the runner. The original results remain historical evidence; fresh runs use
+separate output directories.
 
 ## Requirements
 
-- The JacobiRoots executable built from this checkout (see the top-level [README](../README.md)), Release mode.
+- A Release-mode JacobiRoots executable (see the top-level [README](../README.md)). The current `compare_arb.py`
+  requires a build accepting `-j 1`; use `--exe` explicitly. For the article's pinned build, use the historical
+  harness described below.
 - Python 3.9+ with [python-flint](https://pypi.org/project/python-flint/) 0.9.0 (`pip install python-flint==0.9.0`),
   which bundles FLINT 3.6.0 and its Arb ball arithmetic. Nothing else outside the standard library is needed.
 - Run every command from the repository root.
@@ -20,9 +27,9 @@ its report.)
 
 | Script | What it does |
 |---|---|
-| `native_results.py` | Runs the 40-case matrix (complete rules, selected nodes up to $n=10^7$, up to $10^4$ digits, exact ties in both modes, a tiny endpoint weight at $\alpha=1000$, the cost of weights, all five failure statuses with a fixed `-B`, and one natural failure) on the native executable; records exit code, status, radii, wall time (median of 3 runs below 20 s), peak memory and determinism; calls the Arb checker on every run; writes `native-results.json`, `native-table.md` and `native-table.tex`. |
+| `native_results.py` | Runs the 40-case matrix (complete rules, selected nodes up to $n=10^7$, up to $10^4$ digits, exact ties in both modes, a tiny endpoint weight at $\alpha=1000$, the cost of weights, all five failure statuses with a fixed `-B`, and one natural failure) on the native executable; records exit code, status, radii, wall time (median of 3 runs below 20 s), peak memory and determinism; calls the Arb checker once per case on the first run's saved output (subject to the selected check options); writes `native-results.json`, `native-table.md` and `native-table.tex`. |
 | `arb_reference.py` | The independent reference checker (below). Also usable on its own. |
-| `compare_arb.py` | Times the pinned build against Arb's certified Gauss–Legendre routine (Johansson–Mezzarobba) and, for general $\alpha,\beta$, against the closest certified generic routes: all zeros (route G: FLINT's real-root isolation of the exact polynomial plus Arb weights and correct rounding in user code) and one selected zero from scratch (route S: Sturm-count bracketing from $[-1,1]$, Newton with precision doubling, a Sturm proof, the Szegő weight and correct rounding, all with the machinery of `arb_reference.py`, no start value from JacobiRoots). Route S is Python user code on python-flint, in the same environment as the checker; its time per recurrence step is mostly interpreter and call overhead, so the report leads with its implementation-independent cost, the number of O(n) passes, and gives the time per step next to JacobiRoots' time per unit of $n$. Every compared value is cross-checked digit for digit. Writes `compare-arb.json` and `compare-arb.md`. |
+| `compare_arb.py` | Times the selected executable with explicit `-j 1` against Arb's certified Gauss–Legendre routine (Johansson–Mezzarobba) and, for general $\alpha,\beta$, against the closest certified generic routes: all zeros (route G: FLINT's real-root isolation of the exact polynomial plus Arb weights and correct rounding in user code) and one selected zero from scratch (route S: Sturm-count bracketing from $[-1,1]$, Newton with precision doubling, a Sturm proof, the Szegő weight and correct rounding, all with the machinery of `arb_reference.py`, no start value from JacobiRoots). Route S is Python user code on python-flint, in the same environment as the checker; its time per recurrence step is mostly interpreter and call overhead, so the report leads with its implementation-independent cost, the number of O(n) passes, and gives the time per step next to JacobiRoots' time per unit of $n$. Every compared value is cross-checked digit for digit. Writes `compare-arb.json` and `compare-arb.md`. |
 | `normalization_sweep.py` | Checks the normalization $\mu_0$ over about 100 distinct $(\alpha,\beta)$ chosen to exercise every branch of `main.cpp`'s normalization code (closed forms $R$, $R\pi$, $R\sqrt2$; MPFR lnGamma, including $s+1\le0$, parameters near $-1$, every region of lnGamma around its minimum, large parameters up to 2 bits below the exponent cap $2^{2^{24}}$; the `-w` range check from 2 bits above it). Runs the executable in all-roots mode with `-w` ($n\in\{3,8\}$, $d\in\{30,100\}$) and, for about 20 pairs, with `-k`; calls the Arb checker on every run (every node and weight, and the moment sum rule $\mu_0,\dots,\mu_4$ for complete rules). The cases beyond the cap must be refused (exit 2) and are reported separately; any other refusal, or an out-of-range case that is accepted, is a failure. Writes `normalization-sweep.json`, `normalization-sweep.md` and the raw output of every run. |
 | `paper_tables.py` | Formats the article's compact Tables 5 and 8 (LaTeX files `table5.tex`, `table8.tex`) from the saved JSON reports; no number is typed by hand. |
 | `test_*.py` | Unit tests of the scripts (`python -m unittest discover -s reproducibility -t .`). |
@@ -52,9 +59,9 @@ with Arb's dedicated `legendre_p_root`.
 
 ```sh
 python -m unittest discover -s reproducibility -t .
-python -m reproducibility.native_results --outdir reproducibility/results/my-run --full-limit 20000 --strict
-python -m reproducibility.compare_arb --outdir reproducibility/results/my-compare
-python -m reproducibility.compare_arb --routes S --outdir reproducibility/results/my-compare-s
+python -m reproducibility.native_results --exe build/JacobiRoots --outdir reproducibility/results/my-run --full-limit 20000 --strict
+python -m reproducibility.compare_arb --exe build/JacobiRoots --outdir reproducibility/results/my-compare
+python -m reproducibility.compare_arb --exe build/JacobiRoots --routes S --outdir reproducibility/results/my-compare-s
 python -m reproducibility.normalization_sweep --outdir reproducibility/results/my-sweep
 ```
 
@@ -65,9 +72,20 @@ this off (`arb_reference.py` alone regenerates them in every pass above $2^{15}$
 pass). `normalization_sweep --quick` (11 pairs, a few seconds) is its smoke test; `--list` lists the cases with their
 branches.
 
-`--exe PATH` selects the executable. `native_results --quick` is a one-minute smoke test. `--full-limit 20000` makes the
-checker verify every printed line of every run (otherwise complete rules above 1000 lines are sampled; the moment
-checks always cover all weights). One run of the checker on its own:
+`--exe PATH` selects the executable (on Windows use `build/JacobiRoots.exe`). The runners retain their historical
+executable-discovery defaults, so select the current build explicitly when measuring it. Every JacobiRoots
+invocation in the current comparison harness passes `-j 1`: the L/G/S timed cases, their untimed cross-checks,
+and the timed startup baseline. This also applies to `-k` cases, which already execute serially and accept `-j 1`.
+All three Arb workers set `flint.ctx.threads = 1`. The comparison therefore keeps its single-core contract even
+when the executable's default all-roots worker count is automatic; it does not change the native matrix or the
+normalization sweep's invocation or measurement policies.
+
+`native_results --quick` is a one-minute smoke test. The native runner invokes the checker once per case, on the
+first run's saved output, and compares subsequent runs for determinism. `--full-limit 20000` makes that check
+verify every printed line in this matrix (otherwise complete rules above 1000 lines are sampled, except
+`gen-3000-d100`, whose default limit is 3000; moment checks always cover all weights). `--no-check`, `--skip-check`,
+or a program timeout can leave cases unchecked; `--strict` requires every selected case to be checked. One run
+of the checker on its own:
 
 ```sh
 python -m reproducibility.arb_reference --exe build/JacobiRoots -- -n 1000 -a 1/3 -b -1/4 -d 100 -w
@@ -75,6 +93,26 @@ python -m reproducibility.arb_reference --exe build/JacobiRoots -- -n 1000 -a 1/
 
 Run the timing scripts on an otherwise idle machine. `compare_arb` waits for low system load before each sample and
 records the load.
+
+### Rebuilding the article's pinned serial program
+
+The historical comparison harness at `6b0b19d9bf4a0fc044cbe8550e9d5e7f66be52ae` includes the quiet route S rerun
+and uses `main.cpp` and `CMakeLists.txt` identical to the pinned program commit above. To reproduce that program
+and its original comparison commands, use a separate checkout of that revision; the pinned executable predates
+`-j` and needs this historical harness. From the current repository root:
+
+```sh
+git worktree add --detach ../JacobiRoots-article 6b0b19d9bf4a0fc044cbe8550e9d5e7f66be52ae
+cd ../JacobiRoots-article
+cmake -S . -B build-article -DCMAKE_BUILD_TYPE=Release
+cmake --build build-article
+python -m reproducibility.native_results --exe build-article/JacobiRoots --outdir reproducibility/results/my-article-run --full-limit 20000 --strict
+python -m reproducibility.compare_arb --exe build-article/JacobiRoots --outdir reproducibility/results/my-article-compare
+python -m reproducibility.compare_arb --exe build-article/JacobiRoots --routes S --outdir reproducibility/results/my-article-compare-s
+```
+
+On Windows add `.exe` to these executable paths. The saved results and table-generation commands below continue
+to refer to the article's original runs; rebuilding on a different machine produces new measurements.
 
 ## Saved results
 

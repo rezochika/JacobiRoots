@@ -6,6 +6,7 @@ reference routes on tiny cases with known answers).
 import copy
 import unittest
 from fractions import Fraction as F
+from unittest.mock import patch
 
 from reproducibility import compare_arb as ca
 
@@ -250,6 +251,33 @@ class OutputAndCrosscheckTest(unittest.TestCase):
         self.assertEqual(ca.summary_signature(None), '')
 
 
+class SerialArgumentsTest(unittest.TestCase):
+    def test_every_comparison_route_requests_one_worker(self):
+        # Dropping -j 1 would let an all-roots case use the executable's automatic worker count.
+        # The same explicit contract applies to -k, which already executes serially.
+        cases = (
+            ('L:21:30', ['-n', '21', '-d', '30', '-w', '-j', '1']),
+            ('L:1000000:250000:50', ['-n', '1000000', '-k', '250000', '-d', '50', '-w', '-j', '1']),
+            ('G:0.50:-1/3:20:50', ['-n', '20', '-a', '0.50', '-b', '-1/3', '-d', '50', '-w', '-j', '1']),
+            ('S:1/3:-1/4:10000:5000:50',
+             ['-n', '10000', '-a', '1/3', '-b', '-1/4', '-k', '5000', '-d', '50', '-w', '-j', '1']),
+        )
+        for spec, expected in cases:
+            case = ca.parse_case_spec(spec)
+            for quiet in (False, True):
+                with self.subTest(spec=spec, quiet=quiet):
+                    self.assertEqual(ca.jr_args(case, quiet), expected + (['-q'] if quiet else []))
+
+    def test_timed_startup_baseline_requests_one_worker(self):
+        # Capture the process boundary so removing -j 1 from the baseline also fails.
+        # No process or optional python-flint dependency is started by this test.
+        with patch.object(ca, 'run_timed', return_value={'wall': 0.01}) as run:
+            baselines = ca.startup_baselines('JacobiRoots-test', reps=2)
+        expected = ['JacobiRoots-test', '-n', '2', '-d', '1', '-w', '-j', '1', '-q']
+        self.assertEqual([call.args[0] for call in run.call_args_list[:2]], [expected, expected])
+        self.assertEqual(baselines['jacobiroots_trivial']['args'], expected[1:])
+
+
 class CasesAndReportTest(unittest.TestCase):
     def test_default_grid(self):
         g = ca.default_grid()
@@ -271,7 +299,8 @@ class CasesAndReportTest(unittest.TestCase):
         self.assertEqual((c['route'], c['a'], c['b'], c['n'], c['k'], c['d'], c['mode']),
                          ('S', '1/3', '-1/4', 10000, 5000, 50, 'k'))
         self.assertEqual(c['id'], 'S-a1/3-b-1/4-n10000-k5000-d50')
-        self.assertEqual(ca.jr_args(c, False), ['-n', '10000', '-a', '1/3', '-b', '-1/4', '-k', '5000', '-d', '50', '-w'])
+        self.assertEqual(ca.jr_args(c, False),
+                         ['-n', '10000', '-a', '1/3', '-b', '-1/4', '-k', '5000', '-d', '50', '-w', '-j', '1'])
         self.assertEqual(ca.jr_args(c, True)[-1], '-q')
         self.assertEqual(ca.expected_indices(c['n'], c['a'], c['b'], c['mode'], c['k']), [5000])
         self.assertEqual(ca.parse_case_spec('S-a1/3-b-1/4-n50-k0-d10000', ca.default_grid())['d'], 10000)
@@ -285,9 +314,9 @@ class CasesAndReportTest(unittest.TestCase):
     def test_case_specs(self):
         c = ca.parse_case_spec('G:1/2:-1/3:20:50')
         self.assertEqual((c['route'], c['a'], c['b'], c['n'], c['d'], c['mode']), ('G', '1/2', '-1/3', 20, 50, 'all'))
-        self.assertEqual(ca.jr_args(c, True), ['-n', '20', '-a', '1/2', '-b', '-1/3', '-d', '50', '-w', '-q'])
+        self.assertEqual(ca.jr_args(c, True), ['-n', '20', '-a', '1/2', '-b', '-1/3', '-d', '50', '-w', '-j', '1', '-q'])
         c = ca.parse_case_spec('L:1000000:250000:50')
-        self.assertEqual(ca.jr_args(c, False), ['-n', '1000000', '-k', '250000', '-d', '50', '-w'])
+        self.assertEqual(ca.jr_args(c, False), ['-n', '1000000', '-k', '250000', '-d', '50', '-w', '-j', '1'])
         self.assertEqual(ca.parse_case_spec('L:21:30')['mode'], 'all')
         self.assertEqual(ca.parse_case_spec('L-all-n1000-d16', ca.default_grid())['n'], 1000)
         for bad in ('L:10:7:5', 'X:1:2', 'G:-1:0:5:5', 'L:10:0:5:1', 'L:0:5', 'G:0:1:1:5'):
@@ -407,7 +436,7 @@ class CasesAndReportTest(unittest.TestCase):
                       md)
         self.assertIn('weights 464 bits, 2 attempts up to 928 bits, 18 root balls refined', md)
         self.assertIn('15.0% of all 16 logical CPUs (about 2.4 CPUs)', md)
-        self.assertIn('`-n 2 -d 1 -w -q`: 12 ms', md)
+        self.assertIn('`-n 2 -d 1 -w -j 1 -q`: 12 ms', md)
         self.assertIn('All cases passed', md)
         self.assertIn('1 timed runs started without reaching the load threshold', md)
         self.assertIn('| 5 / 6 (5 / 6); NO Arb run reached the load threshold: medians over all runs | - / 0.99 |', md)

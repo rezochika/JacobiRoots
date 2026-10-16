@@ -29,14 +29,16 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-On Windows, CLion's bundled MinGW toolchain already contains GMP and MPFR; see
-[docs/verification.md](docs/verification.md) for an explicit command line. A plain build also works:
-`g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp`.
+On Windows, use a MinGW toolchain with matching GMP and MPFR libraries; see
+[docs/verification.md](docs/verification.md) for an explicit command line.
+
+A plain POSIX build also works:
+`g++ -O2 -std=c++20 -pthread -o JacobiRoots main.cpp -lmpfr -lgmp`.
 
 ## Usage
 
 ```
-JacobiRoots [-n N] [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] [-o FILE]
+JacobiRoots [-n N] [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-j N] [-q] [-w] [-o FILE]
 ```
 
 | Option | Meaning |
@@ -45,6 +47,7 @@ JacobiRoots [-n N] [-a P/Q] [-b P/Q] [-d DIGITS] [-B BITS] [-k INDEX] [-q] [-w] 
 | `-a`, `-b` | $\alpha,\beta>-1$: integer, fraction `P/Q` or finite decimal, taken exactly (default $\alpha=0$, $\beta=\alpha$) |
 | `-d` | decimal places for nodes and significant digits for weights (default 100) |
 | `-k` | certify only the zero with this index (0 = largest) |
+| `-j` | workers for all-roots mode, 1 through 1024 (default hardware concurrency, or 1 if unknown); `-j 1` and `-k` run serially |
 | `-w` | also the Gauss–Jacobi weights |
 | `-B` | fixed certificate precision in bits (disables the automatic refinements) |
 | `-q` | print only the summary line |
