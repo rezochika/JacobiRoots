@@ -1,0 +1,381 @@
+<title>JacobiRoots Results Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~44rem) for prose; tables and the chart may run wider inside their own scroll boxes. */
+:root {
+  --bg: #F5F7F8;
+  --surface: #FFFFFF;
+  --ink: #1C2A31;
+  --muted: #5B6B73;
+  --rule: #D7DFE3;
+  --accent: #2B6077;
+  --accent-soft: #E2EDF1;
+  --ok: #2E7650;
+  --ok-soft: #E1F0E7;
+  --warn: #9A5B12;
+  --warn-soft: #F6EADA;
+  --display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10181D; --surface: #162128; --ink: #E2E9ED; --muted: #97A8B1; --rule: #2B3A42;
+    --accent: #86BCD2; --accent-soft: #19323D; --ok: #7CC79A; --ok-soft: #173327; --warn: #E3AB66; --warn-soft: #382A17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10181D; --surface: #162128; --ink: #E2E9ED; --muted: #97A8B1; --rule: #2B3A42;
+  --accent: #86BCD2; --accent-soft: #19323D; --ok: #7CC79A; --ok-soft: #173327; --warn: #E3AB66; --warn-soft: #382A17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1.125rem; line-height: 1.6; }
+.page { max-width: 56rem; margin: 0 auto; padding-inline: 20px; padding-block: 2.5rem 4rem; }
+.prose { max-width: 44rem; }
+header { display: grid; gap: .6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--ui); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.85rem); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h1 em { font-style: italic; color: var(--accent); }
+.lede { font-size: 1.22rem; color: var(--ink); margin: .2rem 0 0; max-width: 42rem; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 2.8rem 0 .7rem; text-wrap: balance; }
+h3 { font-family: var(--ui); font-weight: 600; font-size: .95rem; letter-spacing: .02em; margin: 1.6rem 0 .4rem; }
+p { margin: .55rem 0; }
+.num, td.n, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: .9em; }
+a { color: var(--accent); }
+.guarantee { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin-top: 1.2rem; }
+.guarantee ul { margin: .4rem 0 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-top: 1.6rem; }
+.stat { background: var(--surface); padding: 1rem 1.1rem; display: grid; gap: .2rem; align-content: start; min-width: 0; }
+.stat b { font-family: var(--display); font-weight: 500; font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat span { font-family: var(--ui); font-size: .84rem; color: var(--muted); line-height: 1.35; }
+.scroll { overflow-x: auto; margin: .8rem 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-family: var(--ui); font-size: .86rem; }
+th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; background: var(--accent-soft); white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.group td { background: var(--bg); font-weight: 600; color: var(--accent); font-size: .8rem; letter-spacing: .03em; }
+tbody tr:last-child td { border-bottom: 0; }
+.chip { display: inline-block; font-family: var(--ui); font-size: .72rem; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; white-space: nowrap; }
+td.best { font-weight: 600; color: var(--accent); }
+.sp { color: var(--muted); font-size: .85em; font-weight: 400; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.note { font-family: var(--ui); font-size: .82rem; color: var(--muted); line-height: 1.5; }
+details { margin-top: 1rem; }
+summary { font-family: var(--ui); font-weight: 600; font-size: .95rem; cursor: pointer; color: var(--accent); padding: .3rem 0; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chart { min-width: 560px; display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--ui); font-size: 12px; fill: var(--ink); }
+.chart .lab { fill: var(--muted); }
+.chart .axis { stroke: var(--rule); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.chart .jr { fill: var(--accent); }
+.chart .s { fill: var(--warn); }
+.chart .inbar { fill: var(--surface); font-weight: 600; }
+.chart .val { font-weight: 600; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: .8rem; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem; min-width: 0; }
+.panel h3 { margin-top: 0; }
+.panel ul { margin: .3rem 0 0; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: 1rem; }
+.todo li::marker { color: var(--warn); }
+footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+dl.meta { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .3rem 1rem; font-family: var(--ui); font-size: .84rem; margin: .6rem 0 0; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { body { font-size: 1.05rem; } dl.meta { grid-template-columns: 1fr; } dl.meta dd { margin-bottom: .4rem; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<main class="page">
+  <header>
+    <div class="eyebrow">Tamaz Vashakmadze &amp; Revaz Chikashua · October 2026</div>
+    <h1>JacobiRoots: certified <em>Gauss–Jacobi</em> nodes and weights</h1>
+    <p class="lede">Numerical results of the software behind our two draft articles, and what an independent audit of the drafts found.</p>
+  </header>
+
+  <section class="prose">
+    <h2>What the program does</h2>
+    <p>JacobiRoots computes the zeros of the Jacobi polynomial <i>P</i><sub><i>n</i></sub><sup>(α,β)</sup> for any exact rational α, β &gt; −1, and the Gauss–Jacobi weights whenever their normalization constants fit the program's exponent range (binary exponents within ±2<sup>24</sup>; otherwise a weight request is refused). It finds candidates by Newton iteration, then accepts them only through separate a-posteriori tests done in exact integer and outward-rounded arithmetic: an exact dyadic residual bound for the symmetric Jacobi matrix; for the index, completeness of the whole rule, or Sturm counts or Bruns' bounds for a single node; exact decimal-rounding decisions; and, for weights, a product formula over the certified nodes or an eigenvector bound with a proved spectral gap.</p>
+    <div class="guarantee">
+      <div class="eyebrow">A run that exits with status 0 proves, for every printed value</div>
+      <ul>
+        <li>which zero it is (index 0 is the largest), and that its interval contains exactly that zero;</li>
+        <li>that the node is correctly rounded to <i>d</i> decimal places (half away from zero), exact ties included;</li>
+        <li>with <span class="mono">-w</span>, that the weight is correctly rounded to <i>d</i> significant digits;</li>
+        <li>that the printed radius bounds the distance from the printed decimal to the exact value.</li>
+      </ul>
+      <p class="note" style="margin-top:.6rem">When a proof cannot be completed, the program prints a weaker named status and exits with 1 instead of guessing.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The evidence in numbers</h2>
+    <div class="stats">
+      <div class="stat"><b>40</b><span>native runs of the pinned build, every one with its expected outcome</span></div>
+      <div class="stat"><b>20,383</b><span>printed node values checked independently with Arb</span></div>
+      <div class="stat"><b>19,368</b><span>printed weights checked independently with Arb</span></div>
+      <div class="stat"><b>0</b><span>certified claims that failed a check</span></div>
+      <div class="stat"><b>105</b><span>parameter pairs in the normalization sweep: 101 verified, 4 correctly refused</span></div>
+      <div class="stat"><b>40 / 40</b><span>native runs reproduced on Linux, plus all 451 sweep runs</span></div>
+    </div>
+
+    <h3>How far it goes</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Request</th><th class="n">n</th><th>(α, β)</th><th class="n">d</th><th class="n">Time</th><th class="n">Memory</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Complete rule, all nodes and weights</td><td class="n">10<sup>4</sup></td><td class="mono">(1/3, −1/4)</td><td class="n">20</td><td class="n">229 s</td><td class="n">13.9 MiB</td><td><span class="chip ok">CE</span></td></tr>
+          <tr><td>Complete rule at 1000 digits</td><td class="n">1000</td><td class="mono">(1/3, −1/4)</td><td class="n">1000</td><td class="n">28.5 s</td><td class="n">12.6 MiB</td><td><span class="chip ok">CE</span></td></tr>
+          <tr><td>One node and weight, largest degree</td><td class="n">10<sup>7</sup></td><td class="mono">(1/3, −1/4)</td><td class="n">20</td><td class="n">54.3 s</td><td class="n">1.5 GiB</td><td><span class="chip ok">IS</span></td></tr>
+          <tr><td>One node and weight, 10<sup>4</sup> digits</td><td class="n">50</td><td class="mono">(1/3, −1/4)</td><td class="n">10<sup>4</sup></td><td class="n">43.6 s</td><td class="n">48.4 MiB</td><td><span class="chip ok">IS</span></td></tr>
+          <tr><td>Tiny endpoint weight, w ≈ 2.599·10<sup>−4896</sup></td><td class="n">2·10<sup>5</sup></td><td class="mono">(1000, 0)</td><td class="n">20</td><td class="n">49.3 s</td><td class="n">463 MiB</td><td><span class="chip ok">IS</span></td></tr>
+          <tr><td>Legendre interior node via Bruns' bounds</td><td class="n">10<sup>6</sup></td><td class="mono">(0, 0)</td><td class="n">50</td><td class="n">3.21 s</td><td class="n">104 MiB</td><td><span class="chip ok">IB</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Windows 11, Intel Core i9-11900K, single thread (the parallel version below cuts complete-rule times by up to 16.7×). Times are whole-process wall clock including normalization: the median of three runs, or for runs over 20 s the minimum of four. The tiny-weight run drove the working precision to 8,753 bits. CE = COMPLETE_ENCLOSURE, IS = ISOLATED_BY_STURM, IB = ISOLATED_BY_BRUNS.</p>
+
+    <h3>Independent checking</h3>
+    <div class="prose">
+      <p>A separate reference checker built on Arb (python-flint) re-derived every printed line from scratch, using its own formulation of the polynomial, the index proof and the weights. Across the 40 runs it made 20,369 index proofs, 39,751 radius containments, 87 moment inclusions and 526 extra comparisons with Arb's own Gauss–Legendre routine, and confirmed all 39,711 correct-rounding claims. The largest ratio of a true error to its printed radius was 0.9999997, so every radius held, some of them almost exactly. No checked claim failed.</p>
+      <p>The normalization sweep ran 451 runs over 105 parameter pairs (431 checked, 20 refusals predicted in advance): 2,017 weights and 393 sum rules. A GitHub Actions rerun on Ubuntu 24.04 (run 37643705397) repeated the regression suite, the exact verifier, all 40 native runs and the whole sweep, and printed identical output apart from timers. The regression suite has 91 tests and the reproducibility tooling another 139.</p>
+    </div>
+
+    <details>
+      <summary>All 40 native runs</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th class="n">n</th><th>α</th><th>β</th><th class="n">d</th><th>Mode</th><th>Status</th><th class="n">Node radius</th><th class="n">Weight rel. radius</th><th class="n">Time (s)</th><th class="n">MiB</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="10">Complete rules with weights</td></tr>
+            <tr><td class="n">1000</td><td class="mono">0</td><td class="mono">0</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">4.69e−100</td><td class="n">1.47</td><td class="n">5.9</td></tr>
+            <tr><td class="n">1000</td><td class="mono">−1/2</td><td class="mono">−1/2</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">5.69e−102</td><td class="n">1.24</td><td class="n">5.8</td></tr>
+            <tr><td class="n">1001</td><td class="mono">3/2</td><td class="mono">3/2</td><td class="n">60</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−61</td><td class="n">4.32e−60</td><td class="n">1.16</td><td class="n">5.6</td></tr>
+            <tr><td class="n">1000</td><td class="mono">3</td><td class="mono">1</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">4.16e−100</td><td class="n">3.51</td><td class="n">6.5</td></tr>
+            <tr><td class="n">1000</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">4.69e−100</td><td class="n">3.55</td><td class="n">6.5</td></tr>
+            <tr><td class="n">100</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">1000</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">4.99e−1001</td><td class="n">4.10e−1000</td><td class="n">0.323</td><td class="n">6.6</td></tr>
+            <tr><td class="n">1000</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">1000</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−1001</td><td class="n">4.49e−1000</td><td class="n">28.5†</td><td class="n">12.6</td></tr>
+            <tr><td class="n">500</td><td class="mono">−99/100</td><td class="mono">1/2</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">4.57e−100</td><td class="n">0.855</td><td class="n">5.9</td></tr>
+            <tr><td class="n">1000</td><td class="mono">−999/1000</td><td class="mono">−999/1000</td><td class="n">50</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−51</td><td class="n">4.35e−50</td><td class="n">1.06</td><td class="n">5.7</td></tr>
+            <tr><td class="n">500</td><td class="mono">50</td><td class="mono">1/7</td><td class="n">50</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−51</td><td class="n">4.83e−50</td><td class="n">0.714</td><td class="n">5.8</td></tr>
+            <tr><td class="n">200</td><td class="mono">0.7</td><td class="mono">−0.5</td><td class="n">60</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−61</td><td class="n">3.94e−60</td><td class="n">0.132</td><td class="n">5.4</td></tr>
+            <tr><td class="n">3000</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">4.91e−100</td><td class="n">33.0†</td><td class="n">9.3</td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">20</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−21</td><td class="n">4.87e−20</td><td class="n">229†</td><td class="n">13.9</td></tr>
+            <tr><td class="n">2</td><td class="mono">7/10</td><td class="mono">−1/2</td><td class="n">1</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.01e−2</td><td class="n">1.98e−1</td><td class="n">0.0157</td><td class="n">5.2</td></tr>
+            <tr><td class="n">2</td><td class="mono">−1/2</td><td class="mono">7/10</td><td class="n">1</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.01e−2</td><td class="n">1.98e−1</td><td class="n">0.0137</td><td class="n">5.2</td></tr>
+            <tr><td class="n">2</td><td class="mono">0</td><td class="mono">6</td><td class="n">10</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">3.34e−11</td><td class="n">3.01e−10</td><td class="n">0.0122</td><td class="n">5.2</td></tr>
+            <tr class="group"><td colspan="10">Selected node and weight</td></tr>
+            <tr><td class="n">10<sup>6</sup></td><td class="mono">0</td><td class="mono">0</td><td class="n">50</td><td>k = 250000</td><td><span class="chip ok">IB</span></td><td class="n">6.75e−52</td><td class="n">8.71e−51</td><td class="n">3.21</td><td class="n">104.4</td></tr>
+            <tr><td class="n">10<sup>5</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">50</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">6.94e−53</td><td class="n">4.87e−52</td><td class="n">0.648</td><td class="n">23.4</td></tr>
+            <tr><td class="n">10<sup>5</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">50</td><td>k = 50000</td><td><span class="chip ok">IS</span></td><td class="n">3.40e−51</td><td class="n">5.18e−51</td><td class="n">0.621</td><td class="n">23.4</td></tr>
+            <tr><td class="n">10<sup>5</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">50</td><td>k = 99999</td><td><span class="chip ok">IS</span></td><td class="n">2.67e−51</td><td class="n">1.31e−50</td><td class="n">0.543</td><td class="n">23.4</td></tr>
+            <tr><td class="n">10<sup>6</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">30</td><td>k = 500000</td><td><span class="chip ok">IS</span></td><td class="n">5.99e−32</td><td class="n">2.23e−31</td><td class="n">5.13</td><td class="n">158.2</td></tr>
+            <tr><td class="n">10<sup>6</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">100</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">1.10e−102</td><td class="n">1.22e−100</td><td class="n">6.06</td><td class="n">219.3</td></tr>
+            <tr><td class="n">10<sup>7</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">20</td><td>k = 5000000</td><td><span class="chip ok">IS</span></td><td class="n">1.96e−21</td><td class="n">4.71e−21</td><td class="n">54.3†</td><td class="n">1536.2</td></tr>
+            <tr><td class="n">10<sup>5</sup></td><td class="mono">−99/100</td><td class="mono">1/2</td><td class="n">50</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">1.41e−51</td><td class="n">9.16e−51</td><td class="n">0.523</td><td class="n">23.4</td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">50</td><td class="mono">1/7</td><td class="n">30</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">4.23e−31</td><td class="n">6.65e−31</td><td class="n">0.117</td><td class="n">7.5</td></tr>
+            <tr><td class="n">10<sup>5</sup></td><td class="mono">3</td><td class="mono">1</td><td class="n">100</td><td>k = 12345</td><td><span class="chip ok">IS</span></td><td class="n">6.10e−102</td><td class="n">4.15e−101</td><td class="n">0.601</td><td class="n">26.4</td></tr>
+            <tr><td class="n">1000</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">1000</td><td>k = 10</td><td><span class="chip ok">IS</span></td><td class="n">2.77e−1001</td><td class="n">5.96e−1001</td><td class="n">0.0764</td><td class="n">6.7</td></tr>
+            <tr><td class="n">100</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">5000</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">3.68e−5001</td><td class="n">5.36e−5001</td><td class="n">3.27</td><td class="n">17.2</td></tr>
+            <tr><td class="n">50</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">10000</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">9.56e−10002</td><td class="n">1.83e−10001</td><td class="n">43.6†</td><td class="n">48.4</td></tr>
+            <tr><td class="n">2</td><td class="mono">7/10</td><td class="mono">−1/2</td><td class="n">1</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">5.01e−2</td><td class="n">4.05e−2</td><td class="n">0.0145</td><td class="n">5.2</td></tr>
+            <tr><td class="n">2</td><td class="mono">−1/2</td><td class="mono">7/10</td><td class="n">1</td><td>k = 1</td><td><span class="chip ok">IS</span></td><td class="n">5.01e−2</td><td class="n">4.05e−2</td><td class="n">0.0125</td><td class="n">5.2</td></tr>
+            <tr><td class="n">2·10<sup>5</sup></td><td class="mono">1000</td><td class="mono">0</td><td class="n">20</td><td>k = 0</td><td><span class="chip ok">IS</span></td><td class="n">7.13e−23</td><td class="n">1.71e−20</td><td class="n">49.3†</td><td class="n">462.7</td></tr>
+            <tr class="group"><td colspan="10">The same inputs without weights</td></tr>
+            <tr><td class="n">1000</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">100</td><td>all</td><td><span class="chip ok">CE</span></td><td class="n">5.00e−101</td><td class="n">–</td><td class="n">3.08</td><td class="n">5.8</td></tr>
+            <tr><td class="n">10<sup>6</sup></td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">30</td><td>k = 500000</td><td><span class="chip ok">IS</span></td><td class="n">5.99e−32</td><td class="n">–</td><td class="n">5.09</td><td class="n">158.1</td></tr>
+            <tr class="group"><td colspan="10">Failure statuses: five with a deliberately fixed precision (-B), one natural</td></tr>
+            <tr><td class="n">20</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">20</td><td>all</td><td><span class="chip warn">DNC</span></td><td class="n">2.03e−20</td><td class="n">7.60e−18</td><td class="n">0.0162</td><td class="n">5.2</td></tr>
+            <tr><td class="n">50</td><td class="mono">0</td><td class="mono">0</td><td class="n">30</td><td>all</td><td><span class="chip warn">WNC</span></td><td class="n">4.97e−31</td><td class="n">4.88e−30</td><td class="n">0.0153</td><td class="n">5.2</td></tr>
+            <tr><td class="n">13</td><td class="mono">−1/2</td><td class="mono">−1/2</td><td class="n">5</td><td>all</td><td><span class="chip warn">NC</span></td><td class="n">3.01e−1</td><td class="n">–</td><td class="n">0.0146</td><td class="n">5.2</td></tr>
+            <tr><td class="n">6</td><td class="mono">1/3</td><td class="mono">−1/4</td><td class="n">5</td><td>k = 2</td><td><span class="chip warn">SF</span></td><td class="n">6.43e−1</td><td class="n">–</td><td class="n">0.0139</td><td class="n">5.2</td></tr>
+            <tr><td class="n">4</td><td class="mono">0</td><td class="mono">0</td><td class="n">5</td><td>k = 0</td><td><span class="chip warn">BSF</span></td><td class="n">8.34e−1</td><td class="n">–</td><td class="n">0.0134</td><td class="n">5.2</td></tr>
+            <tr><td class="n">5</td><td class="mono">10<sup>400</sup></td><td class="mono">10<sup>400</sup>+1</td><td class="n">20</td><td>all</td><td><span class="chip warn">NC</span></td><td class="n">2.47e−186</td><td class="n">–</td><td class="n">0.0154</td><td class="n">5.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">† minimum of four runs; other times are medians of three. DNC = DIGITS_NOT_CERTIFIED, WNC = WEIGHTS_NOT_CERTIFIED, NC = NOT_CERTIFIED, SF = STURM_FAILED, BSF = BRUNS_AND_STURM_FAILED. In every failure case the weaker claims that remain were still checked and held.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>Parallel computation on 32 threads</h2>
+    <div class="prose">
+      <p>A parallel version of JacobiRoots (option <span class="mono">-j</span>, on the <span class="mono">parallel-roots</span> branch, not yet part of the v1.0.x release the articles describe) splits the per-node work of a complete rule across worker processes or threads: Newton refinement, residual certificates and weight products. Completeness, indices, rounding decisions and printing stay in the main process, so the output does not depend on the number of workers. A single selected node (<span class="mono">-k</span>) still runs on one core. We timed it on a 16-core, 32-thread AMD Ryzen 9 7950X.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>16.7×</b><span>largest speed-up at 32 workers, against the same build on one worker</span></div>
+      <div class="stat"><b>58.9 s</b><span>complete Legendre rule, n = 10<sup>4</sup>, 1000 digits, with weights (982 s on one worker)</span></div>
+      <div class="stat"><b>139 s</b><span>the same size for (α, β) = (1/3, −1/4), a case never run before</span></div>
+      <div class="stat"><b>13 / 13</b><span>Table 5 rules whose 32-worker output is identical to the release evidence</span></div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th class="n">n</th><th>(α, β)</th><th class="n">d</th><th class="n">1 worker</th><th class="n">16 processes</th><th class="n">32 processes</th><th class="n">16 threads</th><th class="n">32 threads</th></tr></thead>
+        <tbody>
+            <tr><td class="n">1000</td><td class="mono">(0, 0)</td><td class="n">100</td><td class="n">1.10</td><td class="n">0.159 <span class="sp">6.9×</span></td><td class="n">0.173 <span class="sp">6.3×</span></td><td class="n">0.141 <span class="sp">7.8×</span></td><td class="n best">0.108 <span class="sp">10.2×</span></td></tr>
+            <tr><td class="n">1000</td><td class="mono">(−1/2, −1/2)</td><td class="n">100</td><td class="n">0.925</td><td class="n">0.136 <span class="sp">6.8×</span></td><td class="n">0.161 <span class="sp">5.7×</span></td><td class="n">0.107 <span class="sp">8.6×</span></td><td class="n best">0.082 <span class="sp">11.3×</span></td></tr>
+            <tr><td class="n">1001</td><td class="mono">(3/2, 3/2)</td><td class="n">60</td><td class="n">0.856</td><td class="n">0.142 <span class="sp">6.0×</span></td><td class="n">0.152 <span class="sp">5.6×</span></td><td class="n">0.121 <span class="sp">7.0×</span></td><td class="n best">0.091 <span class="sp">9.4×</span></td></tr>
+            <tr><td class="n">1000</td><td class="mono">(3, 1)</td><td class="n">100</td><td class="n">2.55</td><td class="n">0.293 <span class="sp">8.7×</span></td><td class="n">0.280 <span class="sp">9.1×</span></td><td class="n">0.315 <span class="sp">8.1×</span></td><td class="n best">0.232 <span class="sp">11.0×</span></td></tr>
+            <tr><td class="n">1000</td><td class="mono">(1/3, −1/4)</td><td class="n">100</td><td class="n">2.69</td><td class="n">0.297 <span class="sp">9.1×</span></td><td class="n">0.268 <span class="sp">10.1×</span></td><td class="n">0.330 <span class="sp">8.2×</span></td><td class="n best">0.235 <span class="sp">11.5×</span></td></tr>
+            <tr><td class="n">100</td><td class="mono">(1/3, −1/4)</td><td class="n">1000</td><td class="n">0.263</td><td class="n">0.100 <span class="sp">2.6×</span></td><td class="n">0.128 <span class="sp">2.1×</span></td><td class="n">0.064 <span class="sp">4.1×</span></td><td class="n best">0.061 <span class="sp">4.3×</span></td></tr>
+            <tr><td class="n">1000</td><td class="mono">(1/3, −1/4)</td><td class="n">1000</td><td class="n">22.4</td><td class="n">2.02 <span class="sp">11.1×</span></td><td class="n">1.63 <span class="sp">13.7×</span></td><td class="n">2.06 <span class="sp">10.9×</span></td><td class="n best">1.50 <span class="sp">15.0×</span></td></tr>
+            <tr><td class="n">500</td><td class="mono">(−99/100, 1/2)</td><td class="n">100</td><td class="n">0.633</td><td class="n">0.103 <span class="sp">6.1×</span></td><td class="n">0.117 <span class="sp">5.4×</span></td><td class="n">0.087 <span class="sp">7.3×</span></td><td class="n best">0.071 <span class="sp">9.0×</span></td></tr>
+            <tr><td class="n">1000</td><td class="mono">(−999/1000, −999/1000)</td><td class="n">50</td><td class="n">0.780</td><td class="n">0.124 <span class="sp">6.3×</span></td><td class="n">0.136 <span class="sp">5.7×</span></td><td class="n">0.110 <span class="sp">7.1×</span></td><td class="n best">0.093 <span class="sp">8.4×</span></td></tr>
+            <tr><td class="n">500</td><td class="mono">(50, 1/7)</td><td class="n">50</td><td class="n">0.521</td><td class="n">0.088 <span class="sp">5.9×</span></td><td class="n">0.103 <span class="sp">5.0×</span></td><td class="n">0.075 <span class="sp">7.0×</span></td><td class="n best">0.058 <span class="sp">8.9×</span></td></tr>
+            <tr><td class="n">200</td><td class="mono">(0.7, −0.5)</td><td class="n">60</td><td class="n">0.094</td><td class="n">0.048 <span class="sp">2.0×</span></td><td class="n">0.071 <span class="sp">1.3×</span></td><td class="n">0.021 <span class="sp">4.4×</span></td><td class="n best">0.020 <span class="sp">4.7×</span></td></tr>
+            <tr><td class="n">3000</td><td class="mono">(1/3, −1/4)</td><td class="n">100</td><td class="n">25.8</td><td class="n">2.06 <span class="sp">12.6×</span></td><td class="n best">1.62 <span class="sp">15.9×</span></td><td class="n">2.81 <span class="sp">9.2×</span></td><td class="n">2.11 <span class="sp">12.2×</span></td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">(1/3, −1/4)</td><td class="n">20</td><td class="n">173</td><td class="n">16.0 <span class="sp">10.8×</span></td><td class="n best">10.7 <span class="sp">16.2×</span></td><td class="n">24.5 <span class="sp">7.1×</span></td><td class="n">16.2 <span class="sp">10.7×</span></td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">(1/3, −1/4)</td><td class="n">100</td><td class="n">269</td><td class="n">21.8 <span class="sp">12.3×</span></td><td class="n best">16.6 <span class="sp">16.2×</span></td><td class="n">31.3 <span class="sp">8.6×</span></td><td class="n">24.5 <span class="sp">11.0×</span></td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">(0, 0)</td><td class="n">1000</td><td class="n">982</td><td class="n">76.0 <span class="sp">12.9×</span></td><td class="n best">58.9 <span class="sp">16.7×</span></td><td class="n">87.9 <span class="sp">11.2×</span></td><td class="n">60.3 <span class="sp">16.3×</span></td></tr>
+            <tr><td class="n">10<sup>4</sup></td><td class="mono">(1/3, −1/4)</td><td class="n">1000</td><td class="n">not run</td><td class="n">–</td><td class="n best">139</td><td class="n">–</td><td class="n">142</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Every run computes all nodes and weights (<span class="mono">-w</span>); the first 13 rows are the complete rules of Table 5. Times in seconds, the fastest in each row in bold, speed-up against the 1-worker time. Each time is the minimum of three fresh processes (two for n = 10<sup>4</sup> at d ≤ 100, one at d = 1000), each started only when system load was below 10%. The process and thread builds differ only in their MPFR: the thread build needs a thread-safe MPFR, which MinGW implements with slower emulated thread-local storage. This machine is faster than the i9 used above: the n = 10<sup>4</sup>, d = 20 rule took 229 s there and 173 s here on one worker.</p>
+    <div class="two">
+      <div class="panel">
+        <h3>What the timings show</h3>
+        <ul>
+          <li>Large rules reach 15–16.7× at 32 workers. The CPU has 16 physical cores, so going from 16 to 32 workers adds a further 1.2–1.5×.</li>
+          <li>Rules that take under 3 s on one worker gain 4–12×, limited by start-up and serial setup; threads are faster there.</li>
+          <li>For the largest rules the process backend is fastest, for example 16.6 s against 24.5 s at n = 10<sup>4</sup>, d = 100.</li>
+          <li>A complete rule with n = 10<sup>4</sup> and 1000 digits now takes 59 s for Legendre (16 minutes on one worker) and 139 s for (α, β) = (1/3, −1/4).</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Same answers at any worker count</h3>
+        <ul>
+          <li>At 32 workers, the full output of all 13 Table 5 rules matched the release's saved evidence digit for digit, timers aside.</li>
+          <li>In all 16 cases, every summary line (status, radii, precision) agreed across every configuration that was run.</li>
+          <li>The exact adversarial verifier passed with each backend forced at 32 workers: 248 runs, 708 root checks, 112 weight runs, 0 failures.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Speed against Arb and FLINT</h2>
+    <div class="prose">
+      <p>These comparisons are single-threaded on both sides, measured on the i9 machine. Each comparison delivers exactly the same output on both sides: every node and weight correctly rounded and certified. All compared strings agreed digit for digit: 5,013 nodes and 5,013 weights in the Arb Gauss–Legendre and FLINT comparisons, and 8 + 8 in the selected-node comparison. Timings below exclude process start-up unless stated.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Compared with</th><th>Cases</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Arb's dedicated Gauss–Legendre routine</td><td>Legendre: five complete rules, n = 100 to 3000, d = 16 to 1000; three single nodes, one at n = 10<sup>4</sup> and two at n = 10<sup>6</sup></td><td>Arb is faster in all 8 cases, for example 0.091 s against 1.41 s at n = 1000, d = 100. As whole processes JacobiRoots wins the two shortest cases, because Python start-up dominates them.</td></tr>
+          <tr><td>Exact polynomial + FLINT root isolation + Arb weights</td><td>(α, β) = (1/2, −1/3) and (1/3, −1/4), complete rules, n = 10 to 400</td><td>JacobiRoots is faster for 100 ≤ n ≤ 400: about 2.2–2.3× at n = 100, 3.8–4.1× at n = 200, and 10–11× at n = 400 (d = 50). Smaller n are dominated by start-up.</td></tr>
+          <tr><td>A user-written selected-node route on Arb (Sturm + Newton + Szegő)</td><td>(1/3, −1/4), one node and weight, n = 50 to 10<sup>7</sup></td><td>JacobiRoots is 2.2–3.7× faster at d ≤ 100. At very high precision and low degree Arb is faster, because JacobiRoots spends its time in the MPFR log-gamma normalization of the weights.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Selected node and weight: speed ratio per case</h3>
+    <div class="scroll" style="padding:.6rem .4rem">
+      <svg class="chart" viewBox="0 0 640 336" role="img" aria-label="Bar chart of the speed ratio between JacobiRoots and the Arb selected-node route for eight cases, on a logarithmic scale. JacobiRoots is 2.2 to 3.7 times faster in the six cases with d up to 100; the Arb route is 5.3 times faster at n = 100, d = 1000 and 161 times faster at n = 50, d = 10000.">
+        <!-- log10 scale: x = 180 + (v + 2.5) * 125.714; v in [-2.5, 1] -->
+        <line class="axis" x1="242.9" y1="22" x2="242.9" y2="284"/>
+        <line class="axis" x1="368.6" y1="22" x2="368.6" y2="284"/>
+        <line class="axis" x1="620" y1="22" x2="620" y2="284"/>
+        <line class="zero" x1="494.3" y1="22" x2="494.3" y2="284"/>
+        <g>
+          <text class="lab" x="172" y="44" text-anchor="end">n = 10⁴, k = 5000, d = 50</text>
+          <rect class="jr" x="494.3" y="34" width="42.6" height="16"/><text class="val" x="543" y="46">2.2×</text>
+          <text class="lab" x="172" y="76" text-anchor="end">n = 10⁵, k = 0, d = 50</text>
+          <rect class="jr" x="494.3" y="66" width="48.5" height="16"/><text class="val" x="549" y="78">2.4×</text>
+          <text class="lab" x="172" y="108" text-anchor="end">n = 10⁵, k = 50000, d = 50</text>
+          <rect class="jr" x="494.3" y="98" width="43.8" height="16"/><text class="val" x="544" y="110">2.2×</text>
+          <text class="lab" x="172" y="140" text-anchor="end">n = 10⁶, k = 500000, d = 30</text>
+          <rect class="jr" x="494.3" y="130" width="52.0" height="16"/><text class="val" x="552" y="142">2.6×</text>
+          <text class="lab" x="172" y="172" text-anchor="end">n = 10⁶, k = 0, d = 100</text>
+          <rect class="jr" x="494.3" y="162" width="49.6" height="16"/><text class="val" x="550" y="174">2.5×</text>
+          <text class="lab" x="172" y="204" text-anchor="end">n = 10⁷, k = 5·10⁶, d = 20</text>
+          <rect class="jr" x="494.3" y="194" width="71.7" height="16"/><text class="val" x="572" y="206">3.7×</text>
+          <text class="lab" x="172" y="236" text-anchor="end">n = 100, k = 0, d = 1000</text>
+          <rect class="s" x="403.2" y="226" width="91.1" height="16"/><text class="val" x="397" y="238" text-anchor="end">5.3×</text>
+          <text class="lab" x="172" y="268" text-anchor="end">n = 50, k = 0, d = 10⁴</text>
+          <rect class="s" x="216.9" y="258" width="277.4" height="16"/><text class="inbar" x="224" y="270">161×</text>
+        </g>
+        <text class="lab" x="242.9" y="302" text-anchor="middle">100×</text>
+        <text class="lab" x="368.6" y="302" text-anchor="middle">10×</text>
+        <text class="lab" x="494.3" y="302" text-anchor="middle">1</text>
+        <text class="lab" x="620" y="302" text-anchor="end">10×</text>
+        <text x="476" y="326" text-anchor="end" class="lab">← Arb route faster</text>
+        <text x="512" y="326" class="lab">JacobiRoots faster →</text>
+      </svg>
+    </div>
+    <p class="note">Log scale. Delivery time without process start-up, medians of 3 to 5 fresh processes, each started only when system load was below 10%. As whole processes the first six cases give 2.4–3.7× for JacobiRoots; at n = 100, d = 1000 JacobiRoots is 2.3× faster because Python start-up dominates; at n = 50, d = 10<sup>4</sup> Arb stays 110× faster.</p>
+
+    <h3>Would 32 workers change this chart?</h3>
+    <div class="prose">
+      <p>No. Both programs use one core in these single-node runs, and JacobiRoots cannot use more: its <span class="mono">-j</span> option parallelizes complete rules only. With <span class="mono">-k</span> the parallel version never creates a thread or a worker process, whatever <span class="mono">-j</span> says. Measured on the 32-thread Ryzen 9 7950X:</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Case</th><th class="n">1 worker</th><th class="n">-j 32, process build</th><th class="n">-j 32, thread build</th></tr></thead>
+        <tbody>
+          <tr><td>n = 10<sup>4</sup>, k = 5000, d = 50</td><td class="n">0.046 s</td><td class="n">0.046 s</td><td class="n">0.071 s</td></tr>
+          <tr><td>n = 10<sup>5</sup>, k = 0, d = 50</td><td class="n">0.413 s</td><td class="n">0.402 s</td><td class="n">0.553 s</td></tr>
+          <tr><td>n = 10<sup>5</sup>, k = 50000, d = 50</td><td class="n">0.415 s</td><td class="n">0.425 s</td><td class="n">0.582 s</td></tr>
+          <tr><td>n = 10<sup>6</sup>, k = 500000, d = 30</td><td class="n">4.11 s</td><td class="n">4.07 s</td><td class="n">5.61 s</td></tr>
+          <tr><td>n = 10<sup>6</sup>, k = 0, d = 100</td><td class="n">4.96 s</td><td class="n">4.95 s</td><td class="n">6.48 s</td></tr>
+          <tr><td>n = 10<sup>7</sup>, k = 5·10<sup>6</sup>, d = 20</td><td class="n">40.0 s</td><td class="n">39.6 s</td><td class="n">53.7 s</td></tr>
+          <tr><td>n = 100, k = 0, d = 1000</td><td class="n">0.032 s</td><td class="n">0.032 s</td><td class="n">0.034 s</td></tr>
+          <tr><td>n = 50, k = 0, d = 10<sup>4</sup></td><td class="n">34.9 s</td><td class="n">35.1 s</td><td class="n">34.9 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Whole-process times, (α, β) = (1/3, −1/4) with weights; minimum of three fresh processes (two for n = 10<sup>7</sup> and d = 10<sup>4</sup>), each started below 10% system load. Requesting 32 workers leaves the process build within 2.5% of one worker, which is run-to-run noise. The thread build is slower for large n because its thread-safe MPFR uses MinGW's emulated thread-local storage. All three configurations printed identical results. The chart's ratios use the i9 times of both programs; a ratio on the 7950X would need the Arb route timed on that machine too.</p>
+  </section>
+
+  <section>
+    <h2>Audit of the two draft articles</h2>
+    <div class="prose">
+      <p>On 16 October 2026 we audited both drafts against the code, the saved evidence and their own mathematics: the general article (<i>Orthogonal-Polynomial Methods for Boundary-Value Problems and Secular Equations</i>, v5) and the software article (<i>JacobiRoots: Certified Gauss–Jacobi Nodes and Weights for Rational Parameters</i>). 43 checking agents covered 21 areas; within that, every finding was re-checked by a separate agent instructed to refute it.</p>
+      <p><strong>Verdict:</strong> the algorithm described in the drafts is the algorithm in the code. No mathematical error was found, and no certification claim that the program does not deliver. The boundary-value and pencil mathematics of v5 checks out symbolically, and a rerun of its Poisson experiment reproduces the published table.</p>
+    </div>
+    <div class="stats" style="margin-top:1rem">
+      <div class="stat"><b>384</b><span>statements checked and found consistent with the code or data</span></div>
+      <div class="stat"><b>0</b><span>critical findings</span></div>
+      <div class="stat"><b>3</b><span>substantive issues, about versions and publication rather than mathematics</span></div>
+      <div class="stat"><b>168</b><span>minor and editorial points (92 + 76)</span></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>What we changed</h3>
+        <ul>
+          <li>Rebuilt both drafts as LaTeX from the PDFs, with every equation, table and citation number unchanged.</li>
+          <li>Applied 58 corrections to v5 and 89 to the software article so the text matches the code: precision rules, index and tie tests, weight refinement, statuses and exit codes, limits and natural failure cases.</li>
+          <li>Qualified two evidence statements: 15 of the reported 39,726 rounding decisions concern weights that carry no claim, and all 39,711 claimed values were confirmed; the 33,505-bit precision is now attributed to the non-Legendre case it came from.</li>
+          <li>Added the eight load-gated route-S comparisons to Table 8 of the software article and cited release v1.0.2.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Still to decide before submission</h3>
+        <ul class="todo">
+          <li>The code repository is private, so the papers' availability links do not open for referees.</li>
+          <li>Both manuscripts publish the same algorithm and the same 40-run evidence; the overlap needs to be disclosed or one paper shortened.</li>
+          <li>Supplement S1, cited in v5's abstract and Table 4, is not attached.</li>
+          <li>Port the corrections into the authors' own article sources.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="eyebrow">Provenance</div>
+    <dl class="meta">
+      <dt>Implementation</dt><dd>main.cpp at commit 5fb6e43 (unchanged in releases v1.0.0–v1.0.2)</dd>
+      <dt>Evidence releases</dt><dd>v1.0.1 (7522b27) for v5; v1.0.2 (16e13b0) adds the load-gated route-S rerun</dd>
+      <dt>Build</dt><dd>MinGW-w64 GCC 15.2.0, -O3, static GMP 6.3.0 and MPFR 4.2.2; SHA-256 8db53f0b…1c59946</dd>
+      <dt>Machine</dt><dd>Intel Core i9-11900K, 32 GB RAM, Windows 11 Pro; Linux check on GitHub Actions, Ubuntu 24.04</dd>
+      <dt>Checker</dt><dd>Python 3.14.0, python-flint 0.9.0 (FLINT 3.6.0, Arb)</dd>
+      <dt>Parallel runs</dt><dd>parallel-roots branch at 4411240; MinGW GCC 13.1.0, static MPFR 4.2.2 (standard and thread-safe builds) and GMP 6.1.0; AMD Ryzen 9 7950X, 16 cores / 32 threads, 63 GiB, Windows 11; measured 16 October 2026</dd>
+    </dl>
+  </footer>
+</main>

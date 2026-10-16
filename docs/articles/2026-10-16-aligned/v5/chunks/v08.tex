@@ -1,0 +1,175 @@
+% Chunk v08: Section 9.4 (original pp. 23-27), including Table 5 (rotated pp. 24-25).
+\providecommand{\vOEw}[1]{#1\dimexpr\linewidth-20\tabcolsep\relax}
+\subsection{Native execution of the pinned implementation}\label{sec:9.4}
+
+{\sloppy
+\textbf{Build and regression tests.} Implementation commit \texttt{5fb6e439a5d1} was built in Release
+mode (\texttt{-O3}) with MinGW-w64 GCC 15.2.0, static GMP 6.3.0 \cite{r40} and MPFR 4.2.2 \cite{r38}, \cite{r39},
+on an Intel Core i9-11900K with 32 GiB under Windows 11. The executable SHA-256 is
+\texttt{8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946}. Runs are single-threaded.
+CTest's single regression target passed, executing 91 Python unittest cases against this executable in
+approximately 19 s, including the optional Arb Gauss--Legendre comparison. The exact verifier constructs
+generalized-binomial Jacobi polynomials and Euclidean Sturm sequences in rational arithmetic; it completed
+248 runs, 708 root checks, 62 reflection checks, and 112 weight runs without failure. Of the 336 weights in these
+runs, the 168 with closed-form normalization were decided exactly through Szeg\H{o}'s formula; the other 140
+complete-rule weights were checked only through normalized moments, and 28 selected-node weights only for format
+and index. The evidence tooling has 139 unit tests.\par}
+
+\textbf{Native results.} Table~\ref{tab:5} records 40 runs: 16 complete rules with weights, 16 selected node--weight pairs, two
+root-only runs, five fixed-precision runs exercising different failure statuses, and one natural failure. The
+complete-rule maximum is $n=10^4$; selected pairs reach $n=10^7$; requests through $10^4$ digits occur in separate
+smaller-order cases. Parameters include Legendre, Chebyshev, an odd-order Gegenbauer rule, unequal integers,
+general rationals, finite decimals, endpoint-near parameters, a large asymmetric parameter, a tiny endpoint
+weight, and both exact signed decimal ties. Every run produced its expected status and exit code. Repeated
+output was identical apart from timers. The Windows matrix was recorded in two checked runs of the same
+executable, 36 cases and four added after review; the Linux reproduction below ran all 40 together.
+
+\begin{landscape}
+\footnotesize\captionsetup{font=footnotesize}\renewcommand{\arraystretch}{1}% this table's rows keep the spacing measured by the chunk author
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0565}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0737}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0795}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0401}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0830}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0392}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.1188}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.1188}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0631}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.0679}}
+  >{\raggedright\arraybackslash}p{\vOEw{0.2593}}@{}}
+\caption{\textbf{Native results of the pinned executable.} CE = \texttt{COMPLETE\_ENCLOSURE}; IS/IB = \texttt{ISOLATED\_BY\_STURM / ISOLATED\_BY\_BRUNS}; DNC = \texttt{DIGITS\_NOT\_CERTIFIED}; WNC = \texttt{WEIGHTS\_NOT\_CERTIFIED}; NC = \texttt{NOT\_CERTIFIED}; SF = \texttt{STURM\_FAILED}; BSF = \texttt{BRUNS\_AND\_STURM\_FAILED}. Node radius is the largest printed absolute bound; weight relative radius is the printed upper diagnostic. Times include normalization and output: median of three runs below 20 s; daggered entries are minima of four longer runs, with ranges in the text. Memory is peak working set. \texttt{n+w} denotes nodes and unnormalized weights, $\mu_{0..j}$ moment inclusions, and Arb-L the extra dedicated Legendre comparison. Symmetric rules include reflected nodes; the software prints only its specified half-rule. Every row had its expected outcome on Windows and Linux.}\label{tab:5}\\
+\toprule
+$n$ & $\alpha$ & $\beta$ & $d$ & Mode & Status & Node radius & Weight rel. radius & Time (s) & \makecell[lb]{Memory\\(MiB)} & Independent check\\
+\midrule
+\endfirsthead
+\toprule
+$n$ & $\alpha$ & $\beta$ & $d$ & Mode & Status & Node radius & Weight rel. radius & Time (s) & \makecell[lb]{Memory\\(MiB)} & Independent check\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\multicolumn{11}{@{}l}{\textbf{Complete rules with weights}}\\
+1000 & 0 & 0 & 100 & all & CE & $5.00\times10^{-101}$ & $4.69\times10^{-100}$ & 1.47 & 5.9 & all 1000 n+w; $\mu_{0..4}$; Arb-L\\
+1000 & $-1/2$ & $-1/2$ & 100 & all & CE & $5.00\times10^{-101}$ & $5.69\times10^{-102}$ & 1.24 & 5.8 & all 1000 n+w; $\mu_{0..4}$\\
+1001 & $3/2$ & $3/2$ & 60 & all & CE & $5.00\times10^{-61}$ & $4.32\times10^{-60}$ & 1.16 & 5.6 & all 1001 n+w; $\mu_{0..4}$\\
+1000 & 3 & 1 & 100 & all & CE & $5.00\times10^{-101}$ & $4.16\times10^{-100}$ & 3.51 & 6.5 & all 1000 n+w; $\mu_{0..4}$\\
+1000 & $1/3$ & $-1/4$ & 100 & all & CE & $5.00\times10^{-101}$ & $4.69\times10^{-100}$ & 3.55 & 6.5 & all 1000 n+w; $\mu_{0..4}$\\
+100 & $1/3$ & $-1/4$ & 1000 & all & CE & $4.99\times10^{-1001}$ & $4.10\times10^{-1000}$ & 0.323 & 6.6 & all 100 n+w; $\mu_{0..4}$\\
+1000 & $1/3$ & $-1/4$ & 1000 & all & CE & $5.00\times10^{-1001}$ & $4.49\times10^{-1000}$ & 28.5$^\dagger$ & 12.6 & all 1000 n+w; $\mu_{0..4}$\\
+500 & $-99/100$ & $1/2$ & 100 & all & CE & $5.00\times10^{-101}$ & $4.57\times10^{-100}$ & 0.855 & 5.9 & all 500 n+w; $\mu_{0..4}$\\
+1000 & $-999/1000$ & $-999/1000$ & 50 & all & CE & $5.00\times10^{-51}$ & $4.35\times10^{-50}$ & 1.06 & 5.7 & all 1000 n+w; $\mu_{0..4}$\\
+500 & 50 & $1/7$ & 50 & all & CE & $5.00\times10^{-51}$ & $4.83\times10^{-50}$ & 0.714 & 5.8 & all 500 n+w; $\mu_{0..4}$\\
+200 & 0.7 & $-0.5$ & 60 & all & CE & $5.00\times10^{-61}$ & $3.94\times10^{-60}$ & 0.132 & 5.4 & all 200 n+w; $\mu_{0..4}$\\
+3000 & $1/3$ & $-1/4$ & 100 & all & CE & $5.00\times10^{-101}$ & $4.91\times10^{-100}$ & 33$^\dagger$ & 9.3 & all 3000 n+w; $\mu_{0..4}$\\
+10000 & $1/3$ & $-1/4$ & 20 & all & CE & $5.00\times10^{-21}$ & $4.87\times10^{-20}$ & 229$^\dagger$ & 13.9 & all 10000 n+w; $\mu_{0..4}$\\
+2 & $7/10$ & $-1/2$ & 1 & all & CE & $5.01\times10^{-2}$ & $1.98\times10^{-1}$ & 0.0157 & 5.2 & all 2 n+w; $\mu_{0..3}$\\
+2 & $-1/2$ & $7/10$ & 1 & all & CE & $5.01\times10^{-2}$ & $1.98\times10^{-1}$ & 0.0137 & 5.2 & all 2 n+w; $\mu_{0..3}$\\
+2 & 0 & 6 & 10 & all & CE & $3.34\times10^{-11}$ & $3.01\times10^{-10}$ & 0.0122 & 5.2 & all 2 n+w; $\mu_{0..3}$\\
+\multicolumn{11}{@{}l}{\textbf{Selected node and weight}}\\
+$10^6$ & 0 & 0 & 50 & $k=250000$ & IB & $6.75\times10^{-52}$ & $8.71\times10^{-51}$ & 3.21 & 104.4 & n+w; Arb-L\\
+$10^5$ & $1/3$ & $-1/4$ & 50 & $k=0$ & IS & $6.94\times10^{-53}$ & $4.87\times10^{-52}$ & 0.648 & 23.4 & n+w\\
+$10^5$ & $1/3$ & $-1/4$ & 50 & $k=50000$ & IS & $3.40\times10^{-51}$ & $5.18\times10^{-51}$ & 0.621 & 23.4 & n+w\\
+$10^5$ & $1/3$ & $-1/4$ & 50 & $k=99999$ & IS & $2.67\times10^{-51}$ & $1.31\times10^{-50}$ & 0.543 & 23.4 & n+w\\
+$10^6$ & $1/3$ & $-1/4$ & 30 & $k=500000$ & IS & $5.99\times10^{-32}$ & $2.23\times10^{-31}$ & 5.13 & 158.2 & n+w\\
+$10^6$ & $1/3$ & $-1/4$ & 100 & $k=0$ & IS & $1.10\times10^{-102}$ & $1.22\times10^{-100}$ & 6.06 & 219.3 & n+w\\
+$10^7$ & $1/3$ & $-1/4$ & 20 & $k=5000000$ & IS & $1.96\times10^{-21}$ & $4.71\times10^{-21}$ & 54.3$^\dagger$ & 1536.2 & n+w\\
+$10^5$ & $-99/100$ & $1/2$ & 50 & $k=0$ & IS & $1.41\times10^{-51}$ & $9.16\times10^{-51}$ & 0.523 & 23.4 & n+w\\
+10000 & 50 & $1/7$ & 30 & $k=0$ & IS & $4.23\times10^{-31}$ & $6.65\times10^{-31}$ & 0.117 & 7.5 & n+w\\
+$10^5$ & 3 & 1 & 100 & $k=12345$ & IS & $6.10\times10^{-102}$ & $4.15\times10^{-101}$ & 0.601 & 26.4 & n+w\\
+1000 & $1/3$ & $-1/4$ & 1000 & $k=10$ & IS & $2.77\times10^{-1001}$ & $5.96\times10^{-1001}$ & 0.0764 & 6.7 & n+w\\
+100 & $1/3$ & $-1/4$ & 5000 & $k=0$ & IS & $3.68\times10^{-5001}$ & $5.36\times10^{-5001}$ & 3.27 & 17.2 & n+w\\
+50 & $1/3$ & $-1/4$ & 10000 & $k=0$ & IS & $9.56\times10^{-10002}$ & $1.83\times10^{-10001}$ & 43.6$^\dagger$ & 48.4 & n+w\\
+2 & $7/10$ & $-1/2$ & 1 & $k=0$ & IS & $5.01\times10^{-2}$ & $4.05\times10^{-2}$ & 0.0145 & 5.2 & n+w\\
+2 & $-1/2$ & $7/10$ & 1 & $k=1$ & IS & $5.01\times10^{-2}$ & $4.05\times10^{-2}$ & 0.0125 & 5.2 & n+w\\
+200000 & 1000 & 0 & 20 & $k=0$ & IS & $7.13\times10^{-23}$ & $1.71\times10^{-20}$ & 49.3$^\dagger$ & 462.7 & n+w\\
+\multicolumn{11}{@{}l}{\textbf{Root-only runs}}\\
+1000 & $1/3$ & $-1/4$ & 100 & all & CE & $5.00\times10^{-101}$ & -- & 3.08 & 5.8 & all 1000 n\\
+$10^6$ & $1/3$ & $-1/4$ & 30 & $k=500000$ & IS & $5.99\times10^{-32}$ & -- & 5.09 & 158.1 & n\\
+\multicolumn{11}{@{}l}{\textbf{Fixed-precision and natural certification failures}}\\
+20 & $1/3$ & $-1/4$ & 20 & all & DNC & $2.03\times10^{-20}$ & $7.60\times10^{-18}$ & 0.0162 & 5.2 & all 20 n+w; $\mu_{0..4}$\\
+50 & 0 & 0 & 30 & all & WNC & $4.97\times10^{-31}$ & $4.88\times10^{-30}$ & 0.0153 & 5.2 & all 50 n+w; $\mu_{0..4}$; Arb-L\\
+13 & $-1/2$ & $-1/2$ & 5 & all & NC & $3.01\times10^{-1}$ & -- & 0.0146 & 5.2 & 7 intervals\\
+6 & $1/3$ & $-1/4$ & 5 & $k=2$ & SF & $6.43\times10^{-1}$ & -- & 0.0139 & 5.2 & interval\\
+4 & 0 & 0 & 5 & $k=0$ & BSF & $8.34\times10^{-1}$ & -- & 0.0134 & 5.2 & interval\\
+5 & $10^{400}$ & $10^{400}$+1 & 20 & all & NC & $2.47\times10^{-186}$ & -- & 0.0154 & 5.3 & 5 intervals\\
+\end{longtable}
+\end{landscape}
+
+\textbf{Independent reference check.} A separate Arb-based program shares no source code with \JR{}
+and differs in its polynomial normalization, arithmetic model, weight formula, and gamma implementation;
+on Windows it ran under Python 3.14.0 with python-flint 0.9.0 (FLINT 3.6.0).
+It evaluates the standard-normalization recurrence \cite{r5}, Eq.~18.9.2 as a ratio recurrence in Arb \cite{r24}, \cite{r25},
+rather than the monic Jacobi matrix in the program's integer and directed-rounding arithmetic. Both stacks
+ultimately use GMP, and FLINT links MPFR. Sturm sign counts at exact dyadic points $x^*\pm\varepsilon$ prove the index
+independently. Szeg\H{o}'s formula \cite{r33}, Eq.~(15.3.1), gives the unnormalized weight:
+{\abovedisplayskip=15.8pt plus 3pt\abovedisplayshortskip=\abovedisplayskip % layout only: original gap above this display
+\[
+w_j=\frac{2^{\alpha+\beta+1}\Gamma(n+\alpha+1)\Gamma(n+\beta+1)}{\Gamma(n+\alpha+\beta+1)n!}\,
+\frac{1}{(1-\xi_j^2)[P_n^{(\alpha,\beta)\prime}(\xi_j)]^2}.
+\]}
+The derivative is evaluated through the $(\alpha+1,\beta+1)$ family \cite{r5}, Eq.~18.9.15, and gamma values through
+Arb, rather than through node products, eigenvector bounds, or MPFR log-gamma. Exact comparisons check every
+printed radius and every decimal that carries a rounding claim, together with output format, indices, summary
+maxima, status, and exit code. Failure cases are checked only for the weaker statements their statuses assert.
+When the program names only the first five undecided entries of a kind and reports the rest only by their
+number $K$, the unnamed entries cannot be attributed individually, and the checker only bounds their
+misroundings by $K$; in Table~\ref{tab:5} this affects only the DNC run, where all 15 unnamed entries
+are weights without a rounding claim.
+Complete rules are also checked for moment inclusions $\mu_0,\dots,\mu_4$, or through $\mu_3$ when $n=2$; this native
+check is distinct from the through-$2n-1$ small-order audit.
+
+Across Table~\ref{tab:5}, the checker verified \textbf{20,383 printed nodes and 19,368 printed unnormalized weights},
+comprising 20,369 index proofs, 39,726 rounding decisions, and 39,751 radius containments. The rounding
+decisions include those 15 unnamed DNC weights, five of which are not correctly rounded, as their status permits;
+all 39,711 decimals carrying a rounding claim were confirmed. Of the containments, 14 in four weak-status runs
+establish only that the interval contains some zero. There were 526 additional comparisons with Arb's dedicated
+Gauss--Legendre routine \cite{r23}, at no more than 432 bits; the checker's highest working precision, 33,505
+bits, occurred in the $d=10^4$ case. No checked claim failed. The signed ties $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ were confirmed in complete-rule
+and selected-node modes. These are counts of checked printed entries; symmetry supplies reflected rule
+entries without new printed lines. Mutation tests of the checker alter digits, radii, indices, normalization,
+status, exit codes, and summary fields and require the corruptions to be rejected.
+
+\textbf{Normalization sweep.} Of the 34 Table~\ref{tab:5} runs printing weights, 25 use the general MPFR log-gamma path;
+these account for 16,837 checked weights. A separate sweep covers 105 distinct parameter pairs, 36 on closed
+forms and 69 on log-gamma, in 451 runs with $n\in\{3,8\}$ and $d\in\{30,100\}$, including both modes. The 101
+in-range pairs produced independently checked weights: 2,017 weights and 393 moment sum rules. Four
+deliberately out-of-range pairs produced 20 predicted refusals. Thus 431 runs passed their certification checks,
+20 were correctly refused, and none failed its expected outcome.
+
+The sweep includes seven pairs with $\alpha+\beta+1=0$ (six using log-gamma), seven with $\alpha+\beta+1<0$, integers
+and half-integers above $2^{16}$, denominators above 1000, five pairs within $10^{-6}$ of $-1$ (the closest at $10^{-30}$), and
+finite-decimal inputs. The saved cases exercise every implemented normalization branch and both weight
+paths. Branch counts and raw outputs are supplied with the evidence summary; they establish coverage of the
+tested branches, not exhaustive correctness over all rational inputs.
+
+\textbf{Cost and resource behavior.} For $(\alpha,\beta)=(1/3,-1/4)$ at $d=100$, complete rules took 3.55 s at $n=1000$
+and 33 s at $n=3000$, consistent with the quadratic arithmetic organization. At $n=10^4$, $d=20$, the recorded
+minimum was 229 s and peak working set 13.9 MiB. Selected pairs at $n=10^5$ took approximately 0.5--0.65
+s; the $n=10^7$ case used 1.5 GiB and a minimum of 54.3 s. Coefficient and start-value arrays explain the
+linear storage growth. The tiny-weight case $\alpha=1000$, $\beta=0$, $n=2\cdot10^5$, $k=0$ used 462.7 MiB and a
+minimum of 49.3 s. At $d=10^4$, $n=50$, the 43.6 s minimum was dominated by MPFR log-gamma setup.
+These measurements describe the stated inputs, not parameter-uniform performance bounds.
+
+For the two weight-cost comparisons, weights added about 15\% to the complete rule at $n=1000$, $d=100$
+(3.55 versus 3.08 s); the selected-node difference at $n=10^6$ (5.13 versus 5.09 s) was within sample variation.
+The program's internal \texttt{newton} and \texttt{certificate} timers omit normalization, and weight-driven Newton
+refinement is charged to \texttt{certificate}; Table~\ref{tab:5} instead reports total process wall time.
+
+The six runs over 20 s have four samples each. Their ranges are 28.5--29.1 s ($n=1000$, $d=1000$), 33--38.9 s
+($n=3000$), 229--258 s ($n=10^4$), 54.3--71.5 s ($n=10^7$), 43.6--50.5 s ($d=10^4$), and 49.3--64.5 s ($\alpha=1000$).
+The cause of the larger spreads was not identified. The five fixed-precision failures and the natural $\alpha=10^{400}$,
+$\beta=\alpha+1$ failure returned exit code 1 and correctly retained only the claims their statuses assert: indexed
+enclosures and the digits not reported as undecided for DNC and WNC, and inclusion of some zero for the other four.
+In the natural failure the five zeros lie within about $2\times10^{-200}$ of the origin, whereas the radius $\rho$
+of~\eqref{eq:42} exceeds $2^{-B-1}$ whenever no $Sb_i$ is an integer; at the selected $B=617$ this floor is about
+$9\times10^{-187}$, and the printed radius $2.47\times10^{-186}$ cannot separate the zeros.
+
+\textbf{Linux reproduction.} GitHub Actions run \texttt{37643705397} on tag \texttt{v1.0.0} repeated the Release build, regression
+target, exact verifier, evidence-tool unit tests, all 40 native cases with full independent checks, and the sweep
+on Ubuntu 24.04 with GCC 13.3.0, GMP 6.3.0, MPFR 4.2.1, Python 3.12, and python-flint 0.9.0. Every
+workflow step passed. The 139 tooling tests included three skips, the tests that run the pinned executable
+from its default Windows build path. The native outcomes and
+the 431 checked sweep runs plus 20 predicted refusals agreed with the Windows evidence. Release \texttt{v1.0.1}
+contains this reproduction with unchanged C++ source and tests. Linux timings from the shared runner are
+not used for performance claims.

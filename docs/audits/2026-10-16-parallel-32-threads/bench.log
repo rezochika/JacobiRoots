@@ -1,0 +1,237 @@
+[      2s] leg-1000-d100          serial     run 1:     1.100 s rc=0 pre=8.7%
+[      4s] leg-1000-d100          process16  run 1:     0.171 s rc=0 pre=9.8%
+[      5s] leg-1000-d100          process32  run 1:     0.188 s rc=0 pre=6.5%
+[      8s] leg-1000-d100          thread16   run 1:     0.158 s rc=0 pre=3.7%
+[      9s] leg-1000-d100          thread32   run 1:     0.124 s rc=0 pre=6.2%
+[     12s] leg-1000-d100          serial     run 2:     1.105 s rc=0 pre=8.2%
+[     15s] leg-1000-d100          process16  run 2:     0.171 s rc=0 pre=5.1%
+[     16s] leg-1000-d100          process32  run 2:     0.179 s rc=0 pre=3.7%
+[     17s] leg-1000-d100          thread16   run 2:     0.141 s rc=0 pre=9.5%
+[     18s] leg-1000-d100          thread32   run 2:     0.121 s rc=0 pre=6.3%
+[     21s] leg-1000-d100          serial     run 3:     1.096 s rc=0 pre=8.1%
+[     22s] leg-1000-d100          process16  run 3:     0.159 s rc=0 pre=8.1%
+[     23s] leg-1000-d100          process32  run 3:     0.173 s rc=0 pre=5.1%
+[     24s] leg-1000-d100          thread16   run 3:     0.147 s rc=0 pre=3.7%
+[     25s] leg-1000-d100          thread32   run 3:     0.108 s rc=0 pre=3.5%
+[     25s] leg-1000-d100          process32  full output (1001 lines) rc=0
+[     25s] leg-1000-d100          thread32   full output (1001 lines) rc=0
+[     27s] cheb1-1000-d100        serial     run 1:     0.925 s rc=0 pre=4.5%
+[     29s] cheb1-1000-d100        process16  run 1:     0.145 s rc=0 pre=6.3%
+[     30s] cheb1-1000-d100        process32  run 1:     0.163 s rc=0 pre=4.1%
+[     31s] cheb1-1000-d100        thread16   run 1:     0.111 s rc=0 pre=6.9%
+[     32s] cheb1-1000-d100        thread32   run 1:     0.096 s rc=0 pre=7.4%
+[     34s] cheb1-1000-d100        serial     run 2:     0.934 s rc=0 pre=7.5%
+[     35s] cheb1-1000-d100        process16  run 2:     0.136 s rc=0 pre=6.3%
+[     36s] cheb1-1000-d100        process32  run 2:     0.163 s rc=0 pre=3.3%
+[     37s] cheb1-1000-d100        thread16   run 2:     0.107 s rc=0 pre=5.0%
+[     38s] cheb1-1000-d100        thread32   run 2:     0.085 s rc=0 pre=7.5%
+[     40s] cheb1-1000-d100        serial     run 3:     0.926 s rc=0 pre=4.9%
+[     41s] cheb1-1000-d100        process16  run 3:     0.142 s rc=0 pre=8.4%
+[     44s] cheb1-1000-d100        process32  run 3:     0.161 s rc=0 pre=6.6%
+[     45s] cheb1-1000-d100        thread16   run 3:     0.111 s rc=0 pre=4.5%
+[     46s] cheb1-1000-d100        thread32   run 3:     0.082 s rc=0 pre=2.0%
+[     46s] cheb1-1000-d100        process32  full output (1001 lines) rc=0
+[     46s] cheb1-1000-d100        thread32   full output (1001 lines) rc=0
+[     48s] geg-1001-d60           serial     run 1:     0.865 s rc=0 pre=7.1%
+[     49s] geg-1001-d60           process16  run 1:     0.142 s rc=0 pre=7.6%
+[     50s] geg-1001-d60           process32  run 1:     0.162 s rc=0 pre=3.1%
+[     51s] geg-1001-d60           thread16   run 1:     0.123 s rc=0 pre=5.0%
+[     52s] geg-1001-d60           thread32   run 1:     0.091 s rc=0 pre=2.1%
+[     54s] geg-1001-d60           serial     run 2:     0.869 s rc=0 pre=7.2%
+[     55s] geg-1001-d60           process16  run 2:     0.146 s rc=0 pre=3.0%
+[     57s] geg-1001-d60           process32  run 2:     0.152 s rc=0 pre=6.0%
+[     58s] geg-1001-d60           thread16   run 2:     0.127 s rc=0 pre=6.6%
+[     59s] geg-1001-d60           thread32   run 2:     0.100 s rc=0 pre=5.7%
+[     61s] geg-1001-d60           serial     run 3:     0.856 s rc=0 pre=7.0%
+[     62s] geg-1001-d60           process16  run 3:     0.142 s rc=0 pre=3.5%
+[     63s] geg-1001-d60           process32  run 3:     0.156 s rc=0 pre=8.4%
+[     65s] geg-1001-d60           thread16   run 3:     0.121 s rc=0 pre=4.4%
+[     66s] geg-1001-d60           thread32   run 3:     0.094 s rc=0 pre=3.8%
+[     66s] geg-1001-d60           process32  full output (1003 lines) rc=0
+[     66s] geg-1001-d60           thread32   full output (1003 lines) rc=0
+[     70s] int-1000-d100          serial     run 1:     2.567 s rc=0 pre=4.1%
+[     71s] int-1000-d100          process16  run 1:     0.310 s rc=0 pre=2.7%
+[     75s] int-1000-d100          process32  run 1:     0.320 s rc=0 pre=8.9%
+[     76s] int-1000-d100          thread16   run 1:     0.324 s rc=0 pre=6.8%
+[     77s] int-1000-d100          thread32   run 1:     0.241 s rc=0 pre=4.5%
+[     82s] int-1000-d100          serial     run 2:     2.558 s rc=0 pre=4.8%
+[     83s] int-1000-d100          process16  run 2:     0.293 s rc=0 pre=3.1%
+[     84s] int-1000-d100          process32  run 2:     0.280 s rc=0 pre=6.2%
+[     86s] int-1000-d100          thread16   run 2:     0.315 s rc=0 pre=3.4%
+[     87s] int-1000-d100          thread32   run 2:     0.232 s rc=0 pre=6.9%
+[     90s] int-1000-d100          serial     run 3:     2.554 s rc=0 pre=5.3%
+[     92s] int-1000-d100          process16  run 3:     0.301 s rc=0 pre=6.9%
+[     93s] int-1000-d100          process32  run 3:     0.298 s rc=0 pre=4.7%
+[     94s] int-1000-d100          thread16   run 3:     0.328 s rc=0 pre=6.8%
+[     96s] int-1000-d100          thread32   run 3:     0.242 s rc=0 pre=6.2%
+[     96s] int-1000-d100          process32  full output (2001 lines) rc=0
+[     96s] int-1000-d100          thread32   full output (2001 lines) rc=0
+[    100s] gen-1000-d100          serial     run 1:     2.703 s rc=0 pre=2.3%
+[    101s] gen-1000-d100          process16  run 1:     0.338 s rc=0 pre=6.4%
+[    102s] gen-1000-d100          process32  run 1:     0.287 s rc=0 pre=7.3%
+[    104s] gen-1000-d100          thread16   run 1:     0.340 s rc=0 pre=8.4%
+[    106s] gen-1000-d100          thread32   run 1:     0.247 s rc=0 pre=4.0%
+[    110s] gen-1000-d100          serial     run 2:     2.695 s rc=0 pre=7.3%
+[    111s] gen-1000-d100          process16  run 2:     0.297 s rc=0 pre=6.2%
+[    112s] gen-1000-d100          process32  run 2:     0.299 s rc=0 pre=6.6%
+[    114s] gen-1000-d100          thread16   run 2:     0.336 s rc=0 pre=3.9%
+[    115s] gen-1000-d100          thread32   run 2:     0.239 s rc=0 pre=3.8%
+[    119s] gen-1000-d100          serial     run 3:     2.711 s rc=0 pre=6.5%
+[    120s] gen-1000-d100          process16  run 3:     0.311 s rc=0 pre=5.5%
+[    121s] gen-1000-d100          process32  run 3:     0.268 s rc=0 pre=3.7%
+[    124s] gen-1000-d100          thread16   run 3:     0.330 s rc=0 pre=9.4%
+[    125s] gen-1000-d100          thread32   run 3:     0.235 s rc=0 pre=5.1%
+[    125s] gen-1000-d100          process32  full output (2001 lines) rc=0
+[    125s] gen-1000-d100          thread32   full output (2001 lines) rc=0
+[    127s] gen-100-d1000          serial     run 1:     0.267 s rc=0 pre=7.5%
+[    128s] gen-100-d1000          process16  run 1:     0.100 s rc=0 pre=3.0%
+[    129s] gen-100-d1000          process32  run 1:     0.130 s rc=0 pre=2.6%
+[    130s] gen-100-d1000          thread16   run 1:     0.065 s rc=0 pre=8.2%
+[    131s] gen-100-d1000          thread32   run 1:     0.063 s rc=0 pre=7.3%
+[    132s] gen-100-d1000          serial     run 2:     0.265 s rc=0 pre=6.4%
+[    133s] gen-100-d1000          process16  run 2:     0.104 s rc=0 pre=8.2%
+[    134s] gen-100-d1000          process32  run 2:     0.136 s rc=0 pre=6.4%
+[    136s] gen-100-d1000          thread16   run 2:     0.066 s rc=0 pre=9.3%
+[    139s] gen-100-d1000          thread32   run 2:     0.062 s rc=0 pre=7.0%
+[    140s] gen-100-d1000          serial     run 3:     0.263 s rc=0 pre=5.8%
+[    141s] gen-100-d1000          process16  run 3:     0.108 s rc=0 pre=7.3%
+[    142s] gen-100-d1000          process32  run 3:     0.128 s rc=0 pre=4.6%
+[    145s] gen-100-d1000          thread16   run 3:     0.064 s rc=0 pre=4.3%
+[    146s] gen-100-d1000          thread32   run 3:     0.061 s rc=0 pre=4.0%
+[    146s] gen-100-d1000          process32  full output (201 lines) rc=0
+[    146s] gen-100-d1000          thread32   full output (201 lines) rc=0
+[    170s] gen-1000-d1000         serial     run 1:    22.412 s rc=0 pre=3.7%
+[    173s] gen-1000-d1000         process16  run 1:     2.060 s rc=0 pre=3.6%
+[    176s] gen-1000-d1000         process32  run 1:     1.770 s rc=0 pre=4.5%
+[    179s] gen-1000-d1000         thread16   run 1:     2.058 s rc=0 pre=4.0%
+[    181s] gen-1000-d1000         thread32   run 1:     1.550 s rc=0 pre=8.5%
+[    206s] gen-1000-d1000         serial     run 2:    23.426 s rc=0 pre=7.4%
+[    210s] gen-1000-d1000         process16  run 2:     2.100 s rc=0 pre=9.3%
+[    212s] gen-1000-d1000         process32  run 2:     1.652 s rc=0 pre=5.6%
+[    216s] gen-1000-d1000         thread16   run 2:     2.095 s rc=0 pre=7.6%
+[    218s] gen-1000-d1000         thread32   run 2:     1.527 s rc=0 pre=4.9%
+[    244s] gen-1000-d1000         serial     run 3:    25.336 s rc=0 pre=5.6%
+[    299s] gen-1000-d1000         process16  run 3:     2.020 s rc=0 pre=4.1%
+[    301s] gen-1000-d1000         process32  run 3:     1.631 s rc=0 pre=2.4%
+[    305s] gen-1000-d1000         thread16   run 3:     2.060 s rc=0 pre=4.9%
+[    308s] gen-1000-d1000         thread32   run 3:     1.497 s rc=0 pre=4.0%
+[    309s] gen-1000-d1000         process32  full output (2001 lines) rc=0
+[    311s] gen-1000-d1000         thread32   full output (2001 lines) rc=0
+[    313s] endpoint-500-d100      serial     run 1:     0.639 s rc=0 pre=8.5%
+[    314s] endpoint-500-d100      process16  run 1:     0.115 s rc=0 pre=7.1%
+[    315s] endpoint-500-d100      process32  run 1:     0.117 s rc=0 pre=9.5%
+[    316s] endpoint-500-d100      thread16   run 1:     0.091 s rc=0 pre=4.2%
+[    317s] endpoint-500-d100      thread32   run 1:     0.071 s rc=0 pre=4.8%
+[    319s] endpoint-500-d100      serial     run 2:     0.633 s rc=0 pre=4.3%
+[    320s] endpoint-500-d100      process16  run 2:     0.103 s rc=0 pre=4.5%
+[    321s] endpoint-500-d100      process32  run 2:     0.123 s rc=0 pre=2.6%
+[    322s] endpoint-500-d100      thread16   run 2:     0.087 s rc=0 pre=9.4%
+[    323s] endpoint-500-d100      thread32   run 2:     0.071 s rc=0 pre=5.1%
+[    325s] endpoint-500-d100      serial     run 3:     0.657 s rc=0 pre=4.0%
+[    326s] endpoint-500-d100      process16  run 3:     0.103 s rc=0 pre=8.2%
+[    327s] endpoint-500-d100      process32  run 3:     0.140 s rc=0 pre=7.0%
+[    328s] endpoint-500-d100      thread16   run 3:     0.089 s rc=0 pre=9.0%
+[    329s] endpoint-500-d100      thread32   run 3:     0.074 s rc=0 pre=10.0%
+[    329s] endpoint-500-d100      process32  full output (1001 lines) rc=0
+[    329s] endpoint-500-d100      thread32   full output (1001 lines) rc=0
+[    331s] sym-endpoint-1000-d50  serial     run 1:     0.780 s rc=0 pre=7.2%
+[    332s] sym-endpoint-1000-d50  process16  run 1:     0.150 s rc=0 pre=9.0%
+[    333s] sym-endpoint-1000-d50  process32  run 1:     0.140 s rc=0 pre=6.3%
+[    334s] sym-endpoint-1000-d50  thread16   run 1:     0.117 s rc=0 pre=5.8%
+[    336s] sym-endpoint-1000-d50  thread32   run 1:     0.093 s rc=0 pre=5.2%
+[    337s] sym-endpoint-1000-d50  serial     run 2:     0.782 s rc=0 pre=7.7%
+[    338s] sym-endpoint-1000-d50  process16  run 2:     0.124 s rc=0 pre=6.6%
+[    340s] sym-endpoint-1000-d50  process32  run 2:     0.138 s rc=0 pre=4.9%
+[    341s] sym-endpoint-1000-d50  thread16   run 2:     0.110 s rc=0 pre=2.9%
+[    342s] sym-endpoint-1000-d50  thread32   run 2:     0.094 s rc=0 pre=5.1%
+[    344s] sym-endpoint-1000-d50  serial     run 3:     0.788 s rc=0 pre=5.3%
+[    345s] sym-endpoint-1000-d50  process16  run 3:     0.135 s rc=0 pre=9.5%
+[    346s] sym-endpoint-1000-d50  process32  run 3:     0.136 s rc=0 pre=6.1%
+[    352s] sym-endpoint-1000-d50  thread16   run 3:     0.119 s rc=0 pre=8.9%
+[    353s] sym-endpoint-1000-d50  thread32   run 3:     0.099 s rc=0 pre=9.2%
+[    353s] sym-endpoint-1000-d50  process32  full output (1001 lines) rc=0
+[    353s] sym-endpoint-1000-d50  thread32   full output (1001 lines) rc=0
+[    355s] large-alpha-500-d50    serial     run 1:     0.521 s rc=0 pre=7.0%
+[    356s] large-alpha-500-d50    process16  run 1:     0.092 s rc=0 pre=6.8%
+[    357s] large-alpha-500-d50    process32  run 1:     0.132 s rc=0 pre=5.8%
+[    358s] large-alpha-500-d50    thread16   run 1:     0.087 s rc=0 pre=6.7%
+[    359s] large-alpha-500-d50    thread32   run 1:     0.061 s rc=0 pre=7.9%
+[    361s] large-alpha-500-d50    serial     run 2:     0.522 s rc=0 pre=8.8%
+[    362s] large-alpha-500-d50    process16  run 2:     0.095 s rc=0 pre=6.2%
+[    363s] large-alpha-500-d50    process32  run 2:     0.134 s rc=0 pre=8.8%
+[    364s] large-alpha-500-d50    thread16   run 2:     0.075 s rc=0 pre=6.4%
+[    365s] large-alpha-500-d50    thread32   run 2:     0.058 s rc=0 pre=4.9%
+[    369s] large-alpha-500-d50    serial     run 3:     0.523 s rc=0 pre=4.0%
+[    370s] large-alpha-500-d50    process16  run 3:     0.088 s rc=0 pre=3.4%
+[    371s] large-alpha-500-d50    process32  run 3:     0.103 s rc=0 pre=2.4%
+[    372s] large-alpha-500-d50    thread16   run 3:     0.093 s rc=0 pre=2.4%
+[    373s] large-alpha-500-d50    thread32   run 3:     0.071 s rc=0 pre=8.6%
+[    373s] large-alpha-500-d50    process32  full output (1001 lines) rc=0
+[    373s] large-alpha-500-d50    thread32   full output (1001 lines) rc=0
+[    374s] decimal-200-d60        serial     run 1:     0.095 s rc=0 pre=4.9%
+[    375s] decimal-200-d60        process16  run 1:     0.048 s rc=0 pre=4.7%
+[    376s] decimal-200-d60        process32  run 1:     0.071 s rc=0 pre=3.1%
+[    377s] decimal-200-d60        thread16   run 1:     0.024 s rc=0 pre=7.2%
+[    378s] decimal-200-d60        thread32   run 1:     0.023 s rc=0 pre=3.3%
+[    380s] decimal-200-d60        serial     run 2:     0.094 s rc=0 pre=5.0%
+[    381s] decimal-200-d60        process16  run 2:     0.053 s rc=0 pre=2.7%
+[    383s] decimal-200-d60        process32  run 2:     0.085 s rc=0 pre=6.1%
+[    384s] decimal-200-d60        thread16   run 2:     0.022 s rc=0 pre=8.0%
+[    385s] decimal-200-d60        thread32   run 2:     0.020 s rc=0 pre=8.1%
+[    401s] decimal-200-d60        serial     run 3:     0.094 s rc=0 pre=9.6%
+[    402s] decimal-200-d60        process16  run 3:     0.064 s rc=0 pre=5.7%
+[    404s] decimal-200-d60        process32  run 3:     0.078 s rc=0 pre=5.1%
+[    405s] decimal-200-d60        thread16   run 3:     0.021 s rc=0 pre=6.2%
+[    406s] decimal-200-d60        thread32   run 3:     0.021 s rc=0 pre=4.6%
+[    406s] decimal-200-d60        process32  full output (401 lines) rc=0
+[    406s] decimal-200-d60        thread32   full output (401 lines) rc=0
+[    434s] gen-3000-d100          serial     run 1:    26.556 s rc=0 pre=9.3%
+[    437s] gen-3000-d100          process16  run 1:     2.165 s rc=0 pre=5.0%
+[    440s] gen-3000-d100          process32  run 1:     1.674 s rc=0 pre=4.6%
+[    444s] gen-3000-d100          thread16   run 1:     3.216 s rc=0 pre=8.8%
+[    447s] gen-3000-d100          thread32   run 1:     2.113 s rc=0 pre=4.8%
+[    474s] gen-3000-d100          serial     run 2:    25.849 s rc=0 pre=3.6%
+[    477s] gen-3000-d100          process16  run 2:     2.056 s rc=0 pre=7.9%
+[    479s] gen-3000-d100          process32  run 2:     1.622 s rc=0 pre=4.2%
+[    483s] gen-3000-d100          thread16   run 2:     2.937 s rc=0 pre=3.5%
+[    487s] gen-3000-d100          thread32   run 2:     2.247 s rc=0 pre=6.8%
+[    514s] gen-3000-d100          serial     run 3:    25.967 s rc=0 pre=5.3%
+[    517s] gen-3000-d100          process16  run 3:     2.177 s rc=0 pre=9.2%
+[    520s] gen-3000-d100          process32  run 3:     2.013 s rc=0 pre=4.7%
+[    526s] gen-3000-d100          thread16   run 3:     2.807 s rc=0 pre=9.7%
+[    529s] gen-3000-d100          thread32   run 3:     2.230 s rc=0 pre=3.2%
+[    531s] gen-3000-d100          process32  full output (6001 lines) rc=0
+[    533s] gen-3000-d100          thread32   full output (6001 lines) rc=0
+[    725s] gen-10000-d20          serial     run 1:   191.202 s rc=0 pre=9.3%
+[    742s] gen-10000-d20          process16  run 1:    15.989 s rc=0 pre=7.3%
+[    756s] gen-10000-d20          process32  run 1:    11.519 s rc=0 pre=8.9%
+[    782s] gen-10000-d20          thread16   run 1:    24.512 s rc=0 pre=10.0%
+[    800s] gen-10000-d20          thread32   run 1:    16.808 s rc=0 pre=3.5%
+[    975s] gen-10000-d20          serial     run 2:   173.353 s rc=0 pre=7.3%
+[    992s] gen-10000-d20          process16  run 2:    16.012 s rc=0 pre=1.9%
+[   1004s] gen-10000-d20          process32  run 2:    10.679 s rc=0 pre=4.1%
+[   1030s] gen-10000-d20          thread16   run 2:    25.122 s rc=0 pre=7.4%
+[   1048s] gen-10000-d20          thread32   run 2:    16.220 s rc=0 pre=1.4%
+[   1059s] gen-10000-d20          process32  full output (20001 lines) rc=0
+[   1075s] gen-10000-d20          thread32   full output (20001 lines) rc=0
+[   1349s] gen-10000-d100         serial     run 1:   273.249 s rc=0 pre=2.1%
+[   1372s] gen-10000-d100         process16  run 1:    21.811 s rc=0 pre=4.9%
+[   1390s] gen-10000-d100         process32  run 1:    16.787 s rc=0 pre=9.8%
+[   1423s] gen-10000-d100         thread16   run 1:    31.580 s rc=0 pre=4.5%
+[   1448s] gen-10000-d100         thread32   run 1:    24.487 s rc=0 pre=3.4%
+[   1718s] gen-10000-d100         serial     run 2:   268.686 s rc=0 pre=1.3%
+[   1741s] gen-10000-d100         process16  run 2:    22.147 s rc=0 pre=7.9%
+[   1759s] gen-10000-d100         process32  run 2:    16.633 s rc=0 pre=2.1%
+[   1791s] gen-10000-d100         thread16   run 2:    31.251 s rc=0 pre=6.0%
+[   1816s] gen-10000-d100         thread32   run 2:    24.523 s rc=0 pre=5.4%
+[   1833s] gen-10000-d100         process32  full output (20001 lines) rc=0
+[   1858s] gen-10000-d100         thread32   full output (20001 lines) rc=0
+[   2841s] leg-10000-d1000        serial     run 1:   981.973 s rc=0 pre=6.7%
+[   2918s] leg-10000-d1000        process16  run 1:    76.045 s rc=0 pre=4.0%
+[   2978s] leg-10000-d1000        process32  run 1:    58.918 s rc=0 pre=1.4%
+[   3066s] leg-10000-d1000        thread16   run 1:    87.866 s rc=0 pre=2.1%
+[   3128s] leg-10000-d1000        thread32   run 1:    60.305 s rc=0 pre=6.4%
+[   3269s] gen-10000-d1000        process32  run 1:   139.263 s rc=0 pre=7.2%
+[   3412s] gen-10000-d1000        thread32   run 1:   142.148 s rc=0 pre=3.4%
+DONE 3412.1643121242523
+exit=0

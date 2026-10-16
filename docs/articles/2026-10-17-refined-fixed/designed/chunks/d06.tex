@@ -1,0 +1,179 @@
+% Chunk d06: Section 6 "Certified weights" (refined pages 13-17), equations (29)-(35),
+% Propositions 6.1-6.3, Lemma 6.4, Algorithms 3-4.
+\section{Certified weights}\label{sec:6}
+
+Weights are computed only after the node indices have been proved. Complete rules use the product formula over certified node intervals; a selected weight uses its residual vector and a proved spectral gap. Both paths require an outward enclosure of the normalization $\mu_0$.
+
+\subsection{Enclosing the normalization}\label{sec:6.1}
+
+For integer and half-integer parameters not exceeding $2^{16}$, factorial and half-integer gamma identities reduce~\eqref{eq:17} to $\mu_0=GC_\mu$, with $G>0$ rational and $C_\mu\in\{1,\pi,\sqrt{2}\}$ \cite[Sections 5.4-5.5]{r22}. Two integers give $C_\mu=1$, two nonintegral half-integers give $\pi$, and a mixed pair gives $\sqrt{2}$. The rational factor is evaluated exactly with GMP, and the remaining constant and multiplication are rounded outward.
+
+Otherwise the implementation encloses
+\begin{equation}\label{eq:29}
+  \log\mu_0=(s+1)\log 2+\log\Gamma(\alpha+1)+\log\Gamma(\beta+1)-\log\Gamma(s+2)
+\end{equation}
+with directed MPFR operations, then exponentiates outward. The product $(s+1)\log 2$ is sign-aware, since $s+1$ can be negative. A rational gamma argument is enclosed before evaluating \texttt{mpfr\_lngamma}.
+
+% The original sets the next line very loosely (break after the approx sign); allow it locally.
+{\emergencystretch=3em
+The helper for $\log\Gamma$ uses its monotonicity on either side of its positive minimizer $x_0\approx 1.461632144968362\ldots$. The release brackets $x_0$ by the binary64 constants $1.461632144968362$ and $1.461632144968363$. If the argument interval lies entirely on one side, directed endpoint evaluation suffices. Otherwise the interval lies within $1\le x\le 2$. On that range $|\psi(x)|\le\gamma<0.58$, where $\psi=(\log\Gamma)'$ and $\gamma$ is Euler's constant. For an interval $[a^-,a^+]$, the mean-value theorem supplies the lower bound
+\[
+  \min\{\log\Gamma(a^-),\log\Gamma(a^+)\}-0.58(a^+-a^-),
+\]
+rounded down; convexity supplies the upper endpoint maximum, rounded up.\par}
+
+\begin{proposition}[Normalization enclosure]\label{thm:6.1}
+If the closed-form path applies, or the log-gamma path passes its finite-value and positive-lower-bound checks without overflow, underflow or NaN, the returned interval satisfies $0<\mu_0^-\le\mu_0\le\mu_0^+$.
+\end{proposition}
+
+\begin{proof}
+The closed-form factor is exact and all factors are positive; directed multiplication preserves the bounds. On the other path each helper encloses $\log\Gamma$ at the exact rational argument. The directed signed sum encloses~\eqref{eq:29}, and the exponential is increasing.
+\end{proof}
+
+The normalization is computed before candidate generation and before the program's internal timers. Its precision includes a cancellation allowance based on the magnitudes of the terms in~\eqref{eq:29}; individual terms are evaluated with comparable absolute error targets (Table~\ref{tab:3}). This setup can dominate high-precision runs.
+
+The two monotonic branches call \texttt{mpfr\_lngamma} once in each rounding direction, even when a dyadic argument makes the input endpoints coincide. For $(\alpha,\beta)=(1/3,-1/4)$ the three arguments are $4/3$, $3/4$ and $25/12$, giving six calls in these branches; $3/4$ is dyadic. The branch near the gamma minimum instead uses four calls. Evaluating a dyadic argument only once would save one of these calls; this was not implemented or measured.
+
+To limit the size of conversions to exact rationals, the program imposes binary-exponent caps $\pm 2^{24}$ on the normalization and weight endpoints, in MPFR's convention $x=m2^e$ with $1/2\le|m|<1$; thus $2^{-2^{24}-1}\le|x|<2^{2^{24}}$. With \texttt{-w}, a normalization or complete-rule product constant outside this range refuses the request before any node is computed, with exit code 2; without \texttt{-w} these constants are not formed. A later out-of-range weight has no enclosure and is reported accordingly. These are implementation limits, not claims of mathematical divergence.
+
+\subsection{Complete rules: product enclosures}\label{sec:6.2}
+
+The Christoffel-Darboux formula gives \cite{r11,r22,r28}
+\[
+  w_k=\frac{h_{n-1}}{q_{n-1}(\xi_k)q_n'(\xi_k)},\qquad h_{n-1}=\mu_0\prod_{i=1}^{n-1}b_i^2.
+\]
+At a zero, the Jacobi derivative identity \cite[Eq.~(18.9.17)]{r22} implies
+\[
+  (1-\xi_k^2)q_n'(\xi_k)=(2n+s+1)b_n^2q_{n-1}(\xi_k).
+\]
+The coefficient $b_n^2$, although outside $J_n$, is required from~\eqref{eq:7}. Since $q_n'(\xi_k)=\prod_{j\neq k}(\xi_k-\xi_j)$,
+\begin{equation}\label{eq:30}
+  w_k=\frac{K}{(1-\xi_k^2)\prod_{j\neq k}(\xi_k-\xi_j)^2}
+     =\frac{K'}{(1-\xi_k^2)\prod_{j\neq k}[2(\xi_k-\xi_j)]^2},
+\end{equation}
+where $K=(2n+s+1)\mu_0\prod_{i=1}^n b_i^2$ and $K'=4^{n-1}K$. The second representation avoids the leading $4^{-n}$ decay in the normalization product for fixed parameters. It does not supply a parameter-uniform exponent bound; the range checks still apply.
+
+For extreme nodes close to an endpoint, use
+\begin{equation}\label{eq:31}
+  1-\xi_0\ge L_+:=\frac{2(\alpha+1)}{n(n+s+1)},\qquad
+  1+\xi_{n-1}\ge L_-:=\frac{2(\beta+1)}{n(n+s+1)}.
+\end{equation}
+Indeed $P_n'(1)/P_n(1)=n(n+s+1)/(2(\alpha+1))=\sum_j(1-\xi_j)^{-1}$; each positive summand is at most the sum. Reflection gives the second bound.
+
+\begin{proposition}[Product weight enclosure]\label{thm:6.2}
+Let $I_j=[c_j-\bar\rho_j,c_j+\bar\rho_j]$ contain the indexed zero $\xi_j$, with $\bar\rho_j\ge\rho_j$ the residual radius rounded upward to 64 bits. Include reflected intervals and the central point for symmetric rules. For fixed $k$, put
+\begin{gather*}
+  \Delta_j^-=|c_k-c_j|-\bar\rho_k-\bar\rho_j,\qquad
+  \Delta_j^+=|c_k-c_j|+\bar\rho_k+\bar\rho_j\quad(j\neq k),\\
+  f^\pm=1-c_k\pm\bar\rho_k,\qquad g^\pm=1+c_k\pm\bar\rho_k.
+\end{gather*}
+Raise $f^-$ to $\max(f^-,L_+)$ for $k=0$, and $g^-$ to $\max(g^-,L_-)$ for $k=n-1$. If all lower factors are positive and $0<K'^-\le K'\le K'^+$, then
+\begin{equation}\label{eq:32}
+  \frac{K'^-}{f^+g^+\bigl(2^{n-1}\prod_{j\neq k}\Delta_j^+\bigr)^2}\le w_k\le
+  \frac{K'^+}{f^-g^-\bigl(2^{n-1}\prod_{j\neq k}\Delta_j^-\bigr)^2}.
+\end{equation}
+The bounds remain valid under outward rounding of every operation.
+\end{proposition}
+
+\begin{proof}
+The triangle inequality bounds $|\xi_k-\xi_j|$ by $\Delta_j^\pm$. The factors $1\mp\xi_k$ belong to the corresponding $f$ and $g$ intervals, with~\eqref{eq:31} improving the extreme lower endpoints. Products of positive lower and upper bounds enclose the denominator of~\eqref{eq:30}; interval division reverses the denominator endpoints. No independence of the node errors is assumed.
+\end{proof}
+
+Differences of dyadic centers and the quantities $1\mp c_k$ are formed exactly before rounding to the product precision. The unsquared differences are multiplied, scaled by $2^{n-1}$, and squared once. Completeness can hold with the exact radii while rounded radii make a $\Delta_j^-$ nonpositive; in that case the product path returns no weight enclosure.
+
+\begin{algo}{complete-rule weights\label{alg:3}}
+\begin{enumerate}
+  \item Enclose $\mu_0$ and $K'$ before computing nodes; refuse an out-of-range normalization.
+  \item Certify the nodes and establish completeness by Algorithm~\ref{alg:2}; otherwise compute no weights.
+  \item Arrange the full indexed set, including symmetry, and apply Proposition~\ref{thm:6.2} to each printed weight. Nonpositive factors or range failures leave the weight without an enclosure.
+  \item Test significant-digit rounding. If a weight is undecided and \texttt{-B} is absent, raise the precision as described below, recertify the nodes and repeat the weight tests.
+\end{enumerate}
+\end{algo}
+
+\subsection{A selected weight from the residual and a gap}\label{sec:6.3}
+
+The certificate supplies $c,v,\rho,S_v$ with $v_0=1$. Therefore $\eta=1/\|v\|_2\le 1$, and
+\begin{equation}\label{eq:33}
+  \eta^-:=\frac{S}{\isqrt(S_v)+1}<\eta\le\eta^+:=\frac{S}{\isqrt(S_v)}\le 1.
+\end{equation}
+The lower and upper bounds are rounded in their respective directions.
+
+\begin{proposition}[Selected-weight enclosure]\label{thm:6.3}
+Fix $k$. Suppose $v_0=1$ and $\rho,\delta>0$ satisfy
+\begin{equation}\label{eq:34}
+  \frac{\|J_nv-cv\|_2}{\|v\|_2}\le\rho,\qquad
+  |\xi_j-c|\ge\delta\ (j\neq k),\qquad
+  \sigma=\rho/\delta.
+\end{equation}
+Let $0<\mu_0^-\le\mu_0\le\mu_0^+$, $\eta^-\le\eta\le\eta^+$, and $\bar\sigma\ge\sigma$. If $\bar\sigma<\eta^-$, then $\delta>\rho$, $|\xi_k-c|\le\rho$, and
+\begin{equation}\label{eq:35}
+  \mu_0^-(\eta^--\bar\sigma)^2\le w_k\le\mu_0^+\frac{(\eta^++\bar\sigma)^2}{1-\bar\sigma^2},
+\end{equation}
+also with outward-rounded endpoints.
+\end{proposition}
+
+\begin{proof}
+Since $\sigma\le\bar\sigma<\eta^-\le\eta\le 1$, we have $\rho<\delta$. Lemma~\ref{thm:5.1} provides an eigenvalue within $\rho$ of $c$; exclusion of all others identifies it as $\xi_k$. Write $\widehat{v}=v/\|v\|_2=\sum_j\gamma_ju_j$ in an orthonormal eigenbasis. The residual and gap imply
+\[
+  \delta^2\sum_{j\neq k}\gamma_j^2\le\sum_j\gamma_j^2(\xi_j-c)^2=\|(J_n-cI)\widehat{v}\|_2^2\le\rho^2.
+\]
+Thus $\sum_{j\neq k}\gamma_j^2\le\sigma^2$ and $|\gamma_k|\ge\sqrt{1-\sigma^2}$. The first row of the orthogonal eigenvector matrix has norm one, so
+\[
+  |\gamma_k(u_k)_0-\eta|=\left|\sum_{j\neq k}\gamma_j(u_j)_0\right|\le\sigma.
+\]
+It follows that $|(u_k)_0|\ge\eta^--\bar\sigma>0$ and $|(u_k)_0|\le(\eta^++\bar\sigma)/\sqrt{1-\bar\sigma^2}$. Squaring and multiplying by the enclosing interval for $\mu_0$ from Proposition~\ref{thm:6.1} in~\eqref{eq:14} proves~\eqref{eq:35}.
+\end{proof}
+
+The essential hypothesis is the residual quotient, not only eigenvalue localization. For example, localization with $c=\xi_k$ and a vector unrelated to $u_k$ would not control its first component. The implementation uses the residual radius from~\eqref{eq:26}. This is an explicit component consequence of a classical residual/gap eigenvector estimate \cite{r23}.
+
+For a small weight, $\eta$ is small and the approximate relative half-width of~\eqref{eq:35} is $2\sigma/\eta$. A useful relative enclosure can therefore require substantially more working precision than the node's decimal output. The extra selected-mode Newton step at $\max(T,B)$ helps reduce that residual before testing the weight.
+
+\begin{lemma}[Gap and index from counts]\label{thm:6.4}
+Let $(c,v,\rho)$ be a residual certificate, $\delta_+\ge\rho$ and $\delta_->\rho$. Suppose $N(c+\delta_+)=k$ and $N(c-\delta_-)=k+1$, omitting the upper side for $k=0$ and the lower side for $k=n-1$. Treat an omitted side as unbounded. Then the interval $(c-\delta_-,c+\delta_+]$ contains only $\xi_k$, the residual enclosure contains $\xi_k$, and~\eqref{eq:34} holds with $\delta$ the minimum of the finite half-widths.
+\end{lemma}
+
+\begin{proof}
+The counts put the preceding zeros above $c+\delta_+$ and the following zeros at or below $c-\delta_-$. All nontarget zeros are consequently at least $\delta$ from $c$. The residual enclosure lies inside this interval and contains an eigenvalue, which must be $\xi_k$.
+\end{proof}
+
+The release proposes half-widths from half the approximate neighbor distances, initially at least $64\rho$. A wrong count halves that side, up to four times; an undetermined count raises the precision, up to two doublings, and then causes another narrowing attempt. The search fails after the fifth count round, so it never proves a half-width below $4\rho$. A previously proved interval can be reused after refinement while it contains the new residual enclosure; the gap is then measured from the new center. The smallest positive symmetric node uses a lower proposal derived from its distance to zero, avoiding a structural pivot zero at $t=0$.
+
+For Legendre parameters, the neighboring Bruns brackets supply a gap when the Bruns index test succeeds:
+\[
+  \delta=\min\left\{c-\cos\frac{(2k+3)\pi}{2n+1},\ \cos\frac{2k\pi}{2n+1}-c\right\},
+\]
+with directed rounding and the second term only for $k\ge1$. No gap counts are then attempted. Otherwise the gap-count route precedes the ordinary index test. The ordinary counts at $c\pm2\rho$ (or $c\pm3\rho$) fit Lemma~\ref{thm:6.4} only with $\delta=2\rho$ ($3\rho$). The release does not use that gap: with $\bar\sigma\ge1/3$ the endpoints of~\eqref{eq:35} differ by a factor of at least $4.5$, too wide to decide a significant digit. Ordinary index success therefore provides no selected-weight enclosure.
+
+\begin{algo}{selected node and weight\label{alg:4}}
+\begin{enumerate}
+  \item Enclose $\mu_0$, refusing a normalization-range failure.
+  \item Generate the selected candidate, take the additional correction at $\max(T,B)$, and construct $(c,v,\rho,S_v)$.
+  \item Prove its index and exclusion gap using Bruns bounds, the directed gap counts, or a reusable proved interval. If no index is proved after node retries, compute no weight.
+  \item If $\bar\sigma<\eta^-$ and the computed endpoints remain in range, enclose the weight by~\eqref{eq:35} and test its significant-digit rounding.
+  \item If undecided and \texttt{-B} is absent, raise precision, recertify and repeat within the stated limits.
+\end{enumerate}
+\end{algo}
+
+\subsection{Weight rounding and printed errors}\label{sec:6.4}
+
+For an exact positive rational $x$, the exponent in~\eqref{eq:3} is estimated from bit lengths and corrected by exact comparisons. The significand is computed by integer arithmetic; a carry renormalizes $(10^d,e)$ to $(10^{d-1},e+1)$. If both endpoints of a weight interval have the same normalized decimal representation, monotonicity proves correct rounding. Otherwise the displayed value is the rounded interval midpoint, with no rounding claim.
+
+There is no exact weight-tie resolver. At a positive halfway value, a nondegenerate enclosure can decide the upward rounding only if its lower endpoint equals that value; otherwise the test remains undecided. For rational parameters with neither parameter integral, the weights cannot be rational midpoints: the eigenvector factor in~\eqref{eq:14} is algebraic, whereas the beta normalization is transcendental. For $s\notin\mathbb{Z}$ this is Schneider's result \cite{r26}; for $s\in\mathbb{Z}$, reflection \cite[Eq.~(5.5.3)]{r22} makes $\mu_0$ a rational multiple of $\pi/\sin(\pi\alpha)$, which is transcendental because $\pi$ is (Lindemann) and $\sin(\pi\alpha)$ is a nonzero algebraic number. The implementation does not use this observation as a substitute for its interval test.
+
+For displayed weight $W$, the exact radius is
+\[
+  r_w=\max\{|W-w^-|,|w^+-W|\}.
+\]
+It is rounded upward for output. The summary reports an upward-rounded maximum of $r_w/w^-$, which bounds the relative error because $w_k\ge w^->0$. If any weight has no enclosure, the summary is infinite. It is also infinite, with \texttt{weights=0}, when completeness or the index is unproved and no weights are computed.
+
+\subsection{Refinement and failure behavior}\label{sec:6.5}
+
+Let $D=\lceil d\log_2 10\rceil$ and $\varepsilon_d=2^{-(D+8)}$. The initial product precision is $p_w=D+8+2\operatorname{bitlen}(n)+32$~bits, with ladder increments added later; selected weights use $p_w+448$. The complete-rule refinement uses the heuristic indicator
+\[
+  \theta_j=\sum_{i\neq j}\frac{1}{|c_j-c_i|}+\frac{2|c_j|}{1-c_j^2}
+\]
+and raises a node whose radius exceeds $\varepsilon_d/(4n\theta_j)$ by its measured deficit plus four bits, rounded up to a multiple of 64. A node whose enclosure reaches $\pm1$, or whose $\theta_j$ is infinite, is instead raised by its deficit against $\varepsilon_dL_\pm$ from~\eqref{eq:31}, also rounded up to a multiple of 64. This is not the exact logarithmic derivative of the squared product: its role is to choose work, while Proposition~\ref{thm:6.2} decides acceptance. For a selected weight with a proved gap, one preliminary precision raise uses the estimated deficit $\log_2(2\rho\|v\|_2/(\delta\varepsilon_d))$ plus 16 bits.
+
+Both modes then allow at most three ladder rounds $r=0,1,2$. For a selected weight they add 64, 128 and 256 bits cumulatively. For complete rules, round $r$ tightens the margin to $\varepsilon_d2^{-64\cdot2^r}$, raises each node whose first-order term in an undecided weight $w_k$, $2\rho_j/|c_k-c_j|$ or $2\rho_k\theta_k$, exceeds that margin divided by $2n$ by its measured deficit, rounded up to a multiple of 64 bits, and evaluates the products at $p_w+64\cdot2^r$ bits. For such an endpoint node $k$, the ladder instead compares $\rho_k$ with the margin times $L_\pm$.
+
+Every raised node is refined and recertified: a complete-rule node with $B$ equal to its new precision plus 64, a selected node with $B=B'$, the raised precision, after any needed refinement at $B'-64$ bits and the extra correction at $B'$. Completeness or index and node rounding are re-established before the next weight pass. With fixed \texttt{-B}, these raises are disabled. A nonpositive product factor, missing gap, $\bar\sigma\ge\eta^-$, or range failure leaves no weight enclosure; a valid but wide interval leaves only its rounding undecided. These outcomes are distinguished in the weight lines under \mbox{\texttt{WEIGHTS\_NOT\_CERTIFIED}}, subject to the precedence in Table~\ref{tab:1}.

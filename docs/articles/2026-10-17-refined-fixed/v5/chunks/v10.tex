@@ -1,0 +1,106 @@
+% Chunk v10: refined pages 32-35 (Appendix A, Appendix B with Table B.1, Declarations, References).
+\section*{Appendix A. Coefficient ratios after parity reduction}
+{\renewcommand{\thesection}{A}\refstepcounter{section}\phantomsection\label{sec:A}}%
+
+In the equal-parameter case of Section~\ref{sec:8} let $\zeta_1>\cdots>\zeta_{m_G}>0$ be the roots of $G_{m_G}$. If $a_k^{(G,r)}$ is the order-$k$ coefficient after $r$ Graeffe steps, then $a_k^{(G,r)}=(-1)^k e_k(\zeta_1^{2^r},\ldots,\zeta_{m_G}^{2^r})$. The unique dominant term of this coefficient is $(-1)^k(\zeta_1\cdots\zeta_k)^{2^r}$. Consequently,
+\begin{equation*}
+\left|\frac{a_k^{(G,r)}}{a_{k-1}^{(G,r)}}\right|^{1/2^r}\longrightarrow\zeta_k.\tag{A.1}\label{eq:A.1}
+\end{equation*}
+For a fixed Jacobi parameter the endpoint spacing gives $\delta_n=\log(\zeta_1/\zeta_2)=\Theta(n^{-2})$ \cite[Sec.~18.16]{r5}. Requiring the pairwise ratio $e^{-2^r\,\delta_n}$ to be below $\epsilon$ gives
+\begin{equation*}
+r=2\log_2 n+\log_2\log(1/\epsilon)+O(1).\tag{A.2}\label{eq:A.2}
+\end{equation*}
+This is a pairwise separation estimate, not a finite-step error certificate or a uniform statement for parameters varying with $n$. Renormalized Graeffe methods address coefficient-magnitude growth separately \cite{r43}.
+
+\section*{Appendix B. Predecessor symmetric-root evidence retained from v3}
+
+The authors' earlier report (v3) gives a Python residual-certificate experiment for $a\in\{-1/2,0,1/2,2\}$ and $n\in\{8,16,32,64,128,256,512,1000\}$. It uses 100-digit candidates, 110-digit recurrence vectors, and $B=400$ certificate bits. Its counts and maxima are retained as predecessor evidence (Section~\ref{sec:1.2}); they do not describe the pinned C++ implementation or Gaussian weights.
+
+\begingroup
+\captionsetup{font=normalsize}%
+\small\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}%
+\edef\vtensavedtable{\the\value{table}}%
+\setcounter{table}{0}%
+\renewcommand{\thetable}{B.\arabic{table}}%
+\renewcommand{\theHtable}{B.\arabic{table}}%
+\begin{longtable}{@{}w{l}{37.7pt}w{l}{38.4pt}w{l}{51.4pt}w{l}{68.1pt}w{l}{98.4pt}w{l}{\dimexpr\linewidth-294pt-10\tabcolsep\relax}@{}}
+\caption{\textbf{Root enclosures reported in v3.} Times are the v3 Python candidate/certificate times at $n=1000$ in seconds.}\label{tab:B.1}\\
+\toprule
+$a$ & Cases & Roots & Maximum steps & Largest internal radius & Reported times \\
+\midrule
+\endhead
+$-1/2$ & 8/8 & 2016 & 1 & $3.6\times10^{-101}$ & 1.4 / 8.4 \\
+$0$ & 8/8 & 2016 & 7 & $9.3\times10^{-102}$ & 4.9 / 9.3 \\
+$1/2$ & 8/8 & 2016 & 1 & $4.6\times10^{-102}$ & 1.3 / 8.3 \\
+$2$ & 8/8 & 2016 & 9 & $6.3\times10^{-102}$ & 6.2 / 9.2 \\
+\bottomrule
+\end{longtable}
+\setcounter{table}{\vtensavedtable}%
+\endgroup
+
+The same source reports recompilation of the 2009 C++ program against ARPREC 2.2.20 \cite{r46} and agreement with these symmetric candidates, as well as a degree-$10^6$ Legendre root at 1000 digits. Its detailed reported residual radius for that value is $5.4\times10^{-999}$, and its separate Arb \cite{r24} comparison has radius $1.4\times10^{-1011}$. These inherited computations were not re-executed for the native release. The earlier exact affine-matrix regression at $P_{10^6}(0)$ tests only that special value.
+
+\section*{Declarations}
+
+\textbf{Use of AI-assisted tools.} Claude Code (Anthropic) assisted the general-rational software extension, the certified weights, the regression and verification suites, the Arb reference checker, the measurement tooling, the formulation audit of Supplement S1, the code-to-manuscript audit and proposed manuscript revisions, under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting and review, source analysis, formulation-audit and verification-code preparation, manuscript integration and editing. Jenni AI assisted academic editing and review comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.
+
+\textbf{Funding.} [To be added.]
+
+\textbf{Competing interests.} [To be added.]
+
+\textbf{Data and code identification.} The native implementation and execution evidence used in this companion report are identified as \JR{} \texttt{v1.0.1} \cite{r3}, commit \texttt{7522b27d9b113e0a357036d866b3becbc8208d37}, with C++ source identical to \texttt{5fb6e439a5d1d2f905da6b1332611cdf3faa51b9}. The software is released under the MIT licence; the licence file was added in release \texttt{v1.0.2}, whose C++ source is unchanged. The independent small-order formulation audit, its exact witnesses and a checksum manifest form Supplement S1, which is supplied with this report as supplementary material. The source-and-evidence snapshots, which are required to replay the native experiments, are available to reviewers on request; a public archive with a DOI will accompany publication. Predecessor records are distinct from this native release and are not part of Supplement S1; [identification of the v3 report to be added]. The exploratory selected-node timings in Table~\ref{tab:6} belong to this report's recorded measurement session; they are not the later route-S measurements reported in the standalone \JR{} article \cite{r47}.
+
+\begingroup
+\small\urlstyle{same}%
+\def\vtendoi#1{doi: \url{#1}}%
+\begin{thebibliography}{99}
+\interlinepenalty=10000 % layout only: the refined version never splits an entry across pages
+\bibitem{r1} Revaz Chikashua. Numerical realization of variational-discrete methods for boundary-value problems using Jacobi polynomials and high-precision root computation. Master's thesis, Ivane Javakhishvili Tbilisi State University, 2009. Supervisor: Tamaz Vashakmadze; author-supplied thesis.
+\bibitem{r2} Tamaz S. Vashakmadze, Rezo Chikashua, and Gela Manelidze. To problem of reliable calculation of coefficients of secular equation by special functions. \emph{AIP Conference Proceedings}, 1558:1164-1166, 2013. \vtendoi{10.1063/1.4825715}.
+\bibitem{r3} Revaz Chikashua. JacobiRoots: Certified general Jacobi roots and Gauss-Jacobi weights, version 1.0.1, 2026. Evidence release v1.0.1, commit 7522b27d9b113e0a357036d866b3becbc8208d37; C++ source identical to 5fb6e439a5d1d2f905da6b1332611cdf3faa51b9. Released under the MIT licence; available to reviewers on request; a public archive with a DOI will accompany publication. URL \url{https://github.com/rezochika/JacobiRoots/tree/v1.0.1}.
+\bibitem{r4} Jie Shen. Efficient spectral-Galerkin method I. Direct solvers of second- and fourth-order equations using Legendre polynomials. \emph{SIAM Journal on Scientific Computing}, 15(6):1489-1505, 1994. \vtendoi{10.1137/0915089}.
+\bibitem{r5} National Institute of Standards and Technology. \emph{NIST Digital Library of Mathematical Functions, release 1.2.8 (15 September 2026)}, 2026. URL \url{https://dlmf.nist.gov/}. Accessed 7 October 2026.
+\bibitem{r6} Gene H. Golub and John H. Welsch. Calculation of Gauss quadrature rules. \emph{Mathematics of Computation}, 23(106):221-230, 1969. \vtendoi{10.1090/S0025-5718-69-99647-1}.
+\bibitem{r7} Ben-Yu Guo, Jie Shen, and Li-Lian Wang. Optimal spectral-Galerkin methods using generalized Jacobi polynomials. \emph{Journal of Scientific Computing}, 27(1-3):305-322, 2006. \vtendoi{10.1007/s10915-005-9055-7}.
+\bibitem{r8} J. H. Wilkinson. \emph{The Algebraic Eigenvalue Problem}. Clarendon Press, Oxford, 1965.
+\bibitem{r9} Gene H. Golub and Charles F. Van Loan. \emph{Matrix Computations}. Johns Hopkins University Press, Baltimore, MD, 2nd edition, 1989.
+\bibitem{r10} Shui-Hung Hou. A simple proof of the Leverrier-Faddeev characteristic polynomial algorithm. \emph{SIAM Review}, 40(3):706-709, 1998. \vtendoi{10.1137/S003614459732076X}.
+\bibitem{r11} Bo Yu and Takuya Kitamoto. The CHACM method for computing the characteristic polynomial of a polynomial matrix. \emph{RIMS K\^oky\^uroku}, 1085:99-107, 1999.
+\bibitem{r12} Christian B\"ar. The Faddeev-LeVerrier algorithm and the Pfaffian. \emph{Linear Algebra and its Applications}, 630:39-55, 2021. \vtendoi{10.1016/j.laa.2021.07.023}.
+\bibitem{r13} Fredrik Johansson. On a fast and nearly division-free algorithm for the characteristic polynomial. Preprint arXiv:2011.12573, 2020. \vtendoi{10.48550/arXiv.2011.12573}.
+\bibitem{r14} Javier Hern\'andez and Francisco Marcell\'an. Classical orthogonal polynomials and Leverrier-Faddeev algorithm for the matrix pencils $sE-A$. \emph{International Journal of Mathematics and Mathematical Sciences}, 2006(1):74507, 2006. \vtendoi{10.1155/IJMMS/2006/74507}.
+\bibitem{r15} Javier Hern\'andez and Francisco Marcell\'an. An extension of Leverrier-Faddeev algorithm using a basis of classical orthogonal polynomials. \emph{Facta Universitatis, Series Mathematics and Informatics}, 19:73-92, 2004.
+\bibitem{r16} Siegfried M. Rump. Verification methods: Rigorous results using floating-point arithmetic. \emph{Acta Numerica}, 19:287-449, 2010. \vtendoi{10.1017/S096249291000005X}.
+\bibitem{r17} T. S. Vashakmadze. \emph{Numerical Analysis, I}. Tbilisi University Press, Tbilisi, 2009. In Georgian.
+\bibitem{r18} Andreas Glaser, Xiangtao Liu, and Vladimir Rokhlin. A fast algorithm for the calculation of the roots of special functions. \emph{SIAM Journal on Scientific Computing}, 29(4):1420-1438, 2007. \vtendoi{10.1137/06067016X}.
+\bibitem{r19} Nicholas Hale and Alex Townsend. Fast and accurate computation of Gauss-Legendre and Gauss-Jacobi quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 35(2):A652-A674, 2013. \vtendoi{10.1137/120889873}.
+\bibitem{r20} James Bremer and Haizhao Yang. Fast algorithms for Jacobi expansions via nonoscillatory phase functions. \emph{IMA Journal of Numerical Analysis}, 40(3):2019-2051, 2020. \vtendoi{10.1093/imanum/drz016}. First published online in 2019.
+\bibitem{r21} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and reliable high-accuracy computation of Gauss-Jacobi quadrature. \emph{Numerical Algorithms}, 87(4):1391-1419, 2021. \vtendoi{10.1007/s11075-020-01012-6}. First published online in 2020.
+\bibitem{r22} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and accurate computation of classical Gaussian quadratures. \emph{SIAM Journal on Scientific Computing}, 48(3):B289-B316, 2026. \vtendoi{10.1137/25M1755448}.
+\bibitem{r23} Fredrik Johansson and Marc Mezzarobba. Fast and rigorous arbitrary-precision computation of Gauss-Legendre quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 40(6):C726-C747, 2018. \vtendoi{10.1137/18M1170133}.
+\bibitem{r24} Fredrik Johansson. Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic. \emph{IEEE Transactions on Computers}, 66(8):1281-1292, 2017. \vtendoi{10.1109/TC.2017.2690633}.
+\bibitem{r25} The FLINT Team. \emph{FLINT: Fast Library for Number Theory}, 2026. URL \url{https://flintlib.org}. Numerical evidence uses FLINT 3.6.0 through python-flint 0.9.0.
+\bibitem{r26} Alexander Kobel, Fabrice Rouillier, and Michael Sagraloff. Computing real roots of real polynomials ... and now for real! In \emph{Proceedings of ISSAC 2016}, pages 303-310, 2016. \vtendoi{10.1145/2930889.2930937}.
+\bibitem{r27} Dario A. Bini and Leonardo Robol. Solving secular and polynomial equations: A multiprecision algorithm. \emph{Journal of Computational and Applied Mathematics}, 272:276-292, 2014. \vtendoi{10.1016/j.cam.2013.04.037}.
+\bibitem{r28} U. Storck. Verified calculation of the nodes and weights for Gaussian quadrature formulas. \emph{Interval Computations}, (4):114-124, 1993.
+\bibitem{r29} Matthieu Cadiot, Jonathan Jaquette, Jean-Philippe Lessard, and Akitoshi Takayasu. Validated matrix multiplication transform for orthogonal polynomials with applications to computer-assisted proofs for PDEs. \emph{Communications in Nonlinear Science and Numerical Simulation}, 151:109063, 2025. \vtendoi{10.1016/j.cnsns.2025.109063}.
+\bibitem{r30} Laurent Fousse. Accurate multiple-precision Gauss-Legendre quadrature. In \emph{Proceedings of the 18th IEEE Symposium on Computer Arithmetic (ARITH-18)}, pages 150-160, 2007. \vtendoi{10.1109/ARITH.2007.8}.
+\bibitem{r31} Knut Petras. On the computation of the Gauss-Legendre quadrature formula with a given precision. \emph{Journal of Computational and Applied Mathematics}, 112:253-267, 1999. \vtendoi{10.1016/S0377-0427(99)00225-3}.
+\bibitem{r32} Dariusz W. Brzezi\'nski. Computation of Gauss-Jacobi quadrature nodes and weights with arbitrary precision. In \emph{Proceedings of FedCSIS 2018}, volume 15 of \emph{ACSIS}, pages 297-306, 2018. \vtendoi{10.15439/2018F107}.
+\bibitem{r33} G\'abor Szeg\H{o}. \emph{Orthogonal Polynomials}, volume 23 of \emph{American Mathematical Society Colloquium Publications}. American Mathematical Society, Providence, RI, 4th edition, 1975.
+\bibitem{r34} Osvaldo Guimar\~aes and Jos\'e R. C. Piqueira. Embedded boundary conditions in spectral methods: A rectangular matrix approach. \emph{Mathematics and Computers in Simulation}, 241(Part B):225-237, 2026. \vtendoi{10.1016/j.matcom.2025.10.001}. First published online in 2025.
+\bibitem{r35} Osvaldo Guimar\~aes and Jos\'e R. C. Piqueira. Breaking barriers in high-order spectral methods: The intrinsic matrix approach. \emph{International Journal for Numerical Methods in Engineering}, 127(5):e70281, 2026. \vtendoi{10.1002/nme.70281}.
+\bibitem{r36} Tobin A. Driscoll and Nicholas Hale. Rectangular spectral collocation. \emph{IMA Journal of Numerical Analysis}, 36(1):108-132, 2016. \vtendoi{10.1093/imanum/dru062}. First published online in 2015.
+\bibitem{r37} Beresford N. Parlett. \emph{The Symmetric Eigenvalue Problem}. Society for Industrial and Applied Mathematics, Philadelphia, PA, 1998. \vtendoi{10.1137/1.9781611971163}. Chapter 4: eigenvalue residual bounds.
+\bibitem{r38} The MPFR Team. GNU MPFR manual. URL \url{https://www.mpfr.org/mpfr-4.2.2/mpfr.html}. Version 4.2.2; accessed 7 October 2026.
+\bibitem{r39} Laurent Fousse, Guillaume Hanrot, Vincent Lef\`evre, Patrick P\'elissier, and Paul Zimmermann. MPFR: A multiple-precision binary floating-point library with correct rounding. \emph{ACM Transactions on Mathematical Software}, 33(2):13, 2007. \vtendoi{10.1145/1236463.1236468}.
+\bibitem{r40} Torbj\"orn Granlund and The GMP Development Team. \emph{GNU MP: The GNU Multiple Precision Arithmetic Library}, 2023. URL \url{https://gmplib.org}. Version 6.3.0 used in the native evidence.
+\bibitem{r41} D. K. Faddeev and V. N. Faddeeva. \emph{Computational Methods of Linear Algebra}. W. H. Freeman, San Francisco, CA, 1963.
+\bibitem{r42} Alston S. Householder. Dandelin, Lobacevskii, or Graeffe? \emph{American Mathematical Monthly}, 66(6):464-466, 1959. \vtendoi{10.1080/00029890.1959.11989328}.
+\bibitem{r43} Gregorio Malajovich and Jorge P. Zubelli. Tangent Graeffe iteration. \emph{Numerische Mathematik}, 89(4):749-782, 2001. \vtendoi{10.1007/s002110100278}.
+\bibitem{r44} Aaron Meurer et al. SymPy: Symbolic computing in Python. \emph{PeerJ Computer Science}, 3:e103, 2017. \vtendoi{10.7717/peerj-cs.103}.
+\bibitem{r45} The mpmath Development Team. \emph{mpmath: A Python library for arbitrary-precision floating-point arithmetic}, 2023. URL \url{https://mpmath.org}. Version 1.3.0 used in the independent formulation audit.
+\bibitem{r46} David H. Bailey, Yozo Hida, Xiaoye S. Li, and Brandon Thompson. ARPREC: An arbitrary precision computation package. Technical report, Lawrence Berkeley National Laboratory, 2002. Software version 2.2.20.
+\bibitem{r47} Tamaz Vashakmadze and Revaz Chikashua. JacobiRoots: Certified Gauss-Jacobi nodes and weights for rational parameters. Standalone mathematical-software manuscript, 2026. Evidence snapshot v1.0.2; shares the native correctness evidence and the L and G comparison runs with this companion report and reports the later load-gated selected-node comparison.
+\end{thebibliography}
+\endgroup

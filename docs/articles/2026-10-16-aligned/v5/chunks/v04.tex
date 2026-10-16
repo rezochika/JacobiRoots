@@ -1,0 +1,187 @@
+% Chunk v04: original pages 9--13, Sections 5--5.6, equations (28)--(48), Lemma 4, Proposition 5, Algorithms 2--3.
+\section{Certified general Jacobi nodes and Gauss--Jacobi weights}\label{sec:5}
+
+\subsection{Problem, input model, and certification contract}\label{sec:5.1}
+This section specifies the algorithm implemented in \textbf{\JR}, at commit \texttt{5fb6e439a5d1} (full hash in the software reference) \cite{r3}. It replaces the equal-parameter root procedure by a general two-parameter computation and adds certified Gaussian weights. Its ingredients are classical (Section~\ref{sec:1}); the specified combination comprises indexed candidates, exact residual inclusion, root identification, decimal decisions, and two weight-certification paths. A small Newton correction is never treated as a certificate.
+
+Let $\alpha,\beta\in\mathbb{Q}$, $\alpha,\beta>-1$, and $n\ge 2$. In this section $\beta$ denotes the \textbf{second Jacobi parameter}, not the endpoint exponent used in Section~\ref{sec:4}. The input measure, its mass, and the ordered zeros are
+\begin{equation}\label{eq:28}
+\omega_{\alpha,\beta}(x)=(1-x)^{\alpha}(1+x)^{\beta},\qquad
+\mu_0=\int_{-1}^{1}\omega_{\alpha,\beta}(x)\,dx,\qquad
+1>\xi_0>\cdots>\xi_{n-1}>-1.
+\end{equation}
+The $\xi_j$ are the simple zeros of $P_n^{(\alpha,\beta)}$. The associated Gaussian weights $w_j>0$ define the rule
+\begin{equation}\label{eq:29}
+\int_{-1}^{1}f(x)\omega_{\alpha,\beta}(x)\,dx=\sum_{j=0}^{n-1}w_jf(\xi_j),\qquad f\in\mathcal{P}_{2n-1}.
+\end{equation}
+These statements concern exact nodes and weights \cite{r5}, Eqs.~3.5.26 and 3.5.32, \cite{r6}; simplicity of the zeros is stated in \cite[Sec.~18.2(vi)]{r5}.
+
+The implementation parses integer, rational, and finite-decimal parameter strings into exact rational numbers. Each integer field, including a denominator, may carry a sign, and a decimal may omit either its integer or its fractional digits; exponent notation and zero denominators are rejected. A requested precision $d$ means $d$ \textbf{places after the decimal point for a node}, but $d$ \textbf{significant decimal digits for a weight}. The target is nearest rounding with exact halfway cases rounded away from zero. Node midpoints are resolved by counting (Section~\ref{sec:5.6}); the weight path has no exact-midpoint resolver and can report undecided rounding (Section~\ref{sec:5.10}). A successful run proves the requested indices, output rounding, and radii about the displayed values. Weights are optional.
+
+For $\alpha=\beta$ as exact rationals, only the $\lfloor n/2\rfloor$ positive zeros and their weights are computed and printed; reflection $x\mapsto -x$, with unchanged weights, completes the rule. In all-root mode with weights and odd $n$, the exact central zero and its weight are also printed; without weights the central zero is omitted. In symmetric single-root mode only positive roots are selectable. Unequal parameters are processed without reflection.
+
+\subsection{Exact Jacobi-matrix coefficients}\label{sec:5.2}
+Write $s=\alpha+\beta$. Define a real symmetric tridiagonal matrix $J_n$ with diagonal $a_0,\dots,a_{n-1}$ and positive off-diagonal entries $b_1,\dots,b_{n-1}$. Its coefficients are
+\begin{equation}\label{eq:30}
+\begin{aligned}
+a_0&=\frac{\beta-\alpha}{s+2}, & a_k&=\frac{\beta^2-\alpha^2}{(2k+s)(2k+s+2)},\quad k\ge 1,\\
+b_1^2&=\frac{4(1+\alpha)(1+\beta)}{(s+2)^2(s+3)}, & b_k^2&=\frac{4k(k+\alpha)(k+\beta)(k+s)}{(2k+s)^2(2k+s+1)(2k+s-1)},\quad k\ge 2.
+\end{aligned}
+\end{equation}
+The separate formulas for $a_0$ and $b_1^2$ remove the apparent singularities at $s=0$ and $s=-1$. All later denominators and all $b_k^2$ are positive in the input range. These are the standard monic Jacobi coefficients \cite{r5}, Eqs.~3.5.33\_1--3.5.33\_2. The \texttt{Coeffs} constructor writes $\alpha=A/Q$ and $\beta=B/Q$ over a common positive denominator. \texttt{Coeffs::diag} and \texttt{Coeffs::offdiag2} then form the integer numerators and denominators of~\eqref{eq:30}, or directly those of~\eqref{eq:31} for equal parameters, without floating-point conversion.
+
+When $\alpha=\beta=a$, the diagonal in \eqref{eq:30} vanishes and
+\begin{equation}\label{eq:31}
+b_1^2=\frac{1}{2a+3},\qquad b_k^2=\frac{k(k+2a)}{(2k+2a-1)(2k+2a+1)},\quad k\ge 2.
+\end{equation}
+This specialization is the equal-parameter recurrence of the thesis \cite{r1}. Legendre corresponds to $\alpha=\beta=0$.
+
+For the leading $i$-by-$i$ block $J_i$, put $q_i(x)=\det(xI_i-J_i)$, with $q_0=1$. Expansion of a tridiagonal determinant gives
+\begin{equation}\label{eq:32}
+q_1=x-a_0,\qquad q_i=(x-a_{i-1})q_{i-1}-b_{i-1}^2q_{i-2},\quad i\ge 2.
+\end{equation}
+The polynomial $q_n$ is the monic normalization of $P_n^{(\alpha,\beta)}$. The implementation evaluates $R_i=2^iq_i$ and its derivative together:
+\begin{equation}\label{eq:33}
+\begin{aligned}
+R_0&=1, & R_1&=2(x-a_0),\quad R_0'=0,\quad R_1'=2,\\
+R_i&=2(x-a_{i-1})R_{i-1}-4b_{i-1}^2R_{i-2},\\
+R_i'&=2R_{i-1}+2(x-a_{i-1})R_{i-1}'-4b_{i-1}^2R_{i-2}'.
+\end{aligned}
+\end{equation}
+One pass evaluates $R_n/R_n'=q_n/q_n'$ in $O(n)$ arithmetic operations with a fixed number of live recurrence values. This avoids constructing the degree-$n$ polynomial in monomial-coefficient form. The constant scaling does not change the Newton correction or the signs used in the determinant interpretation.
+
+\subsection{Indexed candidates and precision refinement}\label{sec:5.3}
+Candidate generation uses approximate arithmetic and is not part of the final proof. The non-Chebyshev path first constructs a shifted and scaled matrix $\widehat{J}=(J_n-c_0I)/\tau$. For equal parameters, $c_0=0$ and $\tau=b_1$. Otherwise $c_0=a_0$ and $\tau=2^{e_\tau}$, where $e_\tau$ is chosen from exact coefficient sizes so that every entry of $J_n-a_0I$ has magnitude below $\tau$. In particular, $a_i-a_0$ is formed rationally \textbf{before} conversion to binary64. This prevents cancellation in the centering step from being confused with a resolved eigenvalue separation. For unequal parameters, a cluster allowance $g$ is added to both starting and target precision, using the centering scale and, for $n\ge 3$, the sizes of $b_i$, $i\ge 2$. For equal parameters $g=0$, even when $\alpha=\beta$ is close to $-1$ and $b_2$ is small; such inputs may then rely on the node recomputations of Section~\ref{sec:5.10}.
+
+A Gershgorin-type bound supplies an initial search interval for $\widehat{J}$. At a trial point $t$, approximate pivots and their derivatives are evaluated as
+\begin{equation}\label{eq:34}
+\begin{aligned}
+d_0&=t-\widehat{a}_0, & \dot d_0&=1,\\
+d_i&=t-\widehat{a}_i-\frac{\widehat{b}_i^2}{d_{i-1}}, & \dot d_i&=1+\frac{\widehat{b}_i^2\dot d_{i-1}}{d_{i-1}^2}.
+\end{aligned}
+\end{equation}
+When the pivots are nonzero, the reciprocal of $\sum_i\dot d_i/d_i$ is the Newton correction for the characteristic determinant. Approximate negative-pivot counts select the bracket for index $k$, with $k=0$ the largest zero. Newton steps are accepted only inside the current bracket; bisection is used otherwise. The bound $H=\max_i(|\widehat{a}_i|+\widehat{b}_i+\widehat{b}_{i+1})$, with $\widehat{b}_0=\widehat{b}_n=0$, is enlarged to $H(1+10^{-12})+2^{-1022}$ and doubled until the approximate counts place no eigenvalue above $H$ and, for unequal parameters, all $n$ above $-H$; the bracket starts as $(0,H]$ for equal parameters and as $(-H,H]$ otherwise. Newton points are used only in the first 100 of at most 300 iterations, and pivots of magnitude below $p_{\min}=2^{-1022}\max(1,\max_i\widehat{b}_i^2)$ are replaced by $-p_{\min}$. These binary64 counts are heuristic, not Sturm certificates; indices are proved in Section~\ref{sec:5.5}.
+
+The initial cosine estimate is
+\begin{equation}\label{eq:35}
+x_k^{(0)}=\cos\left(\frac{\pi(4k+2\alpha+3)}{4n+2(\alpha+\beta)+2}\right).
+\end{equation}
+It is only the first trial point of the scaled bracket search, which is always run for non-Chebyshev inputs. An out-of-bracket seed is replaced by the bracket midpoint. The search targets the $k$-th largest eigenvalue of $\widehat{J}$ to an approximate tolerance $10^{-13}$ times its search bound, without using that heuristic tolerance as a certificate. A Newton correction of at most a quarter of this tolerance ends the search once counts one tolerance on either side of the new point confirm that the eigenvalue lies between them.
+
+After mapping back, MPFR refinement applies $x\leftarrow x-R_n(x)/R_n'(x)$. Write $\operatorname{bitlen}(n)=\lfloor\log_2 n\rfloor+1$. The initial target is
+\[
+T=\max\{\lceil d\log_2 10\rceil+32,\ 32+2\operatorname{bitlen}(n)\}+g+2\operatorname{bitlen}(n)\,\mathbf{1}_{\text{all weights}}.
+\]
+For unequal parameters, write $e(x)=\operatorname{bitlen}|\mathrm{num}|-\operatorname{bitlen}(\mathrm{den})$ for a rational $x\ne 0$ in the integer form of Section~\ref{sec:5.2}, so that $2^{e(x)-1}<|x|<2^{e(x)+1}$; a difference $a_i-a_0$ is formed over the product of the two denominators. With $\operatorname{trunc}$ denoting truncation toward zero, $e_\tau$ is the largest of $\operatorname{trunc}((e(b_i^2)+2)/2)$ and, for $a_i\ne a_0$, $e(a_i-a_0)+1$, over $1\le i\le n-1$, and
+\[
+g=\max\bigl\{0,\ e(a_0)+1-e_\tau,\ e_\tau-\operatorname{trunc}((e_{\min}-1)/2)+1-8-\operatorname{bitlen}(n)\bigr\},\qquad e_{\min}=\min_{2\le i\le n-1}e(b_i^2),
+\]
+where the last entry is omitted for $n=2$; $b_1$ enters only through $e_\tau$ (Section~\ref{sec:5.10}).
+
+Starting with $64+g$ bits, one Newton step is taken at each intermediate precision and the precision is doubled up to $T$. Each full-precision refinement pass permits at most 40 corrections. After applying a correction $c_N$, the iteration stops if $c_N=0$, if $|c_N|<2^{-(\lfloor T/2\rfloor+\operatorname{bitlen}(n)+4)}$, or if its binary exponent decreases by less than two relative to the preceding correction. These are termination heuristics only. Coefficients are cached per pass at $T$, or at $\max(T,B)$ in selected-weight mode, with $B$ the certificate scale of Section~\ref{sec:5.4}; that mode takes one further Newton step at this precision. Recomputations start new passes with raised precision \cite{r3}; in such a pass, $T$ in the stopping rule denotes the raised pass precision.
+
+For $\alpha=\beta=-1/2$ and $\alpha=\beta=1/2$, respectively, the closed-form starts are
+\begin{equation}\label{eq:36}
+x_k^{(0)}=\cos\frac{(2k+1)\pi}{2n},\qquad x_k^{(0)}=\cos\frac{(k+1)\pi}{n+1}.
+\end{equation}
+They are evaluated in rounded MPFR arithmetic at the target precision and followed by exactly one confirming Newton step, without precision doubling.
+
+\begin{algo}{ (candidate generation).}\label{alg:2}
+Parse the exact parameters and form~\eqref{eq:30}. Select the requested indices. For non-Chebyshev inputs, run the scaled indexed bracket search and then the precision-doubling refinement of~\eqref{eq:33}. For~\eqref{eq:36}, use one Newton step at the target precision. Retain the candidates; the tests in Sections \ref{sec:5.4}--\ref{sec:5.6} decide acceptance.
+\end{algo}
+
+\subsection{A residual enclosure with exact dyadic data}\label{sec:5.4}
+A computed candidate is replaced by a precise mathematical center. Let $S=2^B$, where $B=T+64$ for a pass at precision $T$ unless the user fixes $B$ (Section~\ref{sec:5.10}), and set
+\begin{equation}\label{eq:37}
+c=\frac{M}{S},\qquad M=\operatorname{trunc}(Sx),\qquad v_i=\frac{V_i}{S}.
+\end{equation}
+An approximate eigenvector is generated by $p_{-1}=0$, $p_0=1$ and
+\begin{equation}\label{eq:38}
+p_{i+1}=\frac{(c-a_i)p_i-b_ip_{i-1}}{b_{i+1}},\quad 0\le i<n-1,\qquad b_0=0.
+\end{equation}
+Each computed component is truncated toward zero, $V_i=\operatorname{trunc}(Sp_i)$. The recurrence is evaluated in MPFR at the candidate precision plus 64 bits, rounding to nearest, with rounded coefficients and center; these generate the vector only, not the final coefficient enclosures. In particular, $V_0=S$, so $v\ne 0$. The floating-point recurrence is not required to be stable for the proof: a poor vector increases the measured residual. After truncation, $c$ and $v$ are exact rationals.
+
+\begin{lemma}[symmetric residual inclusion]\label{res:4}
+For every real symmetric matrix $J$, real $c$, and nonzero vector $v$,
+\begin{equation}\label{eq:39}
+\min_{\xi\in\spec(J)}|\xi-c|\le\frac{\|Jv-cv\|_2}{\|v\|_2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expand $v=\sum_j\gamma_ju_j$ in an orthonormal eigenbasis. Then $\|Jv-cv\|_2^2=\sum_j|\gamma_j|^2|\xi_j-c|^2$, which is at least $\min_j|\xi_j-c|^2\sum_j|\gamma_j|^2$. Division proves the assertion. This is the classical a posteriori bound \cite{r8}, \cite{r9}, \cite[Ch.~4]{r37}.
+\end{proof}
+
+To enclose this quotient, compute integers
+\begin{equation}\label{eq:40}
+A_i^-\le Sa_i\le A_i^+,\qquad L_i\le Sb_i\le U_i.
+\end{equation}
+The diagonal bounds are rational floor and ceiling operations. Write $\isqrt(z)=\lfloor\sqrt{z}\rfloor$. For $b_i^2=\mathrm{num}_i/\mathrm{den}_i>0$, let $z_i=\lfloor S^2\mathrm{num}_i/\mathrm{den}_i\rfloor$ and $L_i=\isqrt(z_i)$. Since $\lfloor\sqrt{\lfloor y\rfloor}\rfloor=\lfloor\sqrt{y}\rfloor$ for $y\ge 0$, $L_i\le Sb_i<L_i+1$, with equality exactly when $Sb_i$ is an integer. Set $U_i=L_i$ only when both $S^2\mathrm{num}_i/\mathrm{den}_i$ is an integer and $L_i^2=z_i$; otherwise set $U_i=L_i+1$. Thus no rounded floating-point square root enters the coefficient enclosure.
+
+With missing endpoint terms omitted, the scaled residual row is
+\begin{equation}\label{eq:41}
+S^2(J_nv-cv)_i=(Sa_i-M)V_i+(Sb_i)V_{i-1}+(Sb_{i+1})V_{i+1}.
+\end{equation}
+Sign-aware multiplication of the integer intervals in~\eqref{eq:40} encloses this row in $[r_i^-,r_i^+]$. Define
+\begin{equation}\label{eq:42}
+E_i=\max\{|r_i^-|,|r_i^+|\},\quad S_r=\sum_{i=0}^{n-1}E_i^2,\quad S_v=\sum_{i=0}^{n-1}V_i^2,\quad \rho=\frac{\isqrt(S_r)+1}{S\isqrt(S_v)}.
+\end{equation}
+Then $\|J_nv-cv\|_2/\|v\|_2\le\sqrt{S_r}/(S\sqrt{S_v})\le\rho$. The denominator is nonzero because $S_v\ge S^2$. Lemma~\ref{res:4} therefore proves that $I=[c-\rho,c+\rho]$ contains at least one root. Only adjacent vector components are needed when accumulating the two sums.
+
+The radius is limited by the dyadic grid. If no $Sb_i$ is an integer, every off-diagonal interval in~\eqref{eq:40} has width one, so $E_i\ge(|V_{i-1}|+|V_{i+1}|)/2$ with $V_{-1}=V_n=0$. Hence $S_r\ge S_v/4$ and $\rho>2^{-B-1}$. Completeness (Section~\ref{sec:5.5}) then cannot be proved if $\xi_{j-1}-\xi_{j+1}<2^{-B}$ at the certificate scale of $\xi_j$, because the enclosure of $\xi_j$ would have to fit strictly between those neighbors.
+
+\subsection{Completeness and individual root indices}\label{sec:5.5}
+\begin{proposition}[indexed node inclusion]\label{res:5}
+In the unequal-parameter case, suppose $n$ residual intervals are ordered from right to left and pairwise disjoint. Each interval contains exactly one zero, and their order proves indices $0,\dots,n-1$. In the equal-parameter case it is sufficient that $m_G=\lfloor n/2\rfloor$ residual intervals be strictly positive, ordered, and pairwise disjoint; their reflections and the exact central zero for odd $n$ then form a complete indexed enclosure.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{res:4} supplies a root in each initial interval. Reflection supplies roots in the equal-parameter case, and parity supplies the central zero. The construction gives $n$ disjoint sets containing roots of a polynomial of degree $n$ with simple real roots. Hence each contains exactly one root and none is missing.
+\end{proof}
+
+A single requested root requires an additional index test. Let $\mathcal{N}(t)$ be the number of eigenvalues strictly above $t$. When all pivots are nonzero, the recurrence
+\begin{equation}\label{eq:43}
+d_0=t-a_0,\qquad d_i=t-a_i-\frac{b_i^2}{d_{i-1}},\quad 1\le i\le n-1,
+\end{equation}
+has exactly $\mathcal{N}(t)$ negative pivots, by the $LDL^T$ congruence and Sylvester's law of inertia. In the certificate, each pivot is enclosed with directed rounding at $P=\max(e_\rho,0)+64+4\operatorname{bitlen}(n)$ bits, where $e_\rho$ is the bit length of the denominator of $\rho$ in lowest terms minus that of its numerator; a pivot interval containing zero returns \emph{undetermined}, not a guessed sign. The conditions
+\begin{equation}\label{eq:44}
+\mathcal{N}(c+2\rho)=k,\qquad \mathcal{N}(c-2\rho)=k+1
+\end{equation}
+identify the root in the narrower residual interval as $\xi_k$. If either pivot count at $c\pm 2\rho$ is undetermined, both are retried once at $c\pm 3\rho$ with doubled working precision $2P$. Decided counts that violate~\eqref{eq:44} fail the index test.
+For a positive Legendre root the implementation first attempts inner-directed bounds from Bruns' inequality \cite{r33}, Thm.~6.21.2, Eq.~6.21.5. With the zero-based convention $\xi_k=\cos\vartheta_{k+1}$, it reads
+\begin{equation}\label{eq:45}
+\cos\frac{(2k+2)\pi}{2n+1}<\xi_k<\cos\frac{(2k+1)\pi}{2n+1}.
+\end{equation}
+A residual interval strictly inside this analytic bracket proves its index in the supported Legendre regime. When a weight is requested, directed gap counts can also prove the index before~\eqref{eq:44} is attempted: $\mathcal{N}(c+g_u)=k$ and $\mathcal{N}(c-g_d)=k+1$ establish an exclusion interval containing the residual interval. A newly constructed gap uses $g_u,g_d\ge 4\rho$; only the finite side is needed at an extreme index. A previously proved gap may be reused while it contains the refined residual interval. The ordinary test~\eqref{eq:44} is attempted only if these earlier index routes fail (Section~\ref{sec:5.9}).
+
+\subsection{Correct rounding of node values}\label{sec:5.6}
+For the requested number $d$ of decimal places define
+\begin{equation}\label{eq:46}
+\mathcal{R}_d(x)=10^{-d}\sgn(x)\left\lfloor 10^d|x|+\tfrac{1}{2}\right\rfloor.
+\end{equation}
+If $\mathcal{R}_d(c-\rho)=\mathcal{R}_d(c+\rho)=z$, monotonicity proves $\mathcal{R}_d(\xi_k)=z$ once the index is established. The test uses exact rational endpoints and integer decimal scaling.
+
+If the interval crosses one midpoint $t=(2\nu+1)/(2\cdot 10^d)$ with $\nu\in\mathbb{Z}$, directed Sturm counts at $t$ compare the indexed root with that midpoint. Counts at the midpoint are tried at four successive precisions $P,2P,4P,8P$. If they remain undetermined, the implementation attempts an exact integer-scaled characteristic recurrence. Its sign-variation count skips exact zeros, while its terminal value detects whether $t$ itself is a root. The exact fallback is attempted only when an a priori integer-size estimate $np$ is at most $2^{24}$ bits. With $t=u/v$ in lowest terms and $\ell_x$ the bit length of $|x|$, with $\ell_0=1$, for $x=u,v$ and the integers $A,B,Q$ of Section~\ref{sec:5.2}, the per-step growth is
+\[
+p=\begin{cases}
+\ell_u+2\ell_v+2(\ell_A+\ell_Q)+4\operatorname{bitlen}(n)+8, & \alpha=\beta,\\
+\ell_u+2\ell_v+7\bigl(\max\{\ell_A,\ell_B,\ell_Q\}+\operatorname{bitlen}(n)+3\bigr), & \alpha\ne\beta.
+\end{cases}
+\]
+For a larger estimate the tie remains undecided (\texttt{DIGITS\_NOT\_CERTIFIED}); no partial exact computation is accepted as a rounding decision. For Legendre ties near $1/2$ the estimate admits $n\le 15{,}694$ at $d=100$ and $n\le 1{,}673$ at $d=1000$. The positive tie is rounded upward and the negative tie downward, in accordance with~\eqref{eq:46}. An interval that crosses two or more midpoints is not tested by counting; its node is marked for recomputation (Algorithm~\ref{alg:3}).
+
+For example,
+\begin{equation}\label{eq:47}
+P_2^{(7/10,-1/2)}(x)=\frac{3}{200}(4x-1)(28x+23)
+\end{equation}
+has the exact root $1/4$, which rounds to $0.3$ at one decimal place. Exchanging the parameters reflects the roots and yields $-1/4$, which rounds to $-0.3$. Shrinking a symmetric interval about an exact midpoint cannot by itself decide either tie.
+
+The reported absolute radius refers to the \textbf{printed decimal}:
+\begin{equation}\label{eq:48}
+r_{\mathrm{node}}=\rho+|z-c|,\qquad |\xi_k-z|\le r_{\mathrm{node}}\quad\text{when the index is proved.}
+\end{equation}
+Otherwise this radius only bounds the distance to some zero, not necessarily $\xi_k$. It is rounded upward for display; for 0.25 printed as 0.3 it is at least 0.05, however narrow the internal enclosure. If the endpoints round differently and no tie is decided, the printed decimal is $z=\mathcal{R}_d(c)$; it need not equal $\mathcal{R}_d(\xi_k)$, but the radius in~\eqref{eq:48} remains valid.
+
+\begin{algo}{ (node certificate and decimal decision).}\label{alg:3}
+Convert a candidate and recurrence vector to exact dyadics; form the integer residual bound~\eqref{eq:42}; prove completeness or the requested index; compare the decimal images of the enclosure endpoints; and resolve a single crossed midpoint by counting when possible. Unless the certificate precision is fixed by the user, recompute failed candidates at most three times with the increments in Section~\ref{sec:5.10}. The run is certified only when the inclusion, index or completeness, and requested rounding predicates pass for every requested node; otherwise its summary reports a weaker status, with failing nodes identified in diagnostics.
+\end{algo}

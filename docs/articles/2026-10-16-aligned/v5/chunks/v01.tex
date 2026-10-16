@@ -1,0 +1,83 @@
+% Chunk v01: title block, Abstract, Keywords, Section 1 (1.1-1.3) and Table 1 (original pp. 1-4).
+\thispagestyle{plain}
+\null\vspace{18.1pt}
+\begin{center}
+{\LARGE Orthogonal-Polynomial Methods for Boundary-Value Problems and\\ Secular Equations\par}
+\vspace{0pt}
+{\large Boundary correction, exact Galerkin pencils, and certified general Jacobi nodes and weights\par}
+\vspace{16.4pt}
+{\large Tamaz Vashakmadze\hspace{40pt}Revaz Chikashua\par}
+\vspace{10.5pt}
+{\large Version 5 \textperiodcentered{} 7 October 2026\par}
+\end{center}
+\vspace{22.3pt}
+
+{\large\bfseries Abstract\par}\vspace{-0.5pt}
+This article connects orthogonal-polynomial boundary-value discretization with certified characteristic computation. Legendre trial functions yield rational banded Galerkin matrices. An endpoint correction produces finite-rank weighted matrix updates, with a trace lemma identifying the range in which the trial spaces conform to a closed Dirichlet energy space. The rational spectral pencil admits exact polynomial-coefficient computation and an even-parameter symmetry. For general rational Jacobi parameters $\alpha,\beta>-1$, \JR{} separates Newton candidates from exact dyadic residual inclusion, root identification, and correctly rounded decimal output. Gaussian weights are enclosed through complete-node products or a selected eigenvector and a proved spectral gap when the binary exponents of the normalization constants lie within $\pm 2^{24}$; other weight requests are refused. An independent small-order reimplementation checks the certificate formulas. Native execution of the pinned C++ implementation comprises 40 runs, including complete rules through $n=10^4$, selected node--weight pairs through $n=10^7$, and, in separate cases, requests through $10^4$ digits. An Arb-based reference checker confirms 20,383 printed node values and 19,368 unnormalized weights with the guarantees asserted by each status. A 105-pair normalization sweep has 101 verified pairs and four correctly refused out-of-range pairs; correctness checks are reproduced on Linux. Comparisons distinguish dedicated Gauss--Legendre routines, generic complete-rule isolation, and a user-written selected-node route, with their timing boundaries stated explicitly. The contribution is a reproducible formulation and independently checked implementation, connected to the earlier variational and secular-equation constructions.
+
+\textbf{Keywords:} Legendre--Galerkin method; general Jacobi polynomials; Gauss--Jacobi quadrature; weighted energy spaces; matrix pencil; exact residual; correct rounding; certified computation.
+
+\section{Introduction and contribution}\label{sec:1}
+
+Orthogonal-polynomial recurrences organize the construction of sparse variational matrices, the evaluation of characteristic determinants, and the computation of polynomial roots and Gaussian weights. These tasks share algebra without sharing an input representation or an error measure. Their connection therefore requires explicit trial spaces, coefficient conventions, and accuracy contracts.
+
+The starting sources are R. Chikashua's 2009 master's thesis, supervised by Tamaz Vashakmadze \cite{r1}, and the full proceedings article by Vashakmadze, Chikashua, and Manelidze \cite{r2}. The thesis supplies the Legendre differential-equation constructions and a symmetric Jacobi-root recurrence. The proceedings article combines special-function evaluation, characteristic-coefficient calculation, and Graeffe squaring. The present root and quadrature formulation is based on the second author's \JR{} repository at a fixed commit \cite{r3}.
+
+The article has four connected components. First, an endpoint correction of the integrated Gegenbauer functions has explicit finite-rank matrix updates and a stated continuous interpretation. Second, rational Galerkin matrices define a polynomial pencil whose coefficient and adjugate recurrences have checked exact divisions and a parity symmetry. Third, the general Jacobi implementation separates numerical candidate generation from node inclusion, indexing, and decimal rounding. Fourth, two weight-certification paths provide complete Gaussian rules or one selected node--weight pair. The last two components are developed together in Section~\ref{sec:5} because accurate nodes alone do not certify accurate weights.
+
+The classical ingredients are identified as such: the sparse Legendre basis \cite{r4}, the Jacobi-matrix and Gaussian-rule identities \cite{r5}, \cite{r6}, boundary-adapted generalized Jacobi constructions \cite{r7}, residual and inertia bounds \cite{r8}, \cite{r9}, and characteristic-polynomial and pencil algorithms \cite{r10}, \cite{r11}, \cite{r12}, \cite{r13}, \cite{r14}, \cite{r15}. Verified numerical methods supply the broader context \cite{r16}. Section~\ref{sec:5} contributes a specified and tested acceptance procedure; Section~\ref{sec:1.3} compares its scope with existing methods and software.
+
+\subsection{Relationship to the 2013 article}\label{sec:1.1}
+
+The published construction writes a matrix as $A_1+rA_2$, with integer matrices and an ultraspherical-polynomial value $|r|\le 1$. Its Lemma 1 states integrality of the expansion coefficients; its last page gives the paired Graeffe transformation \cite[p.~1166]{r2}. The paper credits the modified decomposition to T. Vashakmadze and the programs to T. Vashakmadze and R. Chikashua. It reports degree-$10^6$, 1200-digit special-function calculations and refers to the first author's textbook \cite{r17}, but does not print the modified evaluator, its numerical tables, or its error certificates.
+
+{\tolerance=2000 The present formulation uses the monic determinant convention and the preceding correction matrix in Faddeev--LeVerrier, replaces the published coefficient-variation proof by the determinant--adjugate argument, and uses the correct multiplicity in the Graeffe convolution. The published integrality statement itself is already correct. The claimed reduction from $n^5$ to $n^3$ is not used as an operation count here.\par}
+
+The coefficientwise stage is generalized to the rational Galerkin pencil. The historical root-based evaluator is not reconstructed: Section~\ref{sec:7} supplies the parameter by an explicit interval recurrence with the same input role but a different algorithm. Section~\ref{sec:8} reports the retained coefficient/specialization/squaring experiment with its source-reported inertia check.
+
+\subsection{Evidence and version boundaries}\label{sec:1.2}
+
+The root-and-weight description refers to implementation commit \texttt{5fb6e439a5d1} \cite{r3}. Native execution of this source, its regression suite, the independent exact verifier, the full-output Arb checks, the normalization sweep, and comparisons are reported in Sections~\ref{sec:9.4}--\ref{sec:9.5}. Evidence release \texttt{v1.0.1} (\texttt{7522b27}) contains the same C++ source and the archived results. Every printed line in the native matrix and normalization sweep was checked to the strength asserted by its status. A separate small-order reimplementation checks the certificate formulas (Section~\ref{sec:9.3}).
+
+The Poisson and algebraic checks, the Graeffe and parameter-to-pencil experiments, and the symmetric-root and million-degree Legendre data in Appendix~B are predecessor results from the authors' earlier report, v3. They were not regenerated for the present C++ implementation, whose parameter range, output rounding, weights, and precision refinement differ. They are labeled \textbf{retained} below. The 2009 thesis remains the historical source; later computations are not attributed to its original submission.
+
+\subsection{Contribution and comparison with existing software}\label{sec:1.3}
+
+Section~\ref{sec:5} presents a specified implementation with mathematical acceptance conditions, not a new quadrature identity. Table~\ref{tab:1} distinguishes parameter scope, numerical enclosures, index proofs, requested output rounding, and selected-node support. Section~\ref{sec:9.5} compares three concrete certified routes under explicit timing boundaries.
+
+\begin{landscape}
+\begingroup
+\footnotesize
+\captionsetup{font=footnotesize}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1}
+\vspace*{-15pt}
+\noindent\makebox[\linewidth][l]{\begin{minipage}{717.1pt}\captionof{table}{\textbf{Parameter scope and output guarantees of relevant methods and software routes.} ``Certified'' means an enclosure of the exact finite problem. Theoretical applicability, numerical examples, and a ready software interface are distinguished. This table does not claim a priority result or establish that untested software lacks a capability.}\label{tab:1}\end{minipage}}
+\vspace{6pt}
+\noindent\makebox[\linewidth][l]{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{145.3pt}
+>{\raggedright\arraybackslash}p{100.7pt}
+>{\raggedright\arraybackslash}p{124.6pt}
+>{\raggedright\arraybackslash}p{90.4pt}
+>{\raggedright\arraybackslash}p{117.8pt}
+>{\raggedright\arraybackslash}p{114.6pt}@{}}
+\toprule
+Method & Parameters / representation & Nodes and weights & Root index & Decimal output & Selected node and weight \\
+\midrule
+Floating-point / asymptotic methods \cite{r6}, \cite{r18}, \cite{r19}, \cite{r20}, \cite{r21}, \cite{r22} & Real parameters; method-specific ranges & Accuracy analysis and tests; not enclosing implementations & From construction & Not certified by these implementations & Available in suitable asymptotic methods; scope varies \\
+Arb dedicated Gauss--Legendre \cite{r23}, \cite{r24} & Legendre & Certified balls for nodes and weights & Analytic indexing & User precision loop for decimal rounding & Yes; dedicated routine \\
+Generic FLINT all-roots route G \cite{r25}, \cite{r26} & Exact polynomial from rational parameters & Root isolation; weights from user-supplied Arb calculation & Sort disjoint complete enclosures & User rounding loop; ties may need exact arithmetic & The measured route first isolates all roots \\
+User-written Arb route S (Section~\ref{sec:9.5}) & Rational Jacobi parameters in the implemented route & Sturm/ball root proof; Szeg\H{o} weight enclosure & A posteriori Sturm counts & User rounding loop; no general tie resolver in timed route & Yes; 12--19 passes in measured cases \\
+MPSolve \cite{r27} & Polynomial or supported secular representation & Root inclusion discs; no Gaussian weights & Root/cluster inclusion, not the Jacobi index interface & No matched decimal node/weight interface assessed & Not assessed for this node--weight task \\
+Earlier validated Gauss frameworks \cite{r28}, \cite{r29}, \cite{r30} & General weights or Jacobi / Legendre according to source; Cadiot: $\alpha,\beta>-1$ & Validated methods; Fousse also addresses binary correct rounding & From the respective validation construction & Output conventions depend on source & A matching selected rational-input interface is not established here \\
+\JR{} (this work) & Exact rational $\alpha,\beta>-1$; weights limited by normalization exponent caps $\pm 2^{24}$ (Section~\ref{sec:5.7}) & Residual node inclusion; two weight-enclosure paths & Completeness, Sturm or supported Bruns predicates & Nodes: $d$ places; weights: $d$ significant digits; explicit unresolved states & Yes; linear arithmetic per pass; selected cases through $n=10^7$ \\
+\bottomrule
+\end{tabular}}
+\endgroup
+\end{landscape}
+
+Verified Gauss-rule computation has earlier precedents \cite{r28}, \cite{r30}, \cite{r31}. In particular, the Jacobi framework of Cadiot and coauthors admits parameters greater than $-1$ and validates an eigenpair formulation \cite[Sec.~2]{r29}. Their specialized normalization formulas and examples must not be confused with the parameter domain of the theoretical framework. Brzezi\'nski treats arbitrary-precision Jacobi computation \cite{r32}. Availability of the same rational-input command-line interface or decimal-midpoint handling in these works is not established here.
+
+\JR{} combines a dedicated rational-parameter interface, complete rules or one selected node--weight pair, a posteriori indexing, correctly rounded requested decimal output with exact node-tie handling within a size limit, explicit failure states, and independent checks. None of the mathematical ingredients is claimed as new in isolation. The user-written Arb route in Section~\ref{sec:9.5} shows that selected certified pairs are not a capability unique to this program. The contribution is the implemented combination, its stated acceptance procedure, and a reproducible account of its useful regimes and limitations.
+
+Dedicated Arb Gauss--Legendre kernels are faster in the measured Legendre cases. For the two measured unequal-parameter pairs, the complete-rule comparison distinguishes the generic root-isolation route from \JR{} at the tested orders and precisions. Selected-node timing samples are reported as exploratory because of concurrent load. The evidence does not establish a uniformly fastest method for general Jacobi parameters. Fast floating-point methods remain relevant when an enclosure and correctly rounded output are not required \cite{r18}, \cite{r19}, \cite{r21}, \cite{r22}.
+

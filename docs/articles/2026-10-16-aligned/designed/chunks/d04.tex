@@ -1,0 +1,123 @@
+% Chunk d04: Section 4 "Candidate generation" (original pages 7--8)
+\section{Candidate generation}\label{sec:4}
+
+Candidates are produced by approximate pivot-count bracketing in binary64, followed by Newton
+refinement in MPFR~\cite{r10}. The acceptance tests in Section~\ref{sec:5} do not assume an error bound for either
+stage.
+
+\subsection{Shift, scale and search interval}\label{sec:4.1}
+
+Except for the two Chebyshev cases below, the binary64 search uses
+\[
+\widehat{J}=2^{-\kappa}(J_n-a_0I)\quad(\alpha\ne\beta),\qquad
+\widehat{J}=J_n/b_1\quad(\alpha=\beta).
+\]
+For unequal parameters, $\kappa$ is chosen from exact coefficient exponents so that every entry of $J_n-a_0I$
+has magnitude below $2^{\kappa}$. The differences $a_i-a_0$ are formed exactly before mantissa--exponent
+conversion to binary64, avoiding subtractive cancellation in centering. Denote the scaled entries by
+$\widehat{a}_i,\widehat{b}_i$.
+
+The Gershgorin quantity $H=\max_i(|\widehat{a}_i|+\widehat{b}_i+\widehat{b}_{i+1})$, with boundary entries zero, supplies an initial
+interval. The code enlarges it slightly and doubles it while approximate counts indicate an inadequate
+range. The search interval is $(-H,H]$ for unequal parameters and $(0,H]$ for the positive half of a
+symmetric problem. These floating-point decisions are part of candidate generation, not spectral
+certification.
+
+\subsection{Bracket search with approximate pivots}\label{sec:4.2}
+
+At a trial point $\tau$, evaluate the pivots and their derivatives
+\begin{equation}\label{eq:18}
+\begin{aligned}
+\widetilde{d}_1&=\tau-\widehat{a}_0,&\quad \widetilde{d}_i&=\tau-\widehat{a}_{i-1}-\frac{\widehat{b}_{i-1}^2}{\widetilde{d}_{i-1}},\\
+\widetilde{d}'_1&=1,&\quad \widetilde{d}'_i&=1+\frac{\widehat{b}_{i-1}^2\widetilde{d}'_{i-1}}{\widetilde{d}_{i-1}^2},\qquad 2\le i\le n.
+\end{aligned}
+\end{equation}
+The negative-pivot count $\widetilde{N}(\tau)$ estimates the number of eigenvalues above $\tau$. The reciprocal of
+$\sum_i\widetilde{d}'_i/\widetilde{d}_i$ is the Newton correction for the determinant of $\tau I-\widehat{J}$. A pivot below a small magnitude
+threshold is replaced by the negative threshold. Since no rounding error is enclosed, these are
+approximate counts, not the directed counts used later; their reliability cannot be presumed~\cite{r8}.
+
+For index $k$, the search updates an interval $[\ell,h]$ using $\widetilde{N}(\ell)>k\ge\widetilde{N}(h)$. During the first 100
+iterations it takes an interior Newton point when available and otherwise bisects; thereafter it bisects.
+With $\mathrm{tol}=10^{-13}H$, a correction of magnitude at most $\mathrm{tol}/4$ in those iterations whose Newton point $t$
+lies in $[\ell,h]$ prompts extra counts at $t\pm\mathrm{tol}$.
+The point is returned if the updated interval lies inside these limits. Otherwise the search
+continues, ending at its midpoint when its length is at most $2\mathrm{tol}$ or after 300 iterations.
+
+The first trial point is the cosine estimate
+\begin{equation}\label{eq:19}
+x_k^{(0)}=\cos\frac{\pi(4k+2\alpha+3)}{4n+2s+2},
+\end{equation}
+mapped into the scaled coordinates; an exterior seed is replaced by the midpoint. The search is
+always run for non-Chebyshev parameters. Its nominal tolerance and iteration cap do not guarantee
+the index or accuracy of its return value, because its counts are unverified. A failed or neighboring-node
+candidate is rejected later. Each index needs at most 300 iterations, with at most three linear
+count passes per iteration; complete-rule start generation therefore has $O(n^2)$ arithmetic operations.
+Selected-weight mode also searches neighboring indices to propose a gap.
+
+\subsection{MPFR refinement and special starts}\label{sec:4.3}
+
+The search result is mapped back in MPFR at $W_0=64+\chi$ bits, with the allowance $\chi$ and the target $T$ of
+Section~\ref{sec:4.4}. The recurrence~\eqref{eq:12} and its derivative
+use coefficients rounded to nearest once per pass, with one Newton correction at each doubled
+precision below the target $T$, then at most 40 corrections at $T$. An applied correction $\Delta$ ends the
+iteration if it is zero, if
+\begin{equation}\label{eq:20}
+|\Delta|<2^{-(\lfloor T/2\rfloor+\operatorname{bitlen}(n)+4)},\qquad \operatorname{bitlen}(n)=\lfloor\log_2 n\rfloor+1,
+\end{equation}
+or if successive correction exponents cease to decrease by at least two. Here $T$ is the precision of the current
+pass; later recomputations at raised precision apply the same rule with that precision. This is a termination heuristic
+motivated by local quadratic convergence, not a root-error bound; a cluster can increase the local
+constant substantially.
+
+For $\alpha=\beta=-1/2$ and $\alpha=\beta=1/2$, respectively, the exact roots are
+\[
+\xi_k=\cos\frac{(2k+1)\pi}{2n},\qquad \xi_k=\cos\frac{(k+1)\pi}{n+1}.
+\]
+The program evaluates these formulas in MPFR at $T$ bits and takes one confirming Newton step. It
+does not perform the binary64 search or the precision-doubling sequence, and sets $\chi=0$. These
+candidates undergo the same subsequent certificate.
+
+\subsection{Precision selection}\label{sec:4.4}
+
+Let $D=\lceil d\log_2 10\rceil$. The default target is
+\[
+T=\max\{D+32,\ 32+2\operatorname{bitlen}(n)\}+\chi,
+\]
+with another $2\operatorname{bitlen}(n)$ bits for complete-rule weights. The default certificate scale is $B=T+64$.
+Selected-weight mode caches the coefficients at $\max(T,B)$ and takes one additional correction at that
+precision before certification.
+
+For unequal parameters the allowance $\chi$ compensates for resolving a cluster around the shift
+$a_0$ relative to its spread. It is based on $\log_2(|a_0|/2^{\kappa})$, with an additional allowance when small
+off-diagonal entries $b_k$, $k\ge2$, make the certificate-vector recurrence demanding. The shift may be near an
+endpoint or near zero; large parameters do not imply an endpoint cluster. The schedule does
+not explicitly track an arbitrarily small total spectral width, which accounts for the natural failure
+analyzed in Remark~\ref{thm:5.2}.
+
+The release computes $\kappa$ and $\chi$ from bit lengths. For a quotient
+$x=p/q\ne0$ as formed by the program (unreduced, $q>0$), let $\nu(x)=\operatorname{bitlen}|p|-\operatorname{bitlen}(q)$, so that
+$2^{\nu(x)-1}<|x|<2^{\nu(x)+1}$. Then $\kappa$ is the largest of the integers $\nu(a_i-a_0)+1$ (for $a_i\ne a_0$) and
+$\operatorname{trunc}((\nu(b_i^2)+2)/2)$, $1\le i\le n-1$, where $\operatorname{trunc}$ rounds toward zero, and
+\[
+\chi=\max\bigl\{0,\ \nu(a_0)+1-\kappa,\ \kappa-\operatorname{trunc}((\nu_{\min}-1)/2)-7-\operatorname{bitlen}(n)\bigr\},\qquad
+\nu_{\min}=\min_{2\le k\le n-1}\nu(b_k^2),
+\]
+where the last term is present only for $n\ge3$; $\chi=0$ for equal parameters. The off-diagonal term omits $b_1$ and
+is absent for equal parameters, although $b_2^2$ is also small when $\alpha=\beta$ is near $-1$. Such inputs can depend on the node retries of
+Section~\ref{sec:5.5} and may end with undecided digits: for $n=10$, $\alpha=\beta=-1+10^{-21}$ at $d=20$ needs one
+retry, and $\alpha=0$, $\beta=-1+10^{-300}$ at $d=200$ ends \texttt{DIGITS\_NOT\_CERTIFIED} after all three.
+Table~\ref{tab:3} summarizes the schedule used by the release.
+
+\begin{algo}{candidate generation}\label{alg:1}
+\begin{enumerate}
+\item Parse the parameters exactly and form the rational coefficients \eqref{eq:6}--\eqref{eq:8}; choose the requested
+indices. Except for a Chebyshev pair, form the scaled matrix and search interval. Determine $\chi$ ($\chi=0$ for
+equal parameters) and $T$.
+\item For a Chebyshev pair, evaluate its closed form at $T$ bits and take one Newton step.
+\item Otherwise run the bracket search independently for every requested index.
+\item Map the search results to MPFR, double the working precision to $T$, and refine until \eqref{eq:20} or
+another stated stopping condition applies.
+\item Pass the candidates, without an accuracy or index guarantee, to Algorithm~\ref{alg:2}.
+\end{enumerate}
+\end{algo}

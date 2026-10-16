@@ -1,0 +1,123 @@
+% Chunk v05: refined pages 14-18, Sections 5.7-5.11, equations (49)-(60).
+\subsection{Gaussian weights and the measure normalization}\label{sec:5.7}
+Let $u_j$ be a unit eigenvector of $J_n$ for $\xi_j$. The Golub-Welsch identity \cite{r6} and beta integral \cite{r5}, Eq.~5.12.1 give
+\begin{equation}\label{eq:49}
+w_j=\mu_0(u_j)_0^2,\qquad \mu_0=\frac{2^{s+1}\Gamma(\alpha+1)\Gamma(\beta+1)}{\Gamma(s+2)}.
+\end{equation}
+
+Both weight paths require an outward enclosure $[\mu_0^-,\mu_0^+]$ with $\mu_0^->0$. The repository implements \texttt{mu0\_exact} and \texttt{mu0\_enclose}; the latter calls \texttt{lngamma\_enclose} for each gamma term \cite{r3}.
+
+If both parameters are integers or half-integers not exceeding $2^{16}$, factorial identities produce an exact rational coefficient multiplying $1$, $\pi$, or $\sqrt{2}$, respectively for two integers, two half-integers, or one of each. These constants are enclosed by directed arithmetic. Otherwise the program evaluates
+\begin{equation}\label{eq:50}
+\log\mu_0=(s+1)\log 2+\log\Gamma(\alpha+1)+\log\Gamma(\beta+1)-\log\Gamma(s+2)
+\end{equation}
+and exponentiates outward. Exact rational gamma arguments are enclosed before evaluation. Monotonicity of $\log\Gamma$ on either side of its positive minimizer $x_0\approx 1.4616$ gives endpoint bounds when the argument interval lies entirely on one side of the binary64 bracket $[1.461632144968362,1.461632144968363]$ of $x_0$. Every other argument interval lies between 1 and 2; there convexity bounds the value above, and $|\psi|\le\gamma_{\mathrm{E}}<0.58$ bounds it below; here $\psi$ is the digamma function and $\gamma_{\mathrm{E}}$ is Euler's constant. Precision includes the sizes of cancelling terms. MPFR's directed elementary and special-function operations supply this arithmetic layer \cite{r38}, \cite{r39}, \cite{r40}.
+
+The supported binary exponents of $\mu_0$, $K_n'=4^{n-1}K_n$ in all-root mode, and each weight enclosure lie within $\pm 2^{24}$ in MPFR's convention $x=m2^e$, $1/2\le|m|<1$, that is, $2^{-2^{24}-1}\le|x|<2^{2^{24}}$. When weights are requested, an out-of-range $\mu_0$ or, in all-root mode, $K_n'$ causes refusal before roots are computed (exit code 2); an out-of-range individual weight is reported as \texttt{undecided}. Section~\ref{sec:9.4} records total wall-clock times including normalization, which the internal candidate and certificate timers omit.
+
+\subsection{All-root weights from certified node products}\label{sec:5.8}
+Let $\mathfrak{h}_n=\int q_n^2\omega_{\alpha,\beta}$. The monic recurrence gives $\mathfrak{h}_n=\mu_0\prod_{i=1}^n b_i^2$. The classical Jacobi weight formula therefore takes the form
+\begin{equation}\label{eq:51}
+\begin{aligned}
+K_n&=(2n+s+1)\mu_0\prod_{i=1}^{n}b_i^2,\\
+w_j&=\frac{K_n}{(1-\xi_j^2)\displaystyle\prod_{\substack{0\le i<n\\ i\ne j}}(\xi_j-\xi_i)^2}.
+\end{aligned}
+\end{equation}
+The factor $b_n^2$, outside the finite matrix $J_n$, is taken from \eqref{eq:30} and must not be omitted. One derivation combines the Christoffel-Darboux weight $\mathfrak{h}_{n-1}/(q_n'(\xi_j)q_{n-1}(\xi_j))$ with
+\begin{equation}\label{eq:52}
+(1-\xi_j^2)q_n'(\xi_j)=(2n+s+1)b_n^2q_{n-1}(\xi_j)
+\end{equation}
+which follows from \cite{r5}, Eq.~18.9.17 at a zero of $P_n^{(\alpha,\beta)}$, and $q_n'(\xi_j)=\prod_{i\ne j}(\xi_j-\xi_i)$. The Christoffel-Darboux identity is given in \cite[Sec.~18.2(v)]{r5}, \cite{r33}.
+
+Once all node indices are proved, every factor in \eqref{eq:51} can be enclosed. For centers $c_j$ and radii $\rho_j$,
+\begin{equation}\label{eq:53}
+|\xi_j-\xi_i|\in\bigl[|c_j-c_i|-\rho_j-\rho_i,|c_j-c_i|+\rho_j+\rho_i\bigr].
+\end{equation}
+Disjointness makes this lower bound positive. The implementation, however, uses the radii $\rho_j$ rounded upward to 64 bits and rounds their sums upward, so a computed lower bound can be nonpositive even after completeness has been proved; Algorithm~\ref{alg:4} then refines the nodes or leaves the weight undecided. The implementation forms the dyadic difference \textbf{exactly before rounding} and handles $1-\xi_j^2$ as $(1-\xi_j)(1+\xi_j)$. This distinction is important for roots close to $\pm1$, where prematurely rounded endpoints may erase a small positive distance. It carries $K_n'=4^{n-1}K_n$ and denominator factors $[2(\xi_j-\xi_i)]^2$, an equivalent scaling intended to moderate product magnitudes.
+
+For the two extreme nodes, additional positive lower bounds follow from the logarithmic derivative at the endpoints:
+\begin{equation}\label{eq:54}
+1-\xi_0\ge\frac{2(\alpha+1)}{n(n+s+1)},\qquad 1+\xi_{n-1}\ge\frac{2(\beta+1)}{n(n+s+1)}.
+\end{equation}
+Indeed, $P_n'(1)/P_n(1)=\sum_j(1-\xi_j)^{-1}=n(n+s+1)/(2(\alpha+1))$, and every summand is positive. The reflected identity proves the other inequality. These bounds can preserve a positive denominator even when a computed extreme-node enclosure reaches an endpoint.
+
+\begin{proposition}[product weight enclosure]\label{res:6}
+Suppose the node intervals have proved indices, every denominator factor used above has a strictly positive lower bound, and $K_n\in[K_n^-,K_n^+]$. If outward products enclose the denominator in $[\mathcal{D}_j^-,\mathcal{D}_j^+]$, then
+{\abovedisplayskip=14.8pt plus 3pt\abovedisplayshortskip=\abovedisplayskip% layout only: matches the original's gap above (55)
+\begin{equation}\label{eq:55}
+w_j\in\left[\frac{K_n^-}{\mathcal{D}_j^+},\frac{K_n^+}{\mathcal{D}_j^-}\right].
+\end{equation}}
+\end{proposition}
+\begin{proof}
+The true node factors belong to the enclosing intervals. Their positive products contain the true denominator, and division reverses the order of the denominator endpoints. No independence of the node errors is required; interval dependency can widen the result but cannot invalidate inclusion.
+\end{proof}
+
+\begin{algo}{ (complete-rule weights).}\label{alg:4}
+Before computing nodes, enclose $\mu_0$ and $K_n$, refusing an out-of-range normalization; prove node completeness; reconstruct reflected nodes and the odd central zero when applicable; enclose the positive factors of \eqref{eq:51}, using \eqref{eq:54} where needed; divide outward as in \eqref{eq:55}; and test weight rounding. Undetermined or nonpositive denominator bounds trigger refinement or an undecided result.
+\end{algo}
+
+\subsection{One selected weight from a spectral gap}\label{sec:5.9}
+In single-root mode, the other nodes have not been computed, so the product path cannot be used. Instead the algorithm reuses the exact dyadic vector of the residual certificate and proves a gap to the other eigenvalues. Suppose
+\begin{equation}\label{eq:56}
+\frac{\|J_nv-cv\|_2}{\|v\|_2}\le\rho,\qquad |\xi_j-c|\ge\delta>\rho\quad(j\ne k),\qquad \sigma=\rho/\delta.
+\end{equation}
+The vector $v$, with $v_0=1$, and $\rho$ are the exact dyadic vector and residual bound of \eqref{eq:42}. Lemma~\ref{res:4} supplies an eigenvalue within $\rho$ of $c$; because $\delta>\rho$, that eigenvalue is $\xi_k$. Here $\delta$ is measured from the \textbf{center}, not from an approximate eigenvalue with an unaccounted radius. Directed Sturm counts $\mathcal{N}(c+g_u)=k$ and $\mathcal{N}(c-g_d)=k+1$ (Section~\ref{sec:5.5}) establish the required exclusion interval $(c-g_d,c+g_u]$, and $\delta$ is the smaller of its finite half-widths. At an extreme root the nonexistent outer neighbor needs no finite-side check. The proposed half-widths are half the approximate distances to the neighboring roots, raised to at least $64\rho$; for the smallest positive root in the equal-parameter case the lower proposal is $c/2$ for odd $n$ and $63c/64$ for even $n$, which keeps the count point away from the structural zero pivot at $t=0$. Counts are tried at the precision $P$ of Section~\ref{sec:5.5} and, while undetermined, at $2P$ and $4P$; a wrong or still undetermined count halves that side, up to four times, and the search fails after a fifth unsuccessful round of counts, so no half-width below $4\rho$ is ever proved. For a Legendre root whose index Bruns' bracket~\eqref{eq:45} has proved, no counts are made: the brackets of $\xi_{k\pm1}$ give
+\[
+\delta=\min\left\{c-\cos\frac{(2k+3)\pi}{2n+1},\ \cos\frac{2k\pi}{2n+1}-c\right\},
+\]
+with the second term only for $k\ge1$, evaluated with directed rounding. A previously established exclusion interval can be reused after refinement only while the new residual interval remains inside it; $\delta$ is then measured from the new center.
+
+Let $\eta=1/\|v\|_2$; because $v_0=1$, $0<\eta\le1$. The exact integer $S_v$ from \eqref{eq:42} yields
+\begin{equation}\label{eq:57}
+\eta^-:=\frac{S}{\isqrt(S_v)+1}\le\eta\le\eta^+:=\frac{S}{\isqrt(S_v)}.
+\end{equation}
+
+\vspace{-4pt}% layout only: the original sets no paragraph skip between (57) and Proposition 7
+\begin{proposition}[selected-weight enclosure]\label{res:7}
+Suppose \eqref{eq:56} holds for the certificate vector $v$, and an upper bound $\bar\sigma\ge\sigma$ satisfies $\bar\sigma<\eta^-$. Then
+\begin{equation}\label{eq:58}
+w_k\in\left[\mu_0^-(\eta^--\bar\sigma)^2,\frac{\mu_0^+(\eta^++\bar\sigma)^2}{1-\bar\sigma^2}\right],
+\end{equation}
+with outward rounding of the endpoints in a numerical realization.
+\end{proposition}
+\begin{proof}
+Write $v/\|v\|=\sum_j\gamma_ju_j$ in a unit eigenbasis. The residual hypothesis in \eqref{eq:56} gives $\delta^2\sum_{j\ne k}|\gamma_j|^2\le\|(J_n-cI)v\|_2^2/\|v\|_2^2\le\rho^2$, hence $\sum_{j\ne k}|\gamma_j|^2\le\sigma^2$. Because $v_0=1$, $\eta=(v/\|v\|)_0=\sum_j\gamma_j(u_j)_0$. Completeness of the eigenbasis implies $\sum_j|(u_j)_0|^2=1$, so the Cauchy-Schwarz inequality bounds the off-target contribution to the first component:
+\[
+|\gamma_k(u_k)_0-\eta|=\left|\sum_{j\ne k}\gamma_j(u_j)_0\right|\le\sigma.
+\]
+Consequently
+\begin{equation}\label{eq:59}
+\eta-\sigma\le|(u_k)_0|\le\frac{\eta+\sigma}{\sqrt{1-\sigma^2}}.
+\end{equation}
+For the lower bound, use $|\gamma_k|\le1$; for the upper bound, use $|\gamma_k|\ge\sqrt{1-\sigma^2}$. Substitution of $\eta^\pm$, $\bar\sigma$, and the mass enclosure into \eqref{eq:49} proves \eqref{eq:58}. The condition $\bar\sigma<\eta^-$ ensures a positive lower bound and $\bar\sigma<1$. This is a componentwise form of the classical residual/gap eigenvector estimate \cite{r37}.
+\end{proof}
+
+\begin{algo}{ (selected node and weight).}\label{alg:5}
+Generate and identify the selected root; strengthen its candidate at the certificate precision; construct the exact residual vector and radius; prove an exclusion gap by directed counts or supported Legendre bounds; form \eqref{eq:57}-\eqref{eq:58}; and test the requested significant digits. If the gap is unproved, $\bar\sigma\ge\eta^-$, or the endpoints leave the supported exponent range, report that no positive weight enclosure has been obtained.
+\end{algo}
+
+Because tiny weights correspond to a small first eigenvector component, a useful relative enclosure may need far more bits than the node's decimal output; the cached coefficient arrays grow with the raised precision.
+
+\subsection{Weight rounding, refinement, and failure semantics}\label{sec:5.10}
+For $w>0$, rounding to $d$ significant digits uses $e=\lfloor\log_{10}w\rfloor$ and an integer mantissa obtained by rounding $w10^{d-1-e}$ half upward. The implementation estimates $e$ from bit lengths and corrects it by \textbf{exact rational comparisons}. A mantissa carry into the next decade is normalized. If both endpoints of a weight enclosure produce the same normalized decimal value $z_w$, monotonicity proves that value is correctly rounded.
+
+Let $z_w$ denote the displayed value: the common endpoint rounding when it agrees, otherwise the rounded enclosure midpoint. Its absolute radius is
+\begin{equation}\label{eq:60}
+r_{\mathrm{weight}}=\max\{|z_w-w^-|,|w^+-z_w|\}.
+\end{equation}
+It is rounded upward for display, to three significant digits. The summary reports the maximum of $r_{\mathrm{weight}}/w^-$ over all weights, rounded upward; it is infinite if a weight has no enclosure or the indices are unproved. Unlike the node path, the current weight path has no exact midpoint resolver. A genuine weight-rounding tie, or insufficient refinement near a midpoint, can remain undecided despite a valid positive enclosure.
+
+The default target $T$ is specified in Section~\ref{sec:5.3} and the default residual scale is $B=T+64$, where $T$ is the precision of the current pass: a recomputation at raised precision $T'$ uses $B=T'+64$. Failed root predicates permit three refinement rounds with increments of 64, 128, and 256 bits. Because a small $b_1$ does not raise the cluster allowance of Section~\ref{sec:5.3}, these rounds may not suffice for the adjacent extreme node when $\alpha$ or $\beta$ is extremely close to $-1$; for example, a root-only run with $n=10$, $\alpha=0$, $\beta=-1+10^{-300}$ ends with \texttt{DIGITS\_NOT\_CERTIFIED} at $d=200$ but succeeds at $d=100$. Weight refinement uses separate measured deficits and bounded precision ladders. A node raised to precision $T'$ for an all-root weight is recertified with $B=T'+64$; in single-root mode each raise to a new scale $B'$ refines the candidate at $B'-64$ if its precision is lower, corrects it once at $B'$, and recertifies with $B=B'$. In all-root mode a first-order sensitivity estimate based on reciprocal node gaps and endpoint distances selects which nodes to refine. In single-root mode the measured residual, vector norm, and gap select the extra precision. These estimates only choose work; accepted results still pass the enclosure and rounding tests. A fixed user-supplied certification precision disables these automatic retries.
+
+Failure to prove an index leaves only the statement that a displayed interval contains \emph{some} root. Successful all-root output has status \texttt{COMPLETE\_ENCLOSURE}; a successful selected-root run has status \texttt{ISOLATED\_BY\_BRUNS} or \texttt{ISOLATED\_BY\_STURM}. These require the index or completeness proof and all requested rounding decisions. Unproved completeness or indexing (\texttt{NOT\_CERTIFIED}, \texttt{STURM\_FAILED}, or \texttt{BRUNS\_AND\_STURM\_FAILED}) takes precedence over \texttt{DIGITS\_NOT\_CERTIFIED}, which takes precedence over \texttt{WEIGHTS\_NOT\_CERTIFIED}. Only a successful status gives exit code 0; otherwise the exit code is 1, unless one of the following forces 2. Exit code 2 reports invalid input, an output file that cannot be written, a failed write to it or to standard output, memory exhaustion, or the refusal of Section~\ref{sec:5.7}; a failed write to standard output gives 2 whatever the status, and a failed write to the output file can follow only a successful certification. The degree bound is $\lfloor\texttt{LONG\_MAX}/4\rfloor$, which is 536,870,911 with a 32-bit \texttt{long}. With a 64-bit \texttt{long} it exceeds the C++ vector size limit of about $1.15\times10^{18}$; a larger degree that reaches the binary64 start arrays aborts through an uncaught \texttt{std::length\_error} instead of returning exit code 2.
+
+If nodes are certified but a weight is not, the weight line distinguishes an enclosure too wide to decide its digits (printed with a radius, in the same form as a certified weight) from the absence of an enclosure (printed as \texttt{undecided}). Standard error names the first five undecided weights, with the reason for each missing enclosure among them. No weights are computed before the node indices are proved. The status is attached to the whole run, not to each root or weight line; diagnostics identify a limited number of failed nodes and summarize further failures.
+
+The optional output file is written only for a fully certified run. Each line contains the index, the center rounded to $d+5$ decimal places and its radius; with weights it also contains the enclosure midpoint to $d+5$ significant digits and its radius. These extra digits have error enclosures but are not separately certified as correctly rounded. Neither output exports the complete residual/gap witness, and the implementation is not formally verified.
+
+\subsection{Arithmetic cost and relation to the other report components}\label{sec:5.11}
+At fixed arithmetic precision, a Newton pass, residual evaluation, or directed Sturm pass for one node uses $O(n)$ arithmetic operations. A bounded number $R$ of refinement passes gives $O(Rn^2)$ work for a complete node set and $O(Rn)$ for one node, before additional precision and exact-midpoint work. All-root product weights require $O(n^2)$ further factor operations. Selected-weight computation is linear per pass but may require a much larger precision to resolve its eigenvector component and spectral gap. The coefficient caches use $O(nT)$ bits at precision $T$, in addition to exact-parameter, certificate, and output storage. These are not bit-complexity bounds for unrestricted rational inputs.
+
+This organization extends the input and output contracts of the recurrence-based root method. It does not replace the exact Galerkin-pencil computation of Section~\ref{sec:6}, and the new quadrature routine is not used in the retained Poisson or pencil experiments. Comparisons with specialized algorithms \cite{r20}, \cite{r21}, \cite{r23} must match parameter range, node versus weight accuracy, rounding requirements, and total cost including normalization; the boundaries of the measured comparisons are stated in Section~\ref{sec:9.5}.
+
+By the exactness statement \eqref{eq:29}, the output connects to the trial spaces of Sections~\ref{sec:3}-\ref{sec:4}. Their basis polynomials have degree at most $N+1$, so mass products have degree at most $2N+2$ and coordinate-weighted products at most $2N+3$. An exact $(N+2)$-node Gauss-Jacobi rule therefore integrates these polynomial factors against its Jacobi measure exactly. For the Gegenbauer weight, take $\alpha=\beta=\lambda-1/2$. Derivative products require no higher order. Certified finite-precision assembly additionally requires enclosures of the trial-function coefficients and evaluations; it is not attempted here.

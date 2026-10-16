@@ -1,0 +1,142 @@
+% Shared preamble for the rebuilt "designed" draft ("JacobiRoots: Certified Gauss-Jacobi Nodes and Weights ...").
+% Engine: Tectonic (XeTeX). Fonts follow the original: newpx (TeX Gyre Pagella X + NewPX math), Helvetica
+% (Nimbus Sans) headings, Inconsolata (zi4) monospace.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[T1]{fontenc}
+% The original body is Pagella at 10.56pt on a ~13.9pt leading: keep the 11pt class leading, scale the fonts to 0.965.
+\usepackage[scaled=0.965]{newpxtext}
+\usepackage[scaled=0.965]{newpxmath}
+% Under XeTeX newpxmath points the operators font (digits, \mathrm, \log, \operatorname) at OT1/lmr; use Pagella instead.
+% (newpxtext sets the main font at \begin{document}, so the operators font is redeclared there too.)
+\AtBeginDocument{\DeclareSymbolFont{operators}{TU}{\rmdefault}{m}{n}\SetSymbolFont{operators}{bold}{TU}{\rmdefault}{b}{n}}
+% Under XeTeX newpxtext loads its text font through fontspec; set the sans (Helvetica clone) and mono fonts likewise.
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.92]
+% The refined draft sets inline monospace at ~9.3pt against the 10.56pt body.
+\setmonofont{Inconsolatazi4}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.853]
+% Refined geometry (measured): first baseline 73.3bp, running-head baseline 29.0bp, footer baseline 810.7bp.
+\usepackage[a4paper,left=25mm,right=25mm,top=22mm,bottom=22mm,headheight=14pt,headsep=10.65mm,footskip=8.4mm]{geometry}
+% The refined body leading is 14pt (13.95bp), not the class 13.6pt; smaller sizes (tables, captions) keep 12pt etc.
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize\@xipt{14}%
+  \abovedisplayskip 11\p@ \@plus3\p@ \@minus3\p@
+  \abovedisplayshortskip \z@ \@plus3\p@
+  \belowdisplayshortskip 6.5\p@ \@plus3.5\p@ \@minus1.5\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\makeatother
+\normalsize
+\usepackage{booktabs,longtable,array,multirow,tabularx,makecell}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\setlength{\parskip}{4.3pt plus 1pt}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage[most]{tcolorbox}
+\usepackage{url}
+% The refined draft uses margin protrusion (punctuation hangs past the right edge).
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+% Dash policy: compressed citation ranges print a hyphen ([12-15]); natbib hard-codes an en dash in \NAT@citexnum.
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\NAT@citexnum}{--\NAT@penalty}{-\NAT@penalty}{}{\PackageError{preamble}{natbib citation-range dash patch failed}{}}
+\makeatother
+
+\definecolor{jrteal}{HTML}{275F75}   % headings, labels, links (measured from the refined draft)
+\definecolor{jrdark}{HTML}{24323E}   % heading text, subtitle, authors (the refined draft uses the body color)
+\definecolor{jrgray}{HTML}{5B6A73}   % running head/footer (measured from the original)
+\definecolor{jrtext}{HTML}{24323E}   % body text (measured from the original)
+\AtBeginDocument{\color{jrtext}}
+\definecolor{jrbox}{HTML}{F4F7F8}    % theorem/abstract background (refined)
+\definecolor{jrbar}{HTML}{CED8DD}    % left bars, rules (refined)
+\definecolor{jrhead}{HTML}{E8EFF2}   % table header rows (refined)
+\definecolor{jrrow}{HTML}{F6F8F9}    % alternate table rows
+
+% Refined captions: label ~9.1bp sans bold, text ~9.9bp on a 12pt pitch.
+\usepackage{caption}
+\DeclareCaptionFont{jrcap}{\fontsize{10.3}{12}\selectfont}
+\captionsetup{font=jrcap,labelfont={small,sf,bf,color=jrteal},labelsep=period,justification=raggedright,singlelinecheck=false}
+\usepackage[colorlinks=true,linkcolor=jrteal,citecolor=jrteal,urlcolor=jrteal]{hyperref}
+
+% Headings: "3  Mathematical background" (sans bold, teal number, light rule); "2.1  Exact inputs ..."
+\titleformat{\section}{\sffamily\bfseries\fontsize{13.3}{16}\selectfont\color{jrdark}}{\color{jrteal}\thesection}{0.6em}{}[\nobreak\vspace{2.4pt}\nobreak{\color{jrbar}\hrule height 0.4pt}\nobreak]
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{10.9}{13}\selectfont\color{jrdark}}{\color{jrteal}\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{22pt}{13.8pt}
+\titlespacing*{\subsection}{0pt}{17pt}{9.4pt}
+% Run-in paragraph heads ("Center and vector."): refined gap ~11.4pt above, ~6.2pt after the head.
+\titlespacing*{\paragraph}{0pt}{11.35pt plus 1pt minus 0.2pt}{6.2pt}
+
+% Running heads: JACOBIROOTS | section; footer: authors | page / total
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyhead[L]{\sffamily\bfseries\scriptsize\color{jrteal}JACOBIROOTS}
+\fancyhead[R]{\sffamily\scriptsize\color{jrgray}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\scriptsize\color{jrgray}Vashakmadze $\cdot$ Chikashua}
+\fancyfoot[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{jrtext}\thepage\ / \pageref*{LastPage}}
+% The refined head rule sits ~13bp below the running-head baseline; the negative skip keeps the head text in place.
+\renewcommand{\headrule}{\vskip 9.9bp{\color{jrbar}\hrule height 0.4pt width\headwidth}\vskip -10.3bp}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\fontsize{8.5}{10}\selectfont\color{jrtext}\thepage\ / \pageref*{LastPage}}\renewcommand{\headrule}{}}
+
+% Results numbered within sections with one shared counter: Definition 2.1, Lemma 5.1, Remark 5.2, Proposition 5.3 ...
+\newtheoremstyle{jrplain}{2pt}{2pt}{\itshape}{}{\sffamily\bfseries\color{jrteal}}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\newtheoremstyle{jrdef}{2pt}{2pt}{\upshape}{}{\sffamily\bfseries\color{jrteal}}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\theoremstyle{jrplain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{jrdef}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+\tcbset{jrresult/.style={enhanced,breakable,frame hidden,colback=jrbox,boxrule=0pt,arc=0pt,
+  borderline west={1.2pt}{0pt}{jrbar},left=4mm,right=4mm,top=2mm,bottom=2mm,before skip=5.3pt,after skip=9.2pt,before upper={\setlist{topsep=5pt}}}}
+\tcolorboxenvironment{lemma}{jrresult}
+\tcolorboxenvironment{proposition}{jrresult}
+\tcolorboxenvironment{theorem}{jrresult}
+\tcolorboxenvironment{corollary}{jrresult}
+\tcolorboxenvironment{definition}{jrresult}
+% Remarks are not boxed in the original (Remark 5.2).
+\renewcommand{\qedsymbol}{$\square$}
+% The refined draft leaves ~3pt more space after a proof.
+\AfterEndEnvironment{proof}{\vspace{3.1pt}}
+
+% Algorithms: \begin{algo}{complete-rule weights} \begin{enumerate} ... \end{enumerate} \end{algo}
+\newcounter{algo}
+% The refined draft never breaks an algorithm across pages (Algorithms 1 and 3 move whole to the next page).
+\newenvironment{algo}[1]{\par\vspace{8.1pt plus 2pt minus 2pt}\begin{samepage}\refstepcounter{algo}\noindent{\sffamily\bfseries\color{jrteal}Algorithm~\thealgo\ (#1).}\par\nopagebreak\vspace{7.1pt}}{\end{samepage}\par\vspace{3.4pt}}
+
+% Code/listing block with a left bar (verbatim content): \begin{codeblock} ... \end{codeblock}
+\newenvironment{codeblock}{\VerbatimEnvironment\begin{tcolorbox}[blanker,borderline west={0.6pt}{0pt}{jrbar},left=5mm,before skip=14pt,after skip=14pt]\begin{Verbatim}[fontsize=\small]}{\end{Verbatim}\end{tcolorbox}}
+
+% Abstract box: \begin{jrabstract} ... \end{jrabstract}
+\newenvironment{jrabstract}{\begin{tcolorbox}[enhanced,frame hidden,colback=jrbox,arc=0pt,boxrule=0pt,left=4.2mm,right=4.2mm,top=3.45mm,bottom=3.8mm]{\sffamily\bfseries\footnotesize\color{jrteal}ABSTRACT}\par\smallskip}{\end{tcolorbox}}
+
+% Refined table text is 10.36pt on a 12pt pitch (Table 7 states it explicitly); \small inside a table means the same.
+\newcommand{\jrtablefont}{\fontsize{10.36}{12}\selectfont}
+\makeatletter
+\def\jr@tabletype{table}
+% Inside tables the refined draft does hyphenate (certi-fied, re-quested in Table 1; Table 7).
+\g@addto@macro\@floatboxreset{\ifx\@captype\jr@tabletype\let\small\jrtablefont\jrtablefont\hyphenpenalty=50\fi}
+\makeatother
+% Table helpers: \rowcolors{2}{jrrow}{white} for striped bodies; \rowcolor{jrhead} for header rows.
+\newcommand{\JR}{\textsc{JacobiRoots}}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\spec}{\operatorname{spec}}
+% Refined lists: 3pt between items, item text indented ~17pt.
+\setlist{topsep=3pt,itemsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=17.3pt}
+\allowdisplaybreaks[2]
+% Paragraphs that cannot be set within tolerance get a little extra stretch instead of overfull lines.
+% The refined draft does not hyphenate automatically: lines break only at explicit hyphens.
+\hyphenpenalty=10000
+% pdfTeX font expansion lets the refined lines absorb a little more text; allow some extra interword shrink instead.
+%\AtBeginDocument{{\normalfont\fontdimen4\font=1\fontdimen4\font}}
+\emergencystretch=3em

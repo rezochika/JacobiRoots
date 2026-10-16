@@ -1,0 +1,94 @@
+% Chunk d03: refined pages 5-6, Section 3 (Mathematical background), equations (4)-(17).
+\section{Mathematical background}\label{sec:3}
+
+We use the normalizations of the DLMF \cite{r22}, Szegő \cite{r28}, and Gautschi \cite{r11}. The identities in this section are classical.
+
+\subsection{Monic recurrence and removable limits}\label{sec:3.1}
+
+The leading coefficient of $P_n^{(\alpha,\beta)}$ is
+\begin{equation}\label{eq:4}
+  k_n=\frac{(n+s+1)_n}{2^n n!}>0,
+\end{equation}
+where $(z)_n=z(z+1)\cdots(z+n-1)$. The monic polynomials $q_n=P_n^{(\alpha,\beta)}/k_n$ satisfy
+\begin{equation}\label{eq:5}
+  q_{-1}=0,\quad q_0=1,\quad q_{i+1}(x)=(x-a_i)q_i(x)-b_i^2q_{i-1}(x),\qquad i\ge 0,
+\end{equation}
+with coefficients \cite[Eqs.~(3.5.33\_1)-(3.5.33\_2)]{r22}
+\begin{equation}\label{eq:6}
+  a_0=\frac{\beta-\alpha}{s+2},\qquad a_i=\frac{\beta^2-\alpha^2}{(2i+s)(2i+s+2)}\quad(i\ge 1),
+\end{equation}
+\begin{equation}\label{eq:7}
+  \begin{aligned}
+    b_1^2&=\frac{4(\alpha+1)(\beta+1)}{(s+2)^2(s+3)},\\
+    b_i^2&=\frac{4i(i+\alpha)(i+\beta)(i+s)}{(2i+s)^2(2i+s+1)(2i+s-1)}\quad(i\ge 2).
+  \end{aligned}
+\end{equation}
+The term with $b_0$ vanishes; set $b_0=0$ where needed. The separate first coefficients remove the apparent $0/0$ at $s=0$ in $a_0$ and at $s=-1$ in $b_1^2$. Because $s>-2$, every denominator displayed above is positive and $b_i^2>0$. For equal parameters,
+\begin{equation}\label{eq:8}
+  a_i=0,\qquad b_1^2=\frac{1}{2\alpha+3},\qquad b_i^2=\frac{i(i+2\alpha)}{(2i+2\alpha-1)(2i+2\alpha+1)}\quad(i\ge 2).
+\end{equation}
+Writing $\alpha=\widehat{\alpha}/Q$ and $\beta=\widehat{\beta}/Q$ with a common positive denominator turns these formulas into quotients of integers. The implementation forms them exactly without reducing the intermediate quotients. Their bit lengths are $O(\log i+\log\max(Q,|\widehat{\alpha}|,|\widehat{\beta}|,2))$. Newton iteration and pivot counts need only $a_i,b_i^2$; the residual certificate also encloses $b_i=\sqrt{b_i^2}$.
+
+\subsection{The Jacobi matrix and a recurrence vector}\label{sec:3.2}
+
+Define the symmetric tridiagonal matrix
+\begin{equation}\label{eq:9}
+  J_n=\begin{pmatrix}
+    a_0 & b_1 & & \\
+    b_1 & a_1 & \ddots & \\
+     & \ddots & \ddots & b_{n-1}\\
+     & & b_{n-1} & a_{n-1}
+  \end{pmatrix},\qquad b_i>0.
+\end{equation}
+Expansion by the last row shows that $q_i(x)=\det(xI-J_i)$, where $J_i$ is the leading principal submatrix. Thus the eigenvalues of $J_n$ are the zeros in \eqref{eq:1}. The matrix is unreduced, so its eigenvalues are simple and every eigenvector has a nonzero first component \cite{r16,r23}.
+
+Let $y_0(x)=1$, $y_{-1}(x)=0$, and form $y(x)\in\mathbb{R}^n$ by
+\begin{equation}\label{eq:10}
+  b_{i+1}y_{i+1}(x)=(x-a_i)y_i(x)-b_iy_{i-1}(x),\qquad 0\le i\le n-2.
+\end{equation}
+Then $y_i(x)=q_i(x)/(b_1\cdots b_i)$ and
+\begin{equation}\label{eq:11}
+  (J_n-xI)y(x)=-\frac{q_n(x)}{b_1\cdots b_{n-1}}e_{n-1},
+\end{equation}
+where $e_{n-1}$ is the last column of the $n\times n$ identity matrix, with components indexed from zero as in $y(x)$. Consequently $y(\xi_k)$ is an eigenvector with first component one. A dyadic approximation to this vector will be used in the residual certificate.
+
+\subsection{Rescaled evaluation for Newton iteration}\label{sec:3.3}
+
+The implementation evaluates $\widetilde{q}_i=2^iq_i$:
+\begin{equation}\label{eq:12}
+  \begin{aligned}
+    \widetilde{q}_0&=1,\qquad \widetilde{q}_1(x)=2(x-a_0),\\
+    \widetilde{q}_i(x)&=2(x-a_{i-1})\widetilde{q}_{i-1}(x)-4b_{i-1}^2\widetilde{q}_{i-2}(x),\quad 2\le i\le n.
+  \end{aligned}
+\end{equation}
+Its derivative is propagated simultaneously by differentiating this recurrence. The factor $2^n$ cancels in $\widetilde{q}_n/\widetilde{q}_n'=q_n/q_n'$. The exact normalization relation is
+\[
+  \widetilde{q}_n(x)=\frac{4^n}{\binom{2n+s}{n}}P_n^{(\alpha,\beta)}(x).
+\]
+For fixed parameters the prefactor is asymptotic to $2^{-s}\sqrt{\pi n}$: the scaling removes the leading exponential factor of the monic normalization. This is not a parameter-uniform magnitude bound when $\alpha$ or $\beta$ grows with $n$. Multiplication by a power of two is exact in binary arithmetic within the supported exponent range.
+
+\subsection{Quadrature weights and normalization}\label{sec:3.4}
+
+For every polynomial $f$ of degree at most $2n-1$,
+\begin{equation}\label{eq:13}
+  \int_{-1}^{1}f(x)\omega(x)\,dx=\sum_{k=0}^{n-1}w_kf(\xi_k).
+\end{equation}
+If $u_k$ is a unit eigenvector of $J_n$ for $\xi_k$, the Golub-Welsch identity gives \cite{r16}
+\begin{equation}\label{eq:14}
+  w_k=\mu_0(u_k)_0^2,\qquad \mu_0=\int_{-1}^{1}\omega(x)\,dx.
+\end{equation}
+Equivalently,
+\begin{equation}\label{eq:15}
+  w_k=\frac{\mu_0}{\|y(\xi_k)\|_2^2}=\mu_0\left(\sum_{i=0}^{n-1}\frac{q_i(\xi_k)^2}{b_1^2\cdots b_i^2}\right)^{-1},
+\end{equation}
+with an empty product equal to one. The standard derivative formula is \cite[Eq.~(15.3.1)]{r28}
+\begin{equation}\label{eq:16}
+  w_k=\frac{2^{s+1}\Gamma(n+\alpha+1)\Gamma(n+\beta+1)}{n!\Gamma(n+s+1)}\,\frac{1}{(1-\xi_k^2)\bigl[P_n^{(\alpha,\beta)\prime}(\xi_k)\bigr]^2}.
+\end{equation}
+The program uses product and eigenvector variants; the independent checker uses \eqref{eq:16}.
+
+The beta integral gives
+\begin{equation}\label{eq:17}
+  \mu_0=\int_{-1}^{1}(1-x)^\alpha(1+x)^\beta\,dx=\frac{2^{s+1}\Gamma(\alpha+1)\Gamma(\beta+1)}{\Gamma(s+2)}.
+\end{equation}
+In particular, $\mu_0=2$ for Legendre parameters, $\pi/2$ for $\alpha=\beta=1/2$, and $\pi$ for $\alpha=\beta=-1/2$. Since $\sum_k w_k=\mu_0$, this common normalization must itself be enclosed; accurate normalized weights do not establish the unnormalized result.

@@ -1,0 +1,2283 @@
+{
+ "host": "AMD Ryzen 9 7950X, 16 cores / 32 logical processors, 63 GiB, Windows 11 Pro",
+ "source": "JacobiRoots parallel-roots branch at 4411240 (JacobiRoots-parallel worktree)",
+ "exes": {
+  "normal": {
+   "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-parallel\\cmake-build-release\\JacobiRoots.exe",
+   "sha256": "59344248af74c409948a4f984d40f9abd04c88b4606a77610e2901a341748b1b"
+  },
+  "tls": {
+   "path": "C:\\Users\\rezoc\\CLionProjects\\JacobiRoots-parallel\\cmake-build-ts\\JacobiRoots.exe",
+   "sha256": "f878ae1d1f683068a6e73aa61492183fa8518346792bcba6421098fb98a5fa6a"
+  }
+ },
+ "cases": [
+  {
+   "id": "leg-1000-d100",
+   "args": "-n 1000 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 1.100282999977935,
+       "rc": 0,
+       "pre_busy": 8.7,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.29s certificate=0.80s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.105252700013807,
+       "rc": 0,
+       "pre_busy": 8.2,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.29s certificate=0.80s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.096014999988256,
+       "rc": 0,
+       "pre_busy": 8.1,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.29s certificate=0.80s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 1.096014999988256,
+     "median": 1.100282999977935,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.17078630000469275,
+       "rc": 0,
+       "pre_busy": 9.8,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.06s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.171125499997288,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.15854740000213496,
+       "rc": 0,
+       "pre_busy": 8.1,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.06s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.15854740000213496,
+     "median": 0.17078630000469275,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.18756730001769029,
+       "rc": 0,
+       "pre_busy": 6.5,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.08s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.17878320001182146,
+       "rc": 0,
+       "pre_busy": 3.7,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.17273360001854599,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.17273360001854599,
+     "median": 0.17878320001182146,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.15823179998551495,
+       "rc": 0,
+       "pre_busy": 3.7,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.14072580001084134,
+       "rc": 0,
+       "pre_busy": 9.5,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.08s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.14736460000858642,
+       "rc": 0,
+       "pre_busy": 3.7,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.09s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.14072580001084134,
+     "median": 0.14736460000858642,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.12364469998283312,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.06s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1214625000138767,
+       "rc": 0,
+       "pre_busy": 6.3,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.06s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.10791880000033416,
+       "rc": 0,
+       "pre_busy": 3.5,
+       "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.04s certificate=0.06s weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.10791880000033416,
+     "median": 0.1214625000138767,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=0 digits=100 bits=385 B=449 roots=500 max_newton_steps=4 max_radius<=5.00e-101 weights=500 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "cheb1-1000-d100",
+   "args": "-n 1000 -a -1/2 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.925266800011741,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.10s certificate=0.81s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.9335184000083245,
+       "rc": 0,
+       "pre_busy": 7.5,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.10s certificate=0.82s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.9260125000146218,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.11s certificate=0.81s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.925266800011741,
+     "median": 0.9260125000146218,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.14509409997845069,
+       "rc": 0,
+       "pre_busy": 6.3,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.03s certificate=0.10s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.13573549999273382,
+       "rc": 0,
+       "pre_busy": 6.3,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.03s certificate=0.09s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.14197820000117645,
+       "rc": 0,
+       "pre_busy": 8.4,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.03s certificate=0.10s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.13573549999273382,
+     "median": 0.14197820000117645,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.16295230001560412,
+       "rc": 0,
+       "pre_busy": 4.1,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.06s certificate=0.09s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1626101000001654,
+       "rc": 0,
+       "pre_busy": 3.3,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.06s certificate=0.09s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.16124929999932647,
+       "rc": 0,
+       "pre_busy": 6.6,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.05s certificate=0.10s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.16124929999932647,
+     "median": 0.1626101000001654,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.11119230001349933,
+       "rc": 0,
+       "pre_busy": 6.9,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.01s certificate=0.08s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1070021000050474,
+       "rc": 0,
+       "pre_busy": 5.0,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.02s certificate=0.08s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.11122329998761415,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.01s certificate=0.09s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.1070021000050474,
+     "median": 0.11119230001349933,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.0956300999969244,
+       "rc": 0,
+       "pre_busy": 7.4,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.01s certificate=0.07s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.08532780001405627,
+       "rc": 0,
+       "pre_busy": 7.5,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.01s certificate=0.06s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.0816177999950014,
+       "rc": 0,
+       "pre_busy": 2.0,
+       "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 newton=0.01s certificate=0.06s weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.0816177999950014,
+     "median": 0.08532780001405627,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=-1/2 digits=100 bits=385 B=449 roots=500 max_newton_steps=1 max_radius<=5.00e-101 weights=500 max_weight_relradius<=5.69e-102 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "geg-1001-d60",
+   "args": "-n 1001 -a 3/2 -d 60 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.8652628999843728,
+       "rc": 0,
+       "pre_busy": 7.1,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.24s certificate=0.62s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.8685307999840006,
+       "rc": 0,
+       "pre_busy": 7.2,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.24s certificate=0.62s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.8558924999961164,
+       "rc": 0,
+       "pre_busy": 7.0,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.24s certificate=0.61s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.8558924999961164,
+     "median": 0.8652628999843728,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.1416054000146687,
+       "rc": 0,
+       "pre_busy": 7.6,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.06s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1463960999972187,
+       "rc": 0,
+       "pre_busy": 3.0,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.06s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.14187930000480264,
+       "rc": 0,
+       "pre_busy": 3.5,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.06s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.1416054000146687,
+     "median": 0.14187930000480264,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.16184240000438876,
+       "rc": 0,
+       "pre_busy": 3.1,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.07s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.15185460000066087,
+       "rc": 0,
+       "pre_busy": 6.0,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.07s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.15591299999505281,
+       "rc": 0,
+       "pre_busy": 8.4,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.07s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.15185460000066087,
+     "median": 0.15591299999505281,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.12266449999879114,
+       "rc": 0,
+       "pre_busy": 5.0,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.04s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.12673410002025776,
+       "rc": 0,
+       "pre_busy": 6.6,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.04s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.12142979999771342,
+       "rc": 0,
+       "pre_busy": 4.4,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.04s certificate=0.07s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.12142979999771342,
+     "median": 0.12266449999879114,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.09126019998802803,
+       "rc": 0,
+       "pre_busy": 2.1,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.03s certificate=0.05s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09978670001146384,
+       "rc": 0,
+       "pre_busy": 5.7,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.03s certificate=0.06s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.0935483000066597,
+       "rc": 0,
+       "pre_busy": 3.8,
+       "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 newton=0.03s certificate=0.05s weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.09126019998802803,
+     "median": 0.0935483000066597,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1001 a=3/2 digits=60 bits=252 B=316 roots=501 max_newton_steps=4 max_radius<=5.00e-61 weights=501 max_weight_relradius<=4.32e-60 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1003,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "int-1000-d100",
+   "args": "-n 1000 -a 3 -b 1 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 2.5670987000048626,
+       "rc": 0,
+       "pre_busy": 4.1,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.63s certificate=1.92s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.558149800024694,
+       "rc": 0,
+       "pre_busy": 4.8,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.62s certificate=1.92s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.55409360001795,
+       "rc": 0,
+       "pre_busy": 5.3,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.63s certificate=1.91s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.55409360001795,
+     "median": 2.558149800024694,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.3095608000003267,
+       "rc": 0,
+       "pre_busy": 2.7,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.20s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2928148999926634,
+       "rc": 0,
+       "pre_busy": 3.1,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.18s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.3013455999898724,
+       "rc": 0,
+       "pre_busy": 6.9,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.20s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.2928148999926634,
+     "median": 0.3013455999898724,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.31963750001159497,
+       "rc": 0,
+       "pre_busy": 8.9,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.13s certificate=0.17s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2795641999982763,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.17s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.29767819997505285,
+       "rc": 0,
+       "pre_busy": 4.7,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.12s certificate=0.16s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.2795641999982763,
+     "median": 0.29767819997505285,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.32383420001133345,
+       "rc": 0,
+       "pre_busy": 6.8,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.11s certificate=0.20s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.31463500001700595,
+       "rc": 0,
+       "pre_busy": 3.4,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.10s certificate=0.20s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.3276000999903772,
+       "rc": 0,
+       "pre_busy": 6.8,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.11s certificate=0.21s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.31463500001700595,
+     "median": 0.32383420001133345,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.24065759999211878,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.15s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.23211630000150762,
+       "rc": 0,
+       "pre_busy": 6.9,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.15s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.241993800009368,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.16s weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.23211630000150762,
+     "median": 0.24065759999211878,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=3 b=1 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 weights=1000 max_weight_relradius<=4.16e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 2001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-1000-d100",
+   "args": "-n 1000 -a 1/3 -b -1/4 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 2.703119100013282,
+       "rc": 0,
+       "pre_busy": 2.3,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.64s certificate=2.04s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.6946075999876484,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.64s certificate=2.04s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.7111728999880143,
+       "rc": 0,
+       "pre_busy": 6.5,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.65s certificate=2.05s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.6946075999876484,
+     "median": 2.703119100013282,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.33846339999581687,
+       "rc": 0,
+       "pre_busy": 6.4,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.10s certificate=0.21s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2969534999865573,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.19s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.3114925999834668,
+       "rc": 0,
+       "pre_busy": 5.5,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.09s certificate=0.20s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.2969534999865573,
+     "median": 0.3114925999834668,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.28678510000463575,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.10s certificate=0.16s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2991413999989163,
+       "rc": 0,
+       "pre_busy": 6.6,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.10s certificate=0.18s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.26764010000624694,
+       "rc": 0,
+       "pre_busy": 3.7,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.08s certificate=0.17s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.26764010000624694,
+     "median": 0.28678510000463575,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.3399943999829702,
+       "rc": 0,
+       "pre_busy": 8.4,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.11s certificate=0.21s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.33642690000124276,
+       "rc": 0,
+       "pre_busy": 3.9,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.11s certificate=0.21s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.32971590000670403,
+       "rc": 0,
+       "pre_busy": 9.4,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.10s certificate=0.21s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.32971590000670403,
+     "median": 0.33642690000124276,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.2474383999942802,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.16s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2394380000187084,
+       "rc": 0,
+       "pre_busy": 3.8,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.15s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.23515369999222457,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.15s weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.23515369999222457,
+     "median": 0.2394380000187084,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=1/3 b=-1/4 digits=100 bits=385 B=449 roots=1000 max_newton_steps=4 max_radius<=5.00e-101 weights=1000 max_weight_relradius<=4.69e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 2001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-100-d1000",
+   "args": "-n 100 -a 1/3 -b -1/4 -d 1000 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.2668947000056505,
+       "rc": 0,
+       "pre_busy": 7.5,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.06s certificate=0.17s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.26506289999815635,
+       "rc": 0,
+       "pre_busy": 6.4,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.06s certificate=0.17s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.2634710999845993,
+       "rc": 0,
+       "pre_busy": 5.8,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.06s certificate=0.17s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.2634710999845993,
+     "median": 0.26506289999815635,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.10039410000899807,
+       "rc": 0,
+       "pre_busy": 3.0,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.03s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.10442429999238811,
+       "rc": 0,
+       "pre_busy": 8.2,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.03s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.10834770000656135,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.04s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.10039410000899807,
+     "median": 0.10442429999238811,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.13025240000570193,
+       "rc": 0,
+       "pre_busy": 2.6,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.06s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.13614679998136126,
+       "rc": 0,
+       "pre_busy": 6.4,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.06s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.12793250000686385,
+       "rc": 0,
+       "pre_busy": 4.6,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.05s certificate=0.03s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.12793250000686385,
+     "median": 0.13025240000570193,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.06455670000286773,
+       "rc": 0,
+       "pre_busy": 8.2,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.02s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.06560950001585297,
+       "rc": 0,
+       "pre_busy": 9.3,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.02s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.06429300000309013,
+       "rc": 0,
+       "pre_busy": 4.3,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.02s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.06429300000309013,
+     "median": 0.06455670000286773,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.06298509999760427,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.01s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.061642999993637204,
+       "rc": 0,
+       "pre_busy": 7.0,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.02s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.06104540001251735,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 newton=0.01s certificate=0.01s weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.06104540001251735,
+     "median": 0.061642999993637204,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=100 a=1/3 b=-1/4 digits=1000 bits=3368 B=3432 roots=100 max_newton_steps=7 max_radius<=4.99e-1001 weights=100 max_weight_relradius<=4.10e-1000 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 201,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-1000-d1000",
+   "args": "-n 1000 -a 1/3 -b -1/4 -d 1000 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 22.41180629999144,
+       "rc": 0,
+       "pre_busy": 3.7,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=5.92s certificate=16.38s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 23.42649949999759,
+       "rc": 0,
+       "pre_busy": 7.4,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=5.94s certificate=17.37s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 25.335908399982145,
+       "rc": 0,
+       "pre_busy": 5.6,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=6.49s certificate=18.72s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 22.41180629999144,
+     "median": 23.42649949999759,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 2.0603490000066813,
+       "rc": 0,
+       "pre_busy": 3.6,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.55s certificate=1.40s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.1003970000019763,
+       "rc": 0,
+       "pre_busy": 9.3,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.52s certificate=1.46s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.020348299993202,
+       "rc": 0,
+       "pre_busy": 4.1,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.52s certificate=1.38s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.020348299993202,
+     "median": 2.0603490000066813,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 1.7704260000027716,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.46s certificate=1.19s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.6515179999987595,
+       "rc": 0,
+       "pre_busy": 5.6,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.44s certificate=1.10s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.631110299989814,
+       "rc": 0,
+       "pre_busy": 2.4,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.42s certificate=1.10s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 1.631110299989814,
+     "median": 1.6515179999987595,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 2.058175200014375,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.56s certificate=1.38s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.094937999994727,
+       "rc": 0,
+       "pre_busy": 7.6,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.58s certificate=1.40s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.0600895000097807,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.57s certificate=1.37s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.058175200014375,
+     "median": 2.0600895000097807,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 1.5501327000092715,
+       "rc": 0,
+       "pre_busy": 8.5,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.41s certificate=1.01s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.5266110000084154,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.41s certificate=1.00s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.4969125000061467,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 newton=0.40s certificate=0.98s weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 1.4969125000061467,
+     "median": 1.5266110000084154,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=1/3 b=-1/4 digits=1000 bits=3374 B=3438 roots=1000 max_newton_steps=8 max_radius<=5.00e-1001 weights=1000 max_weight_relradius<=4.49e-1000 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 2001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "endpoint-500-d100",
+   "args": "-n 500 -a -99/100 -b 1/2 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.6391766999731772,
+       "rc": 0,
+       "pre_busy": 8.5,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.15s certificate=0.48s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.6332108000060543,
+       "rc": 0,
+       "pre_busy": 4.3,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.15s certificate=0.47s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.6571245999948587,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.17s certificate=0.48s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.6332108000060543,
+     "median": 0.6391766999731772,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.11489769999752752,
+       "rc": 0,
+       "pre_busy": 7.1,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.04s certificate=0.06s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.10349380000843666,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.04s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1031535999791231,
+       "rc": 0,
+       "pre_busy": 8.2,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.04s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.1031535999791231,
+     "median": 0.10349380000843666,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.11705369999981485,
+       "rc": 0,
+       "pre_busy": 9.5,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.05s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.12283010000828654,
+       "rc": 0,
+       "pre_busy": 2.6,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.06s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.14029130002018064,
+       "rc": 0,
+       "pre_busy": 7.0,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.07s certificate=0.06s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.11705369999981485,
+     "median": 0.12283010000828654,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.09107279998715967,
+       "rc": 0,
+       "pre_busy": 4.2,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.08725650000269525,
+       "rc": 0,
+       "pre_busy": 9.4,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.08862379999482073,
+       "rc": 0,
+       "pre_busy": 9.0,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.08725650000269525,
+     "median": 0.08862379999482073,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.07070939999539405,
+       "rc": 0,
+       "pre_busy": 4.8,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.02s certificate=0.04s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.07115659999544732,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.02s certificate=0.04s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.07381359999999404,
+       "rc": 0,
+       "pre_busy": 10.0,
+       "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 newton=0.02s certificate=0.04s weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.07070939999539405,
+     "median": 0.07115659999544732,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=500 a=-99/100 b=1/2 digits=100 bits=383 B=447 roots=500 max_newton_steps=4 max_radius<=5.00e-101 weights=500 max_weight_relradius<=4.57e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "sym-endpoint-1000-d50",
+   "args": "-n 1000 -a -999/1000 -d 50 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.7802406999981031,
+       "rc": 0,
+       "pre_busy": 7.2,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.16s certificate=0.61s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.7822091999987606,
+       "rc": 0,
+       "pre_busy": 7.7,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.16s certificate=0.61s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.7878034000168554,
+       "rc": 0,
+       "pre_busy": 5.3,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.17s certificate=0.61s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.7802406999981031,
+     "median": 0.7822091999987606,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.1498583999928087,
+       "rc": 0,
+       "pre_busy": 9.0,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.05s certificate=0.08s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.12364059998071752,
+       "rc": 0,
+       "pre_busy": 6.6,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.04s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.13511190001736395,
+       "rc": 0,
+       "pre_busy": 9.5,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.04s certificate=0.08s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.12364059998071752,
+     "median": 0.13511190001736395,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.14047220000065863,
+       "rc": 0,
+       "pre_busy": 6.3,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.05s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1375036999816075,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.05s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.13588899999740534,
+       "rc": 0,
+       "pre_busy": 6.1,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.05s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.13588899999740534,
+     "median": 0.1375036999816075,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.11743670000578277,
+       "rc": 0,
+       "pre_busy": 5.8,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.11007940000854433,
+       "rc": 0,
+       "pre_busy": 2.9,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1192727999878116,
+       "rc": 0,
+       "pre_busy": 8.9,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.07s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.11007940000854433,
+     "median": 0.11743670000578277,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.09258070000214502,
+       "rc": 0,
+       "pre_busy": 5.2,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.02s certificate=0.06s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09362420000252314,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.02s certificate=0.06s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09870319999754429,
+       "rc": 0,
+       "pre_busy": 9.2,
+       "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.09258070000214502,
+     "median": 0.09362420000252314,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=1000 a=-999/1000 digits=50 bits=219 B=283 roots=500 max_newton_steps=4 max_radius<=5.00e-51 weights=500 max_weight_relradius<=4.35e-50 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "large-alpha-500-d50",
+   "args": "-n 500 -a 50 -b 1/7 -d 50 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.5206598999793641,
+       "rc": 0,
+       "pre_busy": 7.0,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.11s certificate=0.40s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.5216358000179753,
+       "rc": 0,
+       "pre_busy": 8.8,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.11s certificate=0.41s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.5225589999754447,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.10s certificate=0.41s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.5206598999793641,
+     "median": 0.5216358000179753,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.09178699998301454,
+       "rc": 0,
+       "pre_busy": 6.8,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09517819999018684,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.04s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.0881781000061892,
+       "rc": 0,
+       "pre_busy": 3.4,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.0881781000061892,
+     "median": 0.09178699998301454,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.1319709000235889,
+       "rc": 0,
+       "pre_busy": 5.8,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.06s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.13362629999755882,
+       "rc": 0,
+       "pre_busy": 8.8,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.07s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.1031753999995999,
+       "rc": 0,
+       "pre_busy": 2.4,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.05s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.1031753999995999,
+     "median": 0.1319709000235889,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.08650760000455193,
+       "rc": 0,
+       "pre_busy": 6.7,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.02s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.07452789999661036,
+       "rc": 0,
+       "pre_busy": 6.4,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.02s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09308859999873675,
+       "rc": 0,
+       "pre_busy": 2.4,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.03s certificate=0.05s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.07452789999661036,
+     "median": 0.08650760000455193,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.060687099990900606,
+       "rc": 0,
+       "pre_busy": 7.9,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.01s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.05818890000227839,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.01s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.07127680000849068,
+       "rc": 0,
+       "pre_busy": 8.6,
+       "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 newton=0.01s certificate=0.04s weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.05818890000227839,
+     "median": 0.060687099990900606,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=500 a=50 b=1/7 digits=50 bits=217 B=281 roots=500 max_newton_steps=4 max_radius<=5.00e-51 weights=500 max_weight_relradius<=4.83e-50 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 1001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "decimal-200-d60",
+   "args": "-n 200 -a 0.7 -b -0.5 -d 60 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 0.09511860000202432,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.02s certificate=0.06s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09369609999703243,
+       "rc": 0,
+       "pre_busy": 5.0,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.02s certificate=0.06s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.09364769997773692,
+       "rc": 0,
+       "pre_busy": 9.6,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.02s certificate=0.06s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.09364769997773692,
+     "median": 0.09369609999703243,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 0.04773879999993369,
+       "rc": 0,
+       "pre_busy": 4.7,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.02s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.053307599999243394,
+       "rc": 0,
+       "pre_busy": 2.7,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.03s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.06350660001044162,
+       "rc": 0,
+       "pre_busy": 5.7,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.04s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.04773879999993369,
+     "median": 0.053307599999243394,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 0.07075739998253994,
+       "rc": 0,
+       "pre_busy": 3.1,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.04s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.08549620001576841,
+       "rc": 0,
+       "pre_busy": 6.1,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.06s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.07828329998301342,
+       "rc": 0,
+       "pre_busy": 5.1,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.05s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.07075739998253994,
+     "median": 0.07828329998301342,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 0.02424949998385273,
+       "rc": 0,
+       "pre_busy": 7.2,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.00s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.021914699987974018,
+       "rc": 0,
+       "pre_busy": 8.0,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.01s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.021405799983767793,
+       "rc": 0,
+       "pre_busy": 6.2,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.00s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.021405799983767793,
+     "median": 0.021914699987974018,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 0.023399300000164658,
+       "rc": 0,
+       "pre_busy": 3.3,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.00s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.019959199998993427,
+       "rc": 0,
+       "pre_busy": 8.1,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.00s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 0.020763899985468015,
+       "rc": 0,
+       "pre_busy": 4.6,
+       "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 newton=0.00s certificate=0.01s weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 0.019959199998993427,
+     "median": 0.020763899985468015,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=200 a=7/10 b=-1/2 digits=60 bits=248 B=312 roots=200 max_newton_steps=4 max_radius<=5.00e-61 weights=200 max_weight_relradius<=3.94e-60 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 401,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-3000-d100",
+   "args": "-n 3000 -a 1/3 -b -1/4 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 26.555538400018122,
+       "rc": 0,
+       "pre_busy": 9.3,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=6.15s certificate=20.37s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 25.849335400009295,
+       "rc": 0,
+       "pre_busy": 3.6,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=5.71s certificate=20.10s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 25.9674543000001,
+       "rc": 0,
+       "pre_busy": 5.3,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=5.93s certificate=20.01s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 25.849335400009295,
+     "median": 25.9674543000001,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 2.1652810999948997,
+       "rc": 0,
+       "pre_busy": 5.0,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.51s certificate=1.62s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.0560591999965254,
+       "rc": 0,
+       "pre_busy": 7.9,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.54s certificate=1.49s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.176642200007336,
+       "rc": 0,
+       "pre_busy": 9.2,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.52s certificate=1.62s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.0560591999965254,
+     "median": 2.1652810999948997,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 1.6737924999906681,
+       "rc": 0,
+       "pre_busy": 4.6,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.42s certificate=1.21s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 1.6217263000144158,
+       "rc": 0,
+       "pre_busy": 4.2,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.37s certificate=1.22s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.0129321000131313,
+       "rc": 0,
+       "pre_busy": 4.7,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.42s certificate=1.56s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 1.6217263000144158,
+     "median": 1.6737924999906681,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 3.215733099990757,
+       "rc": 0,
+       "pre_busy": 8.8,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=1.15s certificate=2.03s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.936613199999556,
+       "rc": 0,
+       "pre_busy": 3.5,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.91s certificate=1.98s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.806879600015236,
+       "rc": 0,
+       "pre_busy": 9.7,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.92s certificate=1.85s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.806879600015236,
+     "median": 2.936613199999556,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 2.1133243999793194,
+       "rc": 0,
+       "pre_busy": 4.8,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.66s certificate=1.42s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.247051000013016,
+       "rc": 0,
+       "pre_busy": 6.8,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.67s certificate=1.54s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 2.2299780000175815,
+       "rc": 0,
+       "pre_busy": 3.2,
+       "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 newton=0.64s certificate=1.56s weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 2.1133243999793194,
+     "median": 2.2299780000175815,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=3000 a=1/3 b=-1/4 digits=100 bits=389 B=453 roots=3000 max_newton_steps=5 max_radius<=5.00e-101 weights=3000 max_weight_relradius<=4.91e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 6001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-10000-d20",
+   "args": "-n 10000 -a 1/3 -b -1/4 -d 20 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 191.2019196000183,
+       "rc": 0,
+       "pre_busy": 9.3,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=29.58s certificate=161.57s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 173.3533921999915,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=26.80s certificate=146.52s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 173.3533921999915,
+     "median": 182.2776559000049,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 15.989288900018437,
+       "rc": 0,
+       "pre_busy": 7.3,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=2.24s certificate=13.69s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 16.011989499995252,
+       "rc": 0,
+       "pre_busy": 1.9,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=2.14s certificate=13.83s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 15.989288900018437,
+     "median": 16.000639200006844,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 11.519400700024562,
+       "rc": 0,
+       "pre_busy": 8.9,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=1.63s certificate=9.82s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 10.679094299994176,
+       "rc": 0,
+       "pre_busy": 4.1,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=1.69s certificate=8.94s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 10.679094299994176,
+     "median": 11.099247500009369,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 24.511831799987704,
+       "rc": 0,
+       "pre_busy": 10.0,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=6.14s certificate=18.32s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 25.121914199989988,
+       "rc": 0,
+       "pre_busy": 7.4,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=6.91s certificate=18.16s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 24.511831799987704,
+     "median": 24.816872999988846,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 16.80811939999694,
+       "rc": 0,
+       "pre_busy": 3.5,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=4.26s certificate=12.50s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 16.22017990000313,
+       "rc": 0,
+       "pre_busy": 1.4,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 newton=4.23s certificate=11.94s weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 16.22017990000313,
+     "median": 16.514149650000036,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=10000 a=1/3 b=-1/4 digits=20 bits=127 B=191 roots=10000 max_newton_steps=3 max_radius<=5.00e-21 weights=10000 max_weight_relradius<=4.87e-20 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 20001,
+    "identical_to_pinned_evidence": true
+   }
+  },
+  {
+   "id": "gen-10000-d100",
+   "args": "-n 10000 -a 1/3 -b -1/4 -d 100 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 273.2487082000007,
+       "rc": 0,
+       "pre_busy": 2.1,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=68.66s certificate=204.50s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 268.6863959999755,
+       "rc": 0,
+       "pre_busy": 1.3,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=64.02s certificate=204.58s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 268.6863959999755,
+     "median": 270.9675520999881,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 21.81099220001488,
+       "rc": 0,
+       "pre_busy": 4.9,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=5.21s certificate=16.51s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 22.146685599989723,
+       "rc": 0,
+       "pre_busy": 7.9,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=5.48s certificate=16.57s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 21.81099220001488,
+     "median": 21.9788389000023,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 16.78745059997891,
+       "rc": 0,
+       "pre_busy": 9.8,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=4.09s certificate=12.60s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 16.633391600014875,
+       "rc": 0,
+       "pre_busy": 2.1,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=3.86s certificate=12.67s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 16.633391600014875,
+     "median": 16.710421099996893,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 31.57997570000589,
+       "rc": 0,
+       "pre_busy": 4.5,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=10.05s certificate=21.44s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 31.251029299979564,
+       "rc": 0,
+       "pre_busy": 6.0,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=10.21s certificate=20.95s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 31.251029299979564,
+     "median": 31.415502499992726,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 24.48696910002036,
+       "rc": 0,
+       "pre_busy": 3.4,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=7.18s certificate=17.21s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      },
+      {
+       "wall": 24.523070800001733,
+       "rc": 0,
+       "pre_busy": 5.4,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 newton=7.44s certificate=16.98s weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 24.48696910002036,
+     "median": 24.505019950011047,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=10000 a=1/3 b=-1/4 digits=100 bits=393 B=457 roots=10000 max_newton_steps=5 max_radius<=5.00e-101 weights=10000 max_weight_relradius<=4.90e-100 COMPLETE_ENCLOSURE",
+    "full_outputs_identical_across_backends": true,
+    "full_lines": 20001
+   }
+  },
+  {
+   "id": "leg-10000-d1000",
+   "args": "-n 10000 -d 1000 -w",
+   "configs": {
+    "serial": {
+     "samples": [
+      {
+       "wall": 981.9731647000008,
+       "rc": 0,
+       "pre_busy": 6.7,
+       "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 newton=287.23s certificate=694.31s weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 981.9731647000008,
+     "median": 981.9731647000008,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process16": {
+     "samples": [
+      {
+       "wall": 76.04536160000134,
+       "rc": 0,
+       "pre_busy": 4.0,
+       "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 newton=22.81s certificate=52.80s weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 76.04536160000134,
+     "median": 76.04536160000134,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "process32": {
+     "samples": [
+      {
+       "wall": 58.91751729999669,
+       "rc": 0,
+       "pre_busy": 1.4,
+       "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 newton=17.28s certificate=41.19s weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 58.91751729999669,
+     "median": 58.91751729999669,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread16": {
+     "samples": [
+      {
+       "wall": 87.86615600000368,
+       "rc": 0,
+       "pre_busy": 2.1,
+       "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 newton=27.50s certificate=59.89s weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 87.86615600000368,
+     "median": 87.86615600000368,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 60.30526540000574,
+       "rc": 0,
+       "pre_busy": 6.4,
+       "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 newton=19.30s certificate=40.55s weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 60.30526540000574,
+     "median": 60.30526540000574,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=10000 a=0 digits=1000 bits=3382 B=3446 roots=5000 max_newton_steps=8 max_radius<=5.00e-1001 weights=5000 max_weight_relradius<=4.77e-1000 COMPLETE_ENCLOSURE"
+   }
+  },
+  {
+   "id": "gen-10000-d1000",
+   "args": "-n 10000 -a 1/3 -b -1/4 -d 1000 -w",
+   "configs": {
+    "process32": {
+     "samples": [
+      {
+       "wall": 139.26257389999228,
+       "rc": 0,
+       "pre_busy": 7.2,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=1000 bits=3382 B=3446 roots=10000 max_newton_steps=8 max_radius<=5.00e-1001 newton=39.89s certificate=98.43s weights=10000 max_weight_relradius<=4.89e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 139.26257389999228,
+     "median": 139.26257389999228,
+     "summary_consistent": true,
+     "all_rc0": true
+    },
+    "thread32": {
+     "samples": [
+      {
+       "wall": 142.14847690000897,
+       "rc": 0,
+       "pre_busy": 3.4,
+       "summary": "n=10000 a=1/3 b=-1/4 digits=1000 bits=3382 B=3446 roots=10000 max_newton_steps=8 max_radius<=5.00e-1001 newton=43.23s certificate=97.87s weights=10000 max_weight_relradius<=4.89e-1000 COMPLETE_ENCLOSURE",
+       "stderr": ""
+      }
+     ],
+     "min": 142.14847690000897,
+     "median": 142.14847690000897,
+     "summary_consistent": true,
+     "all_rc0": true
+    }
+   },
+   "identity": {
+    "summary_lines_identical_across_configs": true,
+    "summary": "n=10000 a=1/3 b=-1/4 digits=1000 bits=3382 B=3446 roots=10000 max_newton_steps=8 max_radius<=5.00e-1001 weights=10000 max_weight_relradius<=4.89e-1000 COMPLETE_ENCLOSURE"
+   }
+  }
+ ],
+ "elapsed_s": 3412.1643121242523
+}

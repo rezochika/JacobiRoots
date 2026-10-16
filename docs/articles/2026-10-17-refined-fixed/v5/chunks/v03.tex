@@ -1,0 +1,97 @@
+% Chunk v03: original pages 7-9, Section 4 (4.1-4.4), equations (16)-(27), Proposition 2, Lemma 3.
+\section{Endpoint repair of the weighted construction}\label{sec:4}
+
+\subsection{The defect and its parity}\label{sec:4.1}
+The thesis proposes integrated, endpoint-normalized Gegenbauer modes
+\begin{equation}\label{eq:16}
+r_i = s_i q_i^{(\lambda)}, \qquad \Phi_i(x) = \int_{-1}^{x} r_i(z)\,dz, \qquad s_i^{-2} = \int_{-1}^{1} w_\lambda (q_i^{(\lambda)})^2.
+\end{equation}
+Then $\int w_\lambda r_i r_j = \delta_{ij}$, and the left trace of $\Phi_i$ vanishes. The right trace need not vanish. The second-degree audit gives
+\begin{equation}\label{eq:17}
+q_2^{(\lambda)}(x) = \frac{2(\lambda+1)x^2-1}{2\lambda+1}, \qquad \int_{-1}^{1} q_2^{(\lambda)}(x)\,dx = \frac{2(2\lambda-1)}{3(2\lambda+1)}.
+\end{equation}
+This disproves admissibility of the full proposed family except at the Legendre parameter $\lambda = 1/2$. For odd $i$, however, $q_i^{(\lambda)}$ is odd, its integral vanishes, and $\Phi_i$ already satisfies both endpoints. These integrated odd modes are even functions; retaining only them yields an even-symmetry subspace, not the full Dirichlet trial space.
+
+\subsection{An explicit correction and its matrix structure}\label{sec:4.2}
+Let $h(x) = (x+1)/2$ and define
+\begin{equation}\label{eq:18}
+e_i = \Phi_i(1), \qquad \widetilde{\Phi}_i(x) = \Phi_i(x) - e_i h(x), \qquad W_0 = \int_{-1}^{1} w_\lambda(x)\,dx.
+\end{equation}
+
+\vspace{-4pt}% layout only: the original sets no paragraph skip between (18) and Proposition 2
+\begin{proposition}[admissible space and finite-rank correction]\label{res:2}
+For every allowed parameter in \eqref{eq:3}, the first $N$ corrected modes satisfy both endpoint conditions and span $(1-x^2)\mathcal{P}_{N-1}$. Their weighted derivative matrix is
+\begin{equation}\label{eq:19}
+\widetilde{K}_{ij} = \int w_\lambda \widetilde{\Phi}_i' \widetilde{\Phi}_j' = \delta_{ij} + \frac{W_0}{4} e_i e_j, \qquad \widetilde{K} = I + \frac{W_0}{4} e e^T.
+\end{equation}
+It is positive definite. If $H^w_{ij} = \int w_\lambda \Phi_i \Phi_j$, $b^{(w)}_i = \int w_\lambda \Phi_i h$, and $\gamma_w = \int w_\lambda h^2$, the corrected mass matrix is
+\begin{equation}\label{eq:20}
+\widetilde{H}^w = H^w - b^{(w)} e^T - e (b^{(w)})^T + \gamma_w e e^T, \qquad \operatorname{rank}(\widetilde{H}^w - H^w) \le 2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The correction cancels the right trace without changing the left trace. Each corrected mode retains degree $i+1$ and a nonzero leading coefficient, because only a linear polynomial has been subtracted. The $N$ modes are therefore independent and belong to the $N$-dimensional space $(1-x^2)\mathcal{P}_{N-1}$, proving equality of the spaces. Since $\widetilde{\Phi}_i' = r_i - e_i/2$ and $r_i$ is weighted-orthogonal to constants for $i \ge 1$, direct multiplication proves \eqref{eq:19}. The positive rank-one term proves positive definiteness. Expanding $(\Phi_i - e_i h)(\Phi_j - e_j h)$ proves \eqref{eq:20}; the update has column space contained in $\operatorname{span}\{b^{(w)}, e\}$.
+\end{proof}
+
+Only the even modal indices can have nonzero $e_i$. The corrected modes have parity $(-1)^{i+1}$. The rank-one inverse is explicit:
+\begin{equation}\label{eq:21}
+\widetilde{K}^{-1} = I - \frac{W_0/4}{1 + (W_0/4)\|e\|_2^2}\, e e^T.
+\end{equation}
+Thus the repair does not preserve the original diagonal stiffness exactly, but replaces it by a controlled finite-rank update. Weighted coordinate matrices have the corresponding update obtained by inserting $x$ in the three defining integrals. No unchanged bandwidth is assumed.
+
+For $N \ge 2$, the eigenvalues of $\widetilde{K}$ are $1$, with multiplicity at least $N-1$, and $1 + (W_0/4)\|e\|_2^2$. Thus $\kappa_2(\widetilde{K}) = 1 + (W_0/4)\|e\|_2^2$; at $N = 1$, $e_1 = 0$ and the condition number is one. Applying \eqref{eq:21} to a vector costs $O(N)$ arithmetic operations once $e$ and its squared norm are stored. The low-rank mass and coordinate updates likewise admit matrix-vector application without storing a dense update. These statements do not bound the condition number of, or exclude resonance in, the complete reaction-diffusion matrix.
+
+Boundary conditions can also be encoded by established generalized Jacobi bases \cite{r7}, whose sparsity results concern specified bilinear forms and do not transfer unchanged to another weight, or by rectangular or intrinsic operator representations \cite{r34}, \cite{r35}, \cite{r36}. Correction \eqref{eq:18} instead keeps the source's integrated trial functions and exposes the induced Galerkin matrix updates. No condition-number or runtime comparison between these formulations is made.
+
+\subsection{Continuous weighted space and endpoint traces}\label{sec:4.3}
+Write $\beta_w = \lambda - 1/2 > -1$ and $w_\lambda = (1-x^2)^{\beta_w}$. The subscript distinguishes this exponent from the independent Jacobi parameter $\beta$ in Section~\ref{sec:5}. Adopt the natural energy space
+\begin{equation}\label{eq:22}
+V_\lambda = \left\{ u \in AC_{\mathrm{loc}}(-1,1) : \|u\|_{V_\lambda}^2 = \int_{-1}^{1} w_\lambda (|u|^2 + |u'|^2)\,dx < \infty \right\}.
+\end{equation}
+Every polynomial belongs to this space.
+
+\begin{lemma}[trace range]\label{res:3}
+If $-1/2 < \lambda < 3/2$, every $u \in V_\lambda$ extends continuously to the endpoints, and both endpoint evaluations are bounded. Thus $V_\lambda^0 = \{u \in V_\lambda : u(-1) = u(1) = 0\}$ is closed. If $\lambda \ge 3/2$, the constant $1$ belongs to the $V_\lambda$-closure of $\bigcup_N (1-x^2)\mathcal{P}_{N-1}$; endpoint vanishing is not preserved by that closure.
+\end{lemma}
+
+\begin{proof}
+Weighted Cauchy-Schwarz gives
+\begin{equation}\label{eq:23}
+|u(x) - u(y)|^2 \le \left( \int_y^x w_\lambda |u'|^2 \right) \left( \int_y^x w_\lambda^{-1} \right).
+\end{equation}
+Near either endpoint the reciprocal weight is integrable exactly when $\beta_w < 1$. This yields endpoint continuity. Averaging the resulting bound over an interior interval, where the weight is bounded below, gives boundedness of the endpoint functionals.
+
+For $\beta_w = 1$, put $s = 1 - x$ and use
+\begin{equation}\label{eq:24}
+\eta_\varepsilon(s) =
+\begin{cases}
+0, & s \le \varepsilon^2,\\
+\log(s/\varepsilon^2)/\log(1/\varepsilon), & \varepsilon^2 < s < \varepsilon,\\
+1, & s \ge \varepsilon,
+\end{cases}
+\qquad \int_{\varepsilon^2}^{\varepsilon} s |\eta_\varepsilon'(s)|^2\,ds = \frac{1}{\log(1/\varepsilon)}.
+\end{equation}
+Applying the cutoffs at both endpoints produces functions converging to $1$ in $V_\lambda$. For $\beta_w > 1$, linear cutoffs already have derivative energy $O(\varepsilon^{\beta_w-1})$ and vanishing weighted $L^2$ error. Mollification inside the interval preserves convergence. To approximate a smooth compactly supported $\varphi$ by endpoint-vanishing polynomials, choose $\ell_j \to \varphi'$ uniformly, put $\widehat{\ell}_j = \ell_j - \frac{1}{2}\int_{-1}^{1} \ell_j$, and integrate $p_j(x) = \int_{-1}^{x} \widehat{\ell}_j$. Then $p_j(\pm 1) = 0$ and $p_j, p_j'$ converge uniformly to $\varphi, \varphi'$. Since the weight is integrable, this is convergence in $V_\lambda$.
+\end{proof}
+
+For $-1/2 < \lambda < 3/2$, $\lambda \ne 0$, the corrected spaces of Proposition~\ref{res:2} are subspaces of $V_\lambda^0$. The corresponding variational problem is to find $u \in V_\lambda^0$ such that
+\[
+-\int w_\lambda u' v' + \int (c_1 + c_2 x) w_\lambda u v = \int f v, \qquad v \in V_\lambda^0,
+\]
+whenever the coefficients and load make this problem well posed; conformity alone gives neither solvability nor approximation rates. For $\lambda \ge 3/2$ the polynomial matrices remain algebraically meaningful, but the energy closure no longer enforces endpoint data. The checks at $\lambda = 3/2, 5/2$ verify algebraic identities only, not a trace-Dirichlet method. Stronger topologies or operator domains that may enforce boundary data without changing the matrix entries are not analyzed here.
+
+\subsection{Weighted variational interpretation}\label{sec:4.4}
+For the source equation $(w_\lambda y')' + (c_1 + c_2 x) w_\lambda y = f$, the corrected finite system is
+\begin{equation}\label{eq:25}
+(-\widetilde{K} + c_1 \widetilde{H}^w + c_2 \widetilde{X}^w)\boldsymbol{y} = \widetilde{\boldsymbol{g}}, \qquad \widetilde{X}^w_{ij} = \int x w_\lambda \widetilde{\Phi}_i \widetilde{\Phi}_j.
+\end{equation}
+The trial and test polynomials vanish at both endpoints for every parameter allowed in \eqref{eq:3}, but \eqref{eq:25} has the stated trace-Dirichlet interpretation only for $-1/2 < \lambda < 3/2$, $\lambda \ne 0$ (Lemma~\ref{res:3}). For a separable two-dimensional weighted diffusion form, the correctly ordered negative operator becomes
+\begin{equation}\label{eq:26}
+\widetilde{\mathcal{K}} = -\bigl( \widetilde{H}^w_y \otimes \widetilde{K}_x + \widetilde{K}_y \otimes \widetilde{H}^w_x \bigr).
+\end{equation}
+This is a conforming polynomial discretization in the trace-admissible range for both coordinate weights, not a parameter-uniform approximation theorem. For any proposed stationary split $\mathcal{K} = \mathcal{B} + \mathcal{R}$, convergence from every initial vector still requires the spectral-radius condition
+\begin{equation}\label{eq:27}
+\varrho(\mathcal{B}^{-1}\mathcal{R}) < 1.
+\end{equation}
+Neither the boundary correction nor finite-dimensional positivity guarantees \eqref{eq:27} for an arbitrary split.
