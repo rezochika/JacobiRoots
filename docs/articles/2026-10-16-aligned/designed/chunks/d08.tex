@@ -1,0 +1,135 @@
+% Chunk d08: Section 9 "Experiments" (original pp. 20-23), Tables 5 and 6.
+\providecommand{\deightab}[2]{$\vcenter{\baselineskip=10.5pt\lineskiplimit=0pt\vskip2.5pt\hbox{$#1$}\hbox{$#2$}\vskip2.5pt}$}
+\providecommand{\deightgrp}[1]{\rowcolor{jrhead}\multicolumn{9}{@{}l}{\itshape #1}\\}
+
+\section{Experiments}\label{sec:9}
+
+The numerical results in this section are the recorded measurements of the pinned executable. Table~\ref{tab:5} preserves the 40 native cases and their outcome-specific error information; Table~\ref{tab:6} summarizes the separate normalization sweep.
+
+\subsection{Platform and measurement}\label{sec:9.1}
+
+The Windows executable was built in Release mode with MinGW-w64 GCC 15.2.0, optimization \texttt{\small -O3}, static GMP 6.3.0 and MPFR 4.2.2. It ran single-threaded on an Intel Core i9-11900K with 32~GiB under Windows 11 Pro. Its SHA-256 is
+\begin{quote}
+\footnotesize\texttt{8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946}.
+\end{quote}
+The reference checker used Python 3.14.0 and python-flint 0.9.0 with FLINT 3.6.0 and Arb.
+
+Each workload ran as a fresh process. Time is elapsed wall-clock time seen by the parent, including normalization, and memory is the operating system's peak working set in MiB. Runs below 20 seconds were repeated three times and the median is reported. The six longer workloads were run four times; their reported values are minima, marked \dag, with the observed ranges stated below. This mixed summary convention is preserved from the recorded experiment, not interpreted as a uniform estimator of typical runtime. Native runs were not load-gated; comparison timings use the load-gated protocols of Section~\ref{sec:10.2}.
+
+\subsection{Native results and checks}\label{sec:9.2}
+
+The 40 cases comprise 16 complete rules with weights, 16 selected node--weight pairs, two corresponding root-only inputs, five fixed-scale unsuccessful-status cases, and one natural failure without forced precision. They cover Legendre, Chebyshev, equal nonclassical and unequal rational parameters; decimal input; parameters near $-1$; a large positive parameter; tiny endpoint weights; exact rational examples; and both signs of an exact decimal node tie. The Windows matrix was recorded in two checked runs of the same executable, 36 cases and then four cases added later; the Linux reproduction in Section~\ref{sec:9.4} ran all 40 together.
+
+All 40 runs produced the expected outcomes. The 34 intended successful runs gave CE 17 times, IS 16 times and IB once, all with exit code 0. The six other cases ended with the expected unsuccessful status and exit code 1. The independent reference checker examined 20,383 printed nodes and 19,368 printed unnormalized weights. Its totals were 20,369 index proofs, 39,726 rounding decisions (15 of them on weights of the DNC run, which carry no rounding claim; five of these were not correctly rounded), 39,751 radius containments, 87 moment inclusions, and 526 additional Arb Gauss--Legendre comparisons. No checked claim failed or remained undetermined. Four weak-status runs account for 14 node lines whose guarantee is only inclusion of some zero, not an indexed root. The largest checker-to-printed-error-bound ratios were 0.9999996 for nodes and 0.9999997 for weights.
+
+The largest degree, $n=10^7$, was a selected pair at $d=20$. The $10^4$-digit request used $n=50$; it is not a $10^7$-degree, $10^4$-digit result. Complete rules reached $n=10^4$ at $d=20$, and $d=1000$ at $n=1000$. Of the 34 runs printing weights, which include the DNC and WNC runs but not the two root-only inputs, 25 exercised the general log-gamma normalization path, accounting for 16,837 of the 19,368 checked weights.
+
+\begingroup\footnotesize
+\captionsetup{font=small}%
+\setlength{\LTcapwidth}{\textwidth}%
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.3}%
+\rowcolors{2}{jrrow}{white}%
+\begin{longtable}{@{}r l r l l r r r r@{}}
+\caption{Native runs of the pinned executable. Parameters are stacked as $\alpha$, $\beta$. $r_x$ is the maximum printed node radius, $R_w$ the relative-weight-error bound; -- marks runs without printed weights, for which the NC, SF and BSF runs print an infinite bound. Time is whole-process seconds; \dag\ denotes the minimum of four long runs, otherwise the median of three. Memory is the peak working set. All 40 outcomes and their status-dependent claims were independently checked.}\label{tab:5}\\
+\toprule
+\rowcolor{jrhead}$n$ & $\alpha,\beta$ & $d$ & mode & status & $r_x$ & $R_w$ & s & MiB\\
+\midrule
+\endfirsthead
+\caption[]{Native runs (continued).}\\
+\toprule
+\rowcolor{jrhead}$n$ & $\alpha,\beta$ & $d$ & mode & status & $r_x$ & $R_w$ & s & MiB\\
+\midrule
+\endhead
+\bottomrule
+\multicolumn{9}{r}{Continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\deightgrp{Complete rules}
+1000 & \deightab{0}{0} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.69\cdot10^{-100}$ & 1.47 & 5.9\\
+1000 & \deightab{-1/2}{-1/2} & 100 & all & CE & $5.00\cdot10^{-101}$ & $5.69\cdot10^{-102}$ & 1.24 & 5.8\\
+1001 & \deightab{3/2}{3/2} & 60 & all & CE & $5.00\cdot10^{-61}$ & $4.32\cdot10^{-60}$ & 1.16 & 5.6\\
+1000 & \deightab{3}{1} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.16\cdot10^{-100}$ & 3.51 & 6.5\\
+1000 & \deightab{1/3}{-1/4} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.69\cdot10^{-100}$ & 3.55 & 6.5\\
+100 & \deightab{1/3}{-1/4} & 1000 & all & CE & $4.99\cdot10^{-1001}$ & $4.10\cdot10^{-1000}$ & 0.323 & 6.6\\
+1000 & \deightab{1/3}{-1/4} & 1000 & all & CE & $5.00\cdot10^{-1001}$ & $4.49\cdot10^{-1000}$ & $28.5^{\dagger}$ & 12.6\\
+500 & \deightab{-99/100}{1/2} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.57\cdot10^{-100}$ & 0.855 & 5.9\\
+1000 & \deightab{-999/1000}{-999/1000} & 50 & all & CE & $5.00\cdot10^{-51}$ & $4.35\cdot10^{-50}$ & 1.06 & 5.7\\
+500 & \deightab{50}{1/7} & 50 & all & CE & $5.00\cdot10^{-51}$ & $4.83\cdot10^{-50}$ & 0.714 & 5.8\\
+200 & \deightab{0.7}{-0.5} & 60 & all & CE & $5.00\cdot10^{-61}$ & $3.94\cdot10^{-60}$ & 0.132 & 5.4\\
+3000 & \deightab{1/3}{-1/4} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.91\cdot10^{-100}$ & $33.0^{\dagger}$ & 9.3\\
+$10^4$ & \deightab{1/3}{-1/4} & 20 & all & CE & $5.00\cdot10^{-21}$ & $4.87\cdot10^{-20}$ & $229^{\dagger}$ & 13.9\\
+2 & \deightab{7/10}{-1/2} & 1 & all & CE & $5.01\cdot10^{-2}$ & $1.98\cdot10^{-1}$ & 0.0157 & 5.2\\
+2 & \deightab{-1/2}{7/10} & 1 & all & CE & $5.01\cdot10^{-2}$ & $1.98\cdot10^{-1}$ & 0.0137 & 5.2\\
+2 & \deightab{0}{6} & 10 & all & CE & $3.34\cdot10^{-11}$ & $3.01\cdot10^{-10}$ & 0.0122 & 5.2\\
+\deightgrp{Selected node and weight}
+$10^6$ & \deightab{0}{0} & 50 & $k=250\,000$ & IB & $6.75\cdot10^{-52}$ & $8.71\cdot10^{-51}$ & 3.21 & 104.4\\
+$10^5$ & \deightab{1/3}{-1/4} & 50 & $k=0$ & IS & $6.94\cdot10^{-53}$ & $4.87\cdot10^{-52}$ & 0.648 & 23.4\\
+$10^5$ & \deightab{1/3}{-1/4} & 50 & $k=50\,000$ & IS & $3.40\cdot10^{-51}$ & $5.18\cdot10^{-51}$ & 0.621 & 23.4\\
+$10^5$ & \deightab{1/3}{-1/4} & 50 & $k=99\,999$ & IS & $2.67\cdot10^{-51}$ & $1.31\cdot10^{-50}$ & 0.543 & 23.4\\
+$10^6$ & \deightab{1/3}{-1/4} & 30 & $k=500\,000$ & IS & $5.99\cdot10^{-32}$ & $2.23\cdot10^{-31}$ & 5.13 & 158.2\\
+$10^6$ & \deightab{1/3}{-1/4} & 100 & $k=0$ & IS & $1.10\cdot10^{-102}$ & $1.22\cdot10^{-100}$ & 6.06 & 219.3\\
+$10^7$ & \deightab{1/3}{-1/4} & 20 & $k=5\,000\,000$ & IS & $1.96\cdot10^{-21}$ & $4.71\cdot10^{-21}$ & $54.3^{\dagger}$ & 1536.2\\
+$10^5$ & \deightab{-99/100}{1/2} & 50 & $k=0$ & IS & $1.41\cdot10^{-51}$ & $9.16\cdot10^{-51}$ & 0.523 & 23.4\\
+$10^4$ & \deightab{50}{1/7} & 30 & $k=0$ & IS & $4.23\cdot10^{-31}$ & $6.65\cdot10^{-31}$ & 0.117 & 7.5\\
+$10^5$ & \deightab{3}{1} & 100 & $k=12\,345$ & IS & $6.10\cdot10^{-102}$ & $4.15\cdot10^{-101}$ & 0.601 & 26.4\\
+1000 & \deightab{1/3}{-1/4} & 1000 & $k=10$ & IS & $2.77\cdot10^{-1001}$ & $5.96\cdot10^{-1001}$ & 0.0764 & 6.7\\
+100 & \deightab{1/3}{-1/4} & 5000 & $k=0$ & IS & $3.68\cdot10^{-5001}$ & $5.36\cdot10^{-5001}$ & 3.27 & 17.2\\
+50 & \deightab{1/3}{-1/4} & 10000 & $k=0$ & IS & $9.56\cdot10^{-10002}$ & $1.83\cdot10^{-10001}$ & $43.6^{\dagger}$ & 48.4\\
+2 & \deightab{7/10}{-1/2} & 1 & $k=0$ & IS & $5.01\cdot10^{-2}$ & $4.05\cdot10^{-2}$ & 0.0145 & 5.2\\
+2 & \deightab{-1/2}{7/10} & 1 & $k=1$ & IS & $5.01\cdot10^{-2}$ & $4.05\cdot10^{-2}$ & 0.0125 & 5.2\\
+$2\cdot10^5$ & \deightab{1000}{0} & 20 & $k=0$ & IS & $7.13\cdot10^{-23}$ & $1.71\cdot10^{-20}$ & $49.3^{\dagger}$ & 462.7\\
+\deightgrp{Inputs without weights}
+1000 & \deightab{1/3}{-1/4} & 100 & all & CE & $5.00\cdot10^{-101}$ & -- & 3.08 & 5.8\\
+$10^6$ & \deightab{1/3}{-1/4} & 30 & $k=500\,000$ & IS & $5.99\cdot10^{-32}$ & -- & 5.09 & 158.1\\
+\deightgrp{Failure outcomes}
+20 & \deightab{1/3}{-1/4} & 20 & all & DNC & $2.03\cdot10^{-20}$ & $7.60\cdot10^{-18}$ & 0.0162 & 5.2\\
+50 & \deightab{0}{0} & 30 & all & WNC & $4.97\cdot10^{-31}$ & $4.88\cdot10^{-30}$ & 0.0153 & 5.2\\
+13 & \deightab{-1/2}{-1/2} & 5 & all & NC & $3.01\cdot10^{-1}$ & -- & 0.0146 & 5.2\\
+6 & \deightab{1/3}{-1/4} & 5 & $k=2$ & SF & $6.43\cdot10^{-1}$ & -- & 0.0139 & 5.2\\
+4 & \deightab{0}{0} & 5 & $k=0$ & BSF & $8.34\cdot10^{-1}$ & -- & 0.0134 & 5.2\\
+5 & \deightab{10^{400}}{10^{400}{+}1} & 20 & all & NC & $2.47\cdot10^{-186}$ & -- & 0.0154 & 5.3\\
+\end{longtable}
+\endgroup
+
+At $(\alpha,\beta)=(1/3,-1/4)$ and $d=100$, complete-rule elapsed time increased from 3.55 seconds at $n=1000$ to 33.0 seconds at $n=3000$, consistent with quadratic work over this range. The $n=10^4,d=20$ rule took 229 seconds. Complete-rule memory remained below 14~MiB. Selected pairs at $n=10^5$ took 0.52--0.65 seconds; at $n=10^6$, 3.2--6.1 seconds; and the $n=10^7$ case took 54.3 seconds. Their coefficient/start-array storage rose to about 1.5~GiB in the largest case.
+
+Adding weights increased the $n=1000,d=100$ complete-rule time from 3.08 to 3.55 seconds. In the selected $n=10^6$ comparison, the difference between 5.09 and 5.13 seconds was within run-to-run variation. These paired observations are measurements, not parameter-uniform overhead estimates.
+
+\begin{table}[hb]\small
+\caption{Normalization sweep. ``Verified'' counts parameter pairs whose in-range runs certified and passed checking; refusals are predicted exponent-range refusals, not failed checks. ``Moments'' counts complete-rule runs whose moment inclusions through degree 4 were verified.}\label{tab:6}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.15}%
+\setlength{\tabcolsep}{4pt}%
+\rowcolors{2}{jrrow}{white}%
+\begin{tabular}{l r r r r r r}
+\toprule
+\rowcolor{jrhead}Branch & Pairs & Verified & Runs & Refused & Weights & Moments\\
+\midrule
+$G$: integer pairs & 16 & 16 & 70 & 0 & 318 & 64\\
+$G\pi$: half-integer pairs & 12 & 12 & 52 & 0 & 228 & 48\\
+$G\sqrt{2}$: mixed pairs & 8 & 8 & 36 & 0 & 180 & 32\\
+Log-gamma: other rationals & 55 & 54 & 235 & 4 & 1107 & 213\\
+Log-gamma: above $2^{16}$ & 14 & 11 & 58 & 16 & 184 & 36\\
+\midrule
+Total & 105 & 101 & 451 & 20 & 2017 & 393\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two workloads illustrate distinct costs. For $\alpha=1000,\beta=0,n=200000,k=0,d=20$, the weight is approximately $2.5993950460202056302\cdot10^{-4896}$. The residual/gap weight enclosure drove the working precision to 8,753 bits and used 49.3 seconds and 463~MiB. At $n=50,d=10^4$, by contrast, the internal timers accounted for only 0.07 seconds of 43.6 seconds; the high-precision normalization outside those timers dominated. At $n=100,d=5000$, the corresponding figures were 0.03 and 3.27 seconds.
+
+The six long-run ranges, in table order, were 28.5--29.1, 33.0--38.9, 229--258, 54.3--71.5, 43.6--50.5, and 49.3--64.5 seconds. Repeats printed identical numerical output apart from timers. The causes of the larger timing spreads were not isolated. A load-gated rerun of six of these selected pairs for Table~\ref{tab:8} gave medians from 2\% above to 17\% below their Table~\ref{tab:5} values (Section~\ref{sec:10.3}). For the two rerun pairs among the long runs, all rerun times, 47.7--47.8 and 37.8--37.9 seconds, lay below the native minima, which suggests that machine load contributed to the native spreads.
+
+\subsection{Failure outcomes and normalization sweep}\label{sec:9.3}
+
+The five forced-scale failures used $B=70,115,1,2,1$ bits and returned DNC, WNC, NC, SF and BSF respectively. In the Legendre WNC case, all 25 printed weights had valid enclosures but four failed to decide the requested 30th digit. The natural near-zero cluster failed completeness for the reason in Remark~\ref{thm:5.2}. The checker validated the weaker claims actually associated with each status.
+
+Normalization is one common factor per parameter pair. The sweep therefore varies parameters rather than relying only on increasing $n$: 36 pairs use closed forms and 69 exercise log-gamma. It includes large denominators, values close to integers and half-integers, both sides of the $2^{16}$ closed-form threshold, $s+1=0$ and $s+1<0$, parameters close to $-1$, arguments around the gamma minimum, noncanonical input strings and values around the exponent cap. All runs use $n\in\{3,8\}$ and $d\in\{30,100\}$, which suffices to test this common factor; selected-node runs cover both weight paths.
+
+Of 105 distinct pairs, 101 yielded certified checked results. The 451 runs comprised 431 accepted runs, with 2,017 printed weights checked and 1,965 moment inclusions through degree 4 in 393 complete-rule runs, and 20 correctly refused runs from four out-of-range pairs. No failure was recorded. This checks the chain from exact parameters through normalization to printed unnormalized weights across the implemented branches, rather than merely canceling the common factor.
+
+\subsection{Linux reproduction}\label{sec:9.4}
+
+GitHub Actions run 37643705397 on tag \texttt{\small v1.0.0} repeated the correctness campaign on Ubuntu 24.04 with GCC 13.3.0, GMP 6.3.0, MPFR 4.2.1, Python 3.12.15 and python-flint 0.9.0. The recorded outcome includes the regression suite, exact verifier, verification-tool tests, all 40 native cases with full checks, and the sweep. The counts matched Windows; three tooling tests were skipped because they run the pinned executable from a default Windows path that the runner did not have. Apart from timers and line endings, the recorded standard output and standard error of the 40 native runs were identical. These shared-runner timings are not used for performance claims. The Linux records are retained in the evidence release \texttt{\small v1.0.2}.

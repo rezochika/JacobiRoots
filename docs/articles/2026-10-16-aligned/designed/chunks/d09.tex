@@ -1,0 +1,147 @@
+% Chunk d09: original pages 24-27 (Section 10 with Tables 7 and 8, Section 11, Section 12).
+\providecommand{\dnineshade}{\rowcolor{jrrow}}
+\providecommand{\dninepanel}[1]{\rowcolor{jrhead}\multicolumn{8}{l}{\itshape #1\rule[-7.5pt]{0pt}{0pt}}\\}
+
+\section{Comparison with existing software}\label{sec:10}
+
+The comparisons distinguish output guarantees from measured cost. Their purpose is to identify useful regimes for the described implementation, not to rank all available algorithms or establish a universal crossover.
+
+\subsection{Capabilities and prior work}\label{sec:10.1}
+
+Table~\ref{tab:7} separates accuracy established by analysis and tests from rigorous enclosures, and distinguishes a node interval from a proved index or a rounded decimal string. The fast floating-point methods have method-specific parameter ranges \cite{r3,r12,r13,r14,r18}. The validated eigenpair framework of Cadiot et al.\ \cite{r5} is formulated for Jacobi parameters greater than $-1$, although its displayed computations and companion code use more specialized cases. Its general theoretical domain must not be confused with the demonstrated examples or a dedicated selected-node decimal interface.
+
+\begin{table}[htbp]
+\caption{Scope and output guarantees of the principal alternatives. A certified enclosure, an identified zero and a correctly rounded decimal are distinct outputs.}\label{tab:7}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.0}%
+\setlength{\tabcolsep}{3pt}%
+\small
+\rowcolors{2}{jrrow}{white}%
+\hspace*{-\tabcolsep}\begin{tabular}{>{\raggedright\arraybackslash}p{4.27cm} >{\raggedright\arraybackslash}p{5.15cm} >{\raggedright\arraybackslash}p{5.98cm}}
+\toprule
+\rowcolor{jrhead}Method & Enclosures and parameter scope & Selected pair and decimal interface\\
+\midrule
+Fast floating-point methods & Method-specific real-parameter domains; accuracy from analysis and tests & Some asymptotic methods obtain one pair without all others; no per-output rigorous decimal enclosure.\\
+Arb Gauss--Legendre & Certified node and weight balls for Legendre parameters; indexed construction & One pair supported; user precision/rounding loop for a decimal string.\\
+Generic exact-polynomial/verified eigenvalue routes & Rational Jacobi data can be constructed exactly; root enclosures, with additional code for weights & All-root routes compute the whole set; exact ties require exact arithmetic or another equality test.\\
+Arb selected-node route S & User-written counts and derivative-weight enclosures for rational parameters & One pair without all nodes; explicit rounding and bounded exact tie tests in user code.\\
+Cadiot et al.\ \cite{r5} & Validated eigenpairs and quadrature weights; general theoretical Jacobi domain, specialized examples & All-eigenpair construction; not the dedicated selected-node decimal contract studied here.\\
+\JR & Exact rational $\alpha,\beta>-1$; a posteriori node and weight enclosures & Complete rule or one pair; explicit index, rounding, radii and unsuccessful-status contract.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The individual ingredients of \JR\ are established methods. Its practical contribution is the combination of exact rational input, candidate generation, explicit acceptance conditions, selected weights, decimal-tie handling and status-aware verification within one executable. A generic user-written route can provide related certified outputs; the comparison includes such routes rather than treating their capabilities as unavailable.
+
+\subsection{Measured routes and timing boundaries}\label{sec:10.2}
+
+Route L calls Arb's Gauss--Legendre routine \cite{r20} through python-flint, starting at $\lceil d\log_2 10\rceil+30$ bits and increasing precision when the returned balls do not decide the requested rounding. Route G constructs the exact integer Jacobi polynomial, isolates all real roots with FLINT, and evaluates \eqref{eq:16} in ball arithmetic, raising precision until the nodes are disjoint and all node and weight roundings are decided. Route S, written by the authors in Python on python-flint with the machinery of the reference checker (Section~\ref{sec:8.2}), computes one selected node and its weight from scratch: Sturm counts in ball arithmetic bracket the zero, Newton steps with precision doubling refine it, Sturm counts at exact dyadic points prove its index, and \eqref{eq:16} with Arb's \texttt{\small lgamma} gives the weight; precision is raised when a rounding is undecided. All three routes produce the same numerical deliverable as \JR. In the completed L/G comparison records, the rounded strings agreed for 5,013 nodes and 5,013 weights, with every timed run checked against the corresponding untimed result. In the route-S records, the eight selected nodes and weights agreed in the same way.
+
+The two timing boundaries are deliberately reported separately. The first compares a \emph{baseline-adjusted process time} for \JR\ with \emph{in-process delivery time} for the alternative. The former subtracts the median of \texttt{\small -n 2 -d 1 -w -q} measured in the same session, 12.6 milliseconds for routes L and G and 11.9 milliseconds for route S, from the full-process median. This baseline includes start-up, parsing and a small numerical computation; subtraction estimates rather than directly measures removal of process overhead. The alternative's in-process time includes its library calls over all precision attempts and its exact rounding decisions---for route S also the interpreted Python code that issues those calls---but excludes Python start-up and imports, route G's loading and self-check of its FLINT interface, and process teardown; for routes L and G their whole-process time exceeded it by 83--104 milliseconds per case. Thus these columns are not identical computational kernels.
+
+The second boundary compares whole fresh processes on both sides. Python start-up and import alone took 67.7 milliseconds in the L/G session and 69.6 milliseconds in the route-S session. Where \JR's whole time is below twice its session's trivial-run baseline, no baseline-adjusted ranking is made. Samples alternate between programs: five fresh processes per side, or three when a run takes at least ten seconds, reporting medians. Routes L and G start each run after system-wide load falls below 15\%; their recorded load during the runs was 0.0--81.2\%. The route-S session ran with no other benchmark active and gated each run at 10\%; its recorded load was 6.2--25.0\%. Both ranges include the measured process. Neither threshold controls load during execution. All statements are restricted to the displayed parameter pairs, precisions and implementations.
+
+\begin{table}[!htbp]
+\caption{Completed comparisons from the source measurements. L: Arb Gauss--Legendre; G: author-written FLINT isolation plus Arb weights; S: author-written selected-node route on Arb, measured in a separate session with a stricter load gate (Section~\ref{sec:10.2}). Parameters for G and S are indicated by panel. All times are seconds. $J_b$: baseline-adjusted \JR\ process time, using the trivial-run baseline of its session; $A_i$: alternative in-process delivery time; $J_p,A_p$: whole-process times. These boundaries are not identical kernels. ``s.d.'' denotes a start-up-dominated case without a baseline-adjusted ranking.}\label{tab:8}
+\centering
+\small
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{l r r l r r r r}
+\toprule
+\rowcolor{jrhead}Route & $n$ & $d$ & node(s) & $J_b$ & $A_i$ & $J_p$ & $A_p$\\
+\midrule
+\dninepanel{Legendre parameters}
+\dnineshade L & 100 & 100 & all & 0.0139 & 0.00444 & 0.0265 & 0.0878\\
+L & 1000 & 16 & all & 0.756 & 0.0334 & 0.769 & 0.119\\
+\dnineshade L & 1000 & 100 & all & 1.41 & 0.0910 & 1.42 & 0.177\\
+L & 1000 & 1000 & all & 11.8 & 0.784 & 11.8 & 0.871\\
+\dnineshade L & 3000 & 100 & all & 13.2 & 0.281 & 13.2 & 0.370\\
+L & $10^4$ & 100 & $k=2500$ & 0.0319 & 0.000774 & 0.0445 & 0.0848\\
+\dnineshade L & $10^6$ & 50 & $k=0$ & 2.67 & 0.0152 & 2.68 & 0.0992\\
+L & $10^6$ & 50 & $k=250\,000$ & 2.65 & 0.000670 & 2.66 & 0.0860\\
+\dninepanel{General parameters $(\alpha,\beta)=(1/2,-1/3)$}
+\dnineshade G & 10 & 50 & all & s.d. & 0.00127 & 0.0145 & 0.0981\\
+G & 20 & 50 & all & s.d. & 0.00258 & 0.0152 & 0.100\\
+\dnineshade G & 50 & 50 & all & s.d. & 0.0112 & 0.0205 & 0.107\\
+G & 100 & 50 & all & 0.0292 & 0.0656 & 0.0418 & 0.161\\
+\dnineshade G & 200 & 50 & all & 0.111 & 0.424 & 0.123 & 0.520\\
+G & 400 & 50 & all & 0.438 & 4.39 & 0.450 & 4.49\\
+\dnineshade G & 100 & 16 & all & 0.0216 & 0.0509 & 0.0342 & 0.143\\
+G & 100 & 200 & all & 0.0546 & 0.0688 & 0.0672 & 0.164\\
+\dninepanel{General parameters $(\alpha,\beta)=(1/3,-1/4)$}
+\dnineshade G & 10 & 50 & all & s.d. & 0.00130 & 0.0141 & 0.0950\\
+G & 20 & 50 & all & s.d. & 0.00264 & 0.0155 & 0.101\\
+\dnineshade G & 50 & 50 & all & s.d. & 0.0108 & 0.0208 & 0.104\\
+G & 100 & 50 & all & 0.0278 & 0.0649 & 0.0404 & 0.158\\
+\dnineshade G & 200 & 50 & all & 0.107 & 0.440 & 0.120 & 0.533\\
+G & 400 & 50 & all & 0.431 & 4.72 & 0.444 & 4.82\\
+\dnineshade G & 100 & 16 & all & 0.0226 & 0.0531 & 0.0352 & 0.150\\
+G & 100 & 200 & all & 0.0561 & 0.0723 & 0.0687 & 0.170\\
+\dninepanel{Route S: selected node and weight, $(\alpha,\beta)=(1/3,-1/4)$}
+\dnineshade S & $10^4$ & 50 & $k=5000$ & 0.0575 & 0.125 & 0.0694 & 0.230\\
+S & $10^5$ & 50 & $k=0$ & 0.527 & 1.28 & 0.539 & 1.39\\
+\dnineshade S & $10^5$ & 50 & $k=50\,000$ & 0.556 & 1.24 & 0.568 & 1.35\\
+S & $10^6$ & 30 & $k=500\,000$ & 5.21 & 13.5 & 5.22 & 13.7\\
+\dnineshade S & $10^6$ & 100 & $k=0$ & 6.18 & 15.3 & 6.20 & 15.6\\
+S & $10^7$ & 20 & $k=5\,000\,000$ & 47.8 & 178 & 47.8 & 179\\
+\dnineshade S & 100 & 1000 & $k=0$ & 0.0351 & 0.00660 & 0.0470 & 0.110\\
+S & 50 & 10000 & $k=0$ & 37.8 & 0.235 & 37.8 & 0.343\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results and interpretation}\label{sec:10.3}
+
+For Legendre parameters, Arb's dedicated routine has lower in-process delivery time than the baseline-adjusted \JR\ time in every displayed case. The difference is particularly large for a selected interior node at $n=10^6$, where Arb avoids an $n$-step recurrence. Whole-process comparisons can reverse the ranking for very short workloads because of Python start-up. They do not establish a reversal in algorithmic efficiency.
+
+Against route G, at the two general pairs $(1/2,-1/3)$ and $(1/3,-1/4)$, the baseline-adjusted comparisons favor \JR's complete rules for $100\le n\le 400$. At $d=50$ the reported ratios are about 2.2--2.3 at $n=100$, 3.8--4.1 at $n=200$, and 10--11 at $n=400$. The small advantage at $n=100, d=200$ is sensitive to baseline subtraction; the raw times are retained in Table~\ref{tab:8}. For complete rules with $n\le 50$ the adjusted estimate is start-up dominated. These observations concern route G as implemented with the stated FLINT version, not every possible certified Jacobi routine.
+
+Route S demonstrates that selected certified pairs can be assembled from generic Arb components without all other nodes. Its rows in Table~\ref{tab:8} come from a session with no other benchmark running and a 10\% load gate before each run (Section~\ref{sec:10.2}). An earlier session that overlapped another benchmark is not used; it gave the same ranking in all eight cases under both boundaries. For $10^4\le n\le 10^7$ and $20\le d\le 100$, \JR\ delivered the pair 2.2--3.7 times faster under the baseline-adjusted boundary and 2.4--3.7 times faster as whole processes. In these cases route S's compute time per recurrence step of one pass was 0.95--1.26 microseconds, and one counting step took 0.60--0.88 microseconds at precisions from 141 to 1184 bits. This weak dependence on precision indicates that per-call interpreter overhead rather than arithmetic dominates, so the ranking compares the two implementations rather than the two algorithms. Route S made 12 or 13 recurrence passes (Sturm counts, Newton steps and the weight product) in these cases, 16 at $d=1000$ and 19 at $d=10^4$.
+
+At high precision and low degree the baseline-adjusted ranking reverses. For $n=100$, $d=1000$, route S was 5.3 times faster under that boundary, although interpreter start-up and imports made \JR\ 2.3 times faster as a whole process. For $n=50$, $d=10^4$, route S was faster under both boundaries, by 161 and 110 times (0.235 and 0.343 seconds against 37.8 seconds). In both runs \JR's Newton and certificate timers, which start after normalization (Section~\ref{sec:7.1}), recorded almost none of its time: 0.00 seconds each at $d=1000$, and 0.02 and 0.03 seconds at $d=10^4$. As in Section~\ref{sec:9.2}, the remaining time apart from start-up is spent mainly in the MPFR log-gamma enclosure of $\mu_0$ (Section~\ref{sec:6.1}); route S evaluates \eqref{eq:16} with Arb's \texttt{\small lgamma}. Six of these parameter sets also appear in Table~\ref{tab:5}, whose native runs, without \texttt{\small -q}, were not load-gated. Their Table~\ref{tab:5} times, two of them minima of four runs, are 2\% lower to 20\% higher than the $J_p$ values here.
+
+Exact ties require additional care. The L, G and S timing cases contain no decimal tie. In a separate harness test, route G eventually obtained the exact ball $[1/4,1/4]$ and decided the one-place result 0.3. A positive-width interval straddling a rounding boundary cannot by itself decide equality. \JR's node fallback handles such equality within its integer-size limit; neither its weight path nor the described route S has an exact weight-tie resolver.
+
+MPSolve \cite{r1} and the fast Jacobi implementations cited above were not timed on this machine. Their different accuracy targets and published measurements on other hardware are not used for quantitative speed ratios. For workloads needing only ordinary floating-point accuracy, they remain relevant alternatives; the present software is intended to make the stronger acceptance claims explicit.
+
+\section{Limitations and conclusions}\label{sec:11}
+
+\JR\ provides a specified acceptance procedure for rational-parameter Gauss--Jacobi nodes and weights. The node certificate is independent of the accuracy assumptions of its candidate generator. Index and rounding are proved separately, and weights are enclosed either from the complete certified rule or from a residual vector and an exclusion gap. The native tests and normalization sweep exercise this complete chain, including the guarantees retained by unsuccessful runs.
+
+The implementation remains single-threaded, and complete rules require quadratic work. Selected-node storage grows linearly with degree through the coefficient cache; a tiny selected weight can substantially increase the precision of every stored coefficient. General log-gamma normalization can dominate at very high precision. Only rational parameters are accepted, exponent and integer-size caps limit requests (with $\beta=0$, weights are refused from about $\alpha=1.7\cdot10^7$, while nodes alone are not), and bounded retries do not guarantee successful certification for every admissible input. Requests with closely clustered zeros (Remark~\ref{thm:5.2}) can fail at a small $d$ yet succeed at a larger one, and a parameter within $10^{-300}$ of $-1$ can leave a node's 200th decimal undecided. Absolute decimal places for nodes do not ensure the same number of significant digits near zero, and a node within $\frac12\cdot10^{-d}$ of $\pm1$ prints as $\pm1$. Weights have no exact-tie resolver, and no proof witness or library interface is exported.
+
+The completed comparisons indicate useful regimes, not a universal superiority claim. Once process start-up is excluded, Arb's specialized routine is faster in every measured Legendre workload; as whole processes, \JR\ is faster only in the two shortest ones. The tested general complete rules show a practical advantage over the particular exact-polynomial route at moderate degrees, and selected pairs demonstrate operation at much larger degrees without constructing an entire rule. Against the author-written selected-node route on Arb, \JR\ was 2.2--3.7 times faster under the baseline-adjusted boundary (2.4--3.7 times as whole processes) for $10^4\le n\le 10^7$ and $20\le d\le 100$. This margin compares the two implementations, including that route's interpreter overhead, rather than the two algorithms. At $n=100$, $d=1000$ and $n=50$, $d=10^4$, the author-written route had the lower baseline-adjusted time, by 5.3 and 161 times; as whole processes it was faster only at $d=10^4$, by 110 times. \JR's time there is spent mainly in its log-gamma normalization. Timings from one Windows machine cannot determine performance on every platform.
+
+Natural extensions are parallel complete-rule evaluation, less expensive rigorous normalization at very high precision (which accounts for nearly all of \JR's 37.8 seconds in the $d=10^4$ selected pair of Table~\ref{tab:8}), reduced selected-node memory, and a structured library/output interface. None is required for the present mathematical contract: the contribution is an explicit, independently tested tool whose accepted outputs and failure modes have stated meanings.
+
+\section{Software and data identification}\label{sec:12}
+
+The implementation is identified by source commit \texttt{\small 5fb6e43} (full identifier in reference \cite{r7}) in the \JR\ repository \cite{r7}. The native evidence records and reproduction scripts are identified by tag \texttt{\small v1.0.2}, commit \texttt{\small 16e13b01d27676444d7e459a5ba61d215b9013ae}. The numerical C++ source is unchanged between those identifiers. The native, sweep and Linux run records are unchanged from \texttt{\small v1.0.1}; \texttt{\small v1.0.2} adds the route-S comparison session of Table~\ref{tab:8}, the Windows log of the 139 verification-tool tests (Section~\ref{sec:8.3}), and the revised table formatter that computes Table~\ref{tab:8}'s baseline-adjusted and in-process columns. The repository location is {\urlstyle{same}\url{https://github.com/rezochika/JacobiRoots}}; access to the recorded snapshot is required to replay the native experiments.
+
+The \texttt{\small reproducibility/} directory contains the reference checker, native runner, normalization sweep, comparison harness, table formatter and their tests. Saved reports identify the executable by SHA-256 and retain its output and logs. Linux run 37643705397 tests the source and tooling at \texttt{\small v1.0.0}; the later evidence tag retains those results. This identifies the tested snapshot rather than implying that every later script or release has undergone the same run.
+
+From a checkout of the recorded evidence tag, the native commands are
+\begin{codeblock}
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+python -m tests.verify_adversarial --exe build/JacobiRoots
+python -m reproducibility.native_results \
+  --exe build/JacobiRoots --full-limit 20000 \
+  --strict --outdir my-native
+python -m reproducibility.normalization_sweep \
+  --exe build/JacobiRoots --outdir my-sweep
+\end{codeblock}
+Table~\ref{tab:8}'s values are computed from the saved comparison reports by
+\begin{codeblock}
+python -m reproducibility.paper_tables compare table8.tex \
+  reproducibility/results/2026-10-07-windows-compare/compare-arb.json \
+  reproducibility/results/2026-10-07-windows-compare-single-quiet/compare-arb.json
+\end{codeblock}
+
+The recorded Windows and Linux environments and the repository's reproduction guide define the versioned dependencies. Comparison runs should use an otherwise idle system and preserve each timing boundary. The manuscript-source package includes the complete article sources and machine-readable transcriptions of its reported tables; these transcriptions are not substitutes for the repository's raw executable records.
+
+\subsection*{Use of AI-assisted tools}
+
+Claude Code (Anthropic) assisted the general-rational software extension, weight implementation, verification tooling, measurement scripts, drafting and code-to-manuscript audit under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting and review, source analysis, verification-code preparation, manuscript integration and editing. Jenni AI assisted academic editing and review comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.

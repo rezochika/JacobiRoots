@@ -1,0 +1,1175 @@
+diff --git a/designed/chunks/d01.tex b/designed/chunks/d01.tex
+index b40d66c..22f6f5d 100644
+--- a/designed/chunks/d01.tex
++++ b/designed/chunks/d01.tex
+@@ -9,8 +9,12 @@
+ for Rational Parameters\par}
+ \vspace{10.35pt}
+ {\sffamily\fontsize{10.8}{13}\selectfont\color{jrdark}Tamaz Vashakmadze\ \ and\ \ Revaz Chikashua\par}
++\vspace{3pt}
++{\sffamily\fontsize{8.6}{11}\selectfont\color{d01meta}Tamaz Vashakmadze: [Affiliation, address, e-mail and ORCID to be added]\\
++Revaz Chikashua: [Affiliation, address, e-mail and ORCID to be added]\\
++Corresponding author: [to be added]\par}
+ \end{flushleft}
+-\vspace{27pt}
++\vspace{16pt}
+ {\color{jrteal}\hrule height 0.8pt}
+ \vspace{3.7pt}
+ 
+@@ -42,4 +46,4 @@ The 40 native runs have 20,383 printed node lines and 19,368 unnormalized weight
+ 
+ \subsection{Origin and scope}\label{sec:1.2}
+ 
+-The software grew out of R. Chikashua's 2009 master's thesis, supervised by Tamaz Vashakmadze \cite{r6}, which used a three-term determinant recurrence and high-precision Newton iteration for equal Jacobi parameters. A subsequent proceedings article concerned secular-equation coefficients evaluated through special functions \cite{r31}. The boundary-value discretizations and Galerkin-pencil material are documented separately \cite{r30}. The general-rational implementation, acceptance tests, certified weights and verification tooling described here are 2026 implementation work; the present paper is self-contained and does not reproduce the boundary-value experiments.
++The software grew out of R. Chikashua's 2009 master's thesis, supervised by Tamaz Vashakmadze \cite{r6}, which used a three-term determinant recurrence and high-precision Newton iteration for equal Jacobi parameters. A subsequent proceedings article concerned secular-equation coefficients evaluated through special functions \cite{r31}. A companion report by the same authors \cite{r30} develops the boundary-value discretizations and Galerkin pencils. It also describes the present implementation and reports the same 40 native runs, checker totals, normalization sweep and route L and G comparison runs (Section~\ref{sec:10}) from the earlier evidence snapshot v1.0.1, together with exploratory route-S timings that are not used here. The present article is the standalone account of the software; its additional material is the load-gated route-S comparison of Section~\ref{sec:10} (evidence tag v1.0.2). The general-rational implementation, acceptance tests, certified weights and verification tooling described here are 2026 implementation work; the present paper is self-contained and does not reproduce the boundary-value experiments.
+diff --git a/designed/chunks/d02.tex b/designed/chunks/d02.tex
+index 0c501d1..caa0bb9 100644
+--- a/designed/chunks/d02.tex
++++ b/designed/chunks/d02.tex
+@@ -21,7 +21,7 @@ and, for $x>0$ with $e=\lfloor\log_{10}x\rfloor$,
+ \end{equation}
+ Thus nodes have $d$ decimal places and weights have $d$ significant digits, in both cases with halfway values rounded away from zero. Both maps are nondecreasing and $\mathcal{R}_d(-x)=-\mathcal{R}_d(x)$.
+ 
+-A node line has the form \texttt{root[k] = X radius <= r}; a weight line has the form \texttt{weight[k] = W radius <= r}, with $W$ in scientific notation. Radii are rounded upward and printed with three significant digits.
++A node line has the form \texttt{root[k] = \mbox{X\ \ radius} <= r}; a weight line has the form \texttt{weight[k] = \mbox{W\ \ radius} <= r}, with $W$ in scientific notation. Radii are rounded upward and printed with three significant digits.
+ 
+ \begin{definition}[Certified line]\label{thm:2.1}
+ A node line is certified if $X=\mathcal{R}_d(\xi_k)$ and $|X-\xi_k|\le r$. A weight line is certified if $W=\mathcal{R}^{\mathrm{sig}}_d(w_k)$ and $|W-w_k|\le r$.
+@@ -33,10 +33,10 @@ A successful status with exit code 0 certifies every printed line. The summary \
+ 
+ The run \texttt{JacobiRoots -n 2 -a 7/10 -b -1/2 -d 1 -w} prints
+ \begin{codeblock}
+-root[0] = 0.3 radius <= 5.01e-02
+-weight[0] = 9e-01 radius <= 3.51e-02
+-root[1] = -0.8 radius <= 2.15e-02
+-weight[1] = 2e+00 radius <= 4.94e-01
++root[0] = 0.3  radius <= 5.01e-02
++weight[0] = 9e-01  radius <= 3.51e-02
++root[1] = -0.8  radius <= 2.15e-02
++weight[1] = 2e+00  radius <= 4.94e-01
+ \end{codeblock}
+ and then a summary line ending with the status \texttt{COMPLETE\_ENCLOSURE}. Here $q_2(x)=x^2+4x/7-23/112$, so $\xi_0=1/4$ and $\xi_1=-23/28$. The weights are $w_0=(17/66)\mu_0\approx 0.86497$ and $w_1=(49/66)\mu_0\approx 2.4932$. The exact tie $1/4$ rounds to $0.3$ at one decimal place; even an arbitrarily narrow internal enclosure needs a displayed-value radius at least $0.05$.
+ 
+@@ -47,7 +47,7 @@ For $\alpha=\beta$, parity gives $\xi_{n-1-k}=-\xi_k$ and $w_{n-1-k}=w_k$. Only
+ \arrayrulecolor{jrbar}%
+ \renewcommand{\arraystretch}{1.15}%
+ \rowcolors{2}{jrrow}{white}%
+-\begin{tabular}{@{}l l p{7.3cm} r@{}}
++\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{7.3cm} r@{}}
+ \toprule
+ \rowcolor{jrhead}Status & Mode & Established property & Exit\\
+ \midrule
+diff --git a/designed/chunks/d03.tex b/designed/chunks/d03.tex
+index 1556e9c..81f49a0 100644
+--- a/designed/chunks/d03.tex
++++ b/designed/chunks/d03.tex
+@@ -48,7 +48,7 @@ Let $y_0(x)=1$, $y_{-1}(x)=0$, and form $y(x)\in\mathbb{R}^n$ by
+ \end{equation}
+ Then $y_i(x)=q_i(x)/(b_1\cdots b_i)$ and
+ \begin{equation}\label{eq:11}
+-  (J_n-xI)y(x)=-\frac{q_n(x)}{b_1\cdots b_{n-1}}e_{n-1}.
++  (J_n-xI)y(x)=-\frac{q_n(x)}{b_1\cdots b_{n-1}}e_{n-1},
+ \end{equation}
+ where $e_{n-1}$ is the last column of the $n\times n$ identity matrix, with components indexed from zero as in $y(x)$. Consequently $y(\xi_k)$ is an eigenvector with first component one. A dyadic approximation to this vector will be used in the residual certificate.
+ 
+diff --git a/designed/chunks/d04.tex b/designed/chunks/d04.tex
+index 2e30c7f..d84fbad 100644
+--- a/designed/chunks/d04.tex
++++ b/designed/chunks/d04.tex
+@@ -106,7 +106,7 @@ $\operatorname{trunc}((\nu(b_i^2)+2)/2)$, $1\le i\le n-1$, where $\operatorname{
+ where the last term is present only for $n\ge3$; $\chi=0$ for equal parameters. The off-diagonal term omits $b_1$ and
+ is absent for equal parameters, although $b_2^2$ is also small when $\alpha=\beta$ is near $-1$. Such inputs can depend on the node retries of
+ Section~\ref{sec:5.5} and may end with undecided digits: for $n=10$, $\alpha=\beta=-1+10^{-21}$ at $d=20$ needs one
+-retry, and $\alpha=0$, $\beta=-1+10^{-300}$ at $d=200$ ends \texttt{DIGITS\_NOT\_CERTIFIED} after all three.
++retry, and $\alpha=0$, $\beta=-1+10^{-300}$ at $d=200$ ends \mbox{\texttt{DIGITS\_NOT\_CERTIFIED}} after all three.
+ Table~\ref{tab:3} summarizes the schedule used by the release.
+ 
+ \begin{algo}{candidate generation}\label{alg:1}
+diff --git a/designed/chunks/d05.tex b/designed/chunks/d05.tex
+index d66eba8..3b95672 100644
+--- a/designed/chunks/d05.tex
++++ b/designed/chunks/d05.tex
+@@ -60,7 +60,7 @@ Suppose no $Sb_i$ is an integer. Then the off-diagonal coefficient intervals hav
+ \[
+ E_i^+-E_i^-\ge|V_{i-1}|+|V_{i+1}|,\qquad S_r\ge\tfrac14S_v,
+ \]
+-where $V_{-1}=V_n=0$ and $n\ge2$. Equation~\eqref{eq:26} therefore gives $\rho>2^{-B-1}$. A complete rule cannot pass the disjointness test if an interior node's two neighbors are separated by less than $2^{-B}$ at that node's certificate scale: its enclosure, longer than $2^{-B}$, would have to fit strictly between those neighbors. In the natural failure of Table~\ref{tab:5}, $n=5$, $\alpha=10^{400}$ and $\beta=\alpha+1$. The zeros lie near zero within a spread of order $10^{-200}$, but the final scale is $B=617$, for which $2^{-B}\approx1.8\cdot10^{-186}$. The reported \texttt{NOT\_CERTIFIED} outcome is consistent with this resolution limit. More accurate candidates alone cannot repair that fixed-grid limitation.
++where $V_{-1}=V_n=0$ and $n\ge2$. Equation~\eqref{eq:26} therefore gives $\rho>2^{-B-1}$. A complete rule cannot pass the disjointness test if an interior node's two neighbors are separated by less than $2^{-B}$ at that node's certificate scale: its enclosure, longer than $2^{-B}$, would have to fit strictly between those neighbors. In the natural failure of Table~\ref{tab:5}, $n=5$, $\alpha=10^{400}$ and $\beta=\alpha+1$. The zeros lie near zero within a spread of order $10^{-200}$, but the final scale is $B=617$, for which $2^{-B}\approx1.8\cdot10^{-186}$. The reported \mbox{\texttt{NOT\_CERTIFIED}} outcome is consistent with this resolution limit. More accurate candidates alone cannot repair that fixed-grid limitation.
+ \end{remark}
+ 
+ \subsection{Completeness of a rule}\label{sec:5.2}
+@@ -105,7 +105,7 @@ If $L_k<c-\rho$ and $c+\rho<U_k$, the residual enclosure isolates $\xi_k$.
+ The counts in (1) leave exactly $\xi_k$ in $(t_{\mathrm{lo}},t_{\mathrm{hi}}]$. The residual enclosure lies inside and contains a zero, which must be $\xi_k$. At an extreme index the one remaining count and residual inclusion suffice. For (2), Bruns' inequality places the $k$th Legendre zero in the corresponding open cosine bracket \cite[Theorem 6.21.2]{r28}. These $n$ brackets are pairwise disjoint. The residual enclosure lies inside the bracket for $k$, proving the assertion.
+ \end{proof}
+ 
+-The order of attempts is Bruns bounds for Legendre parameters, then the selected-weight gap counts when requested, then ordinary index counts at $c\pm2\rho$. Undetermined ordinary counts are retried once at $c\pm3\rho$ with twice the precision; decided counts with the wrong indices fail immediately. Counts still undetermined after the retry also fail. Success is reported as \texttt{ISOLATED\_BY\_BRUNS} or \texttt{ISOLATED\_BY\_STURM}. Symmetric selected-node counts use the full matrix $J_n$.
++The order of attempts is Bruns bounds for Legendre parameters, then the selected-weight gap counts when requested, then ordinary index counts at $c\pm2\rho$. If either ordinary count is undetermined, both are retried once at $c\pm3\rho$ with twice the precision; otherwise decided counts with the wrong indices fail immediately. Counts still undetermined after the retry also fail. Success is reported as \mbox{\texttt{ISOLATED\_BY\_BRUNS}} or \mbox{\texttt{ISOLATED\_BY\_STURM}}. Symmetric selected-node counts use the full matrix $J_n$.
+ 
+ \subsection{Correct rounding and exact node ties}\label{sec:5.4}
+ 
+diff --git a/designed/chunks/d06.tex b/designed/chunks/d06.tex
+index 6fa8604..26a201a 100644
+--- a/designed/chunks/d06.tex
++++ b/designed/chunks/d06.tex
+@@ -32,7 +32,7 @@ The closed-form factor is exact and all factors are positive; directed multiplic
+ 
+ The normalization is computed before candidate generation and before the program's internal timers. Its precision includes a cancellation allowance based on the magnitudes of the terms in~\eqref{eq:29}; individual terms are evaluated with comparable absolute error targets (Table~\ref{tab:3}). This setup can dominate high-precision runs.
+ 
+-The two monotonic branches call \texttt{mpfr\_lngamma} once in each rounding direction, even when a dyadic argument makes the input endpoints coincide. For $(\alpha,\beta)=(1/3,-1/4)$ the three arguments are $4/3$, $3/4$ and $25/12$, giving six calls in these branches; $3/4$ is dyadic. The branch near the gamma minimum instead uses four calls. These counts describe the recorded implementation, not a measured speedup from a proposed single-evaluation enclosure.
++The two monotonic branches call \texttt{mpfr\_lngamma} once in each rounding direction, even when a dyadic argument makes the input endpoints coincide. For $(\alpha,\beta)=(1/3,-1/4)$ the three arguments are $4/3$, $3/4$ and $25/12$, giving six calls in these branches; $3/4$ is dyadic. The branch near the gamma minimum instead uses four calls. Evaluating a dyadic argument only once would save one of these calls; this was not implemented or measured.
+ 
+ To limit the size of conversions to exact rationals, the program imposes binary-exponent caps $\pm 2^{24}$ on the normalization and weight endpoints, in MPFR's convention $x=m2^e$ with $1/2\le|m|<1$; thus $2^{-2^{24}-1}\le|x|<2^{2^{24}}$. With \texttt{-w}, a normalization or complete-rule product constant outside this range refuses the request before any node is computed, with exit code 2; without \texttt{-w} these constants are not formed. A later out-of-range weight has no enclosure and is reported accordingly. These are implementation limits, not claims of mathematical divergence.
+ 
+@@ -176,4 +176,4 @@ and raises a node whose radius exceeds $\varepsilon_d/(4n\theta_j)$ by its measu
+ 
+ Both modes then allow at most three ladder rounds $r=0,1,2$. For a selected weight they add 64, 128 and 256 bits cumulatively. For complete rules, round $r$ tightens the margin to $\varepsilon_d2^{-64\cdot2^r}$, raises each node whose first-order term in an undecided weight $w_k$, $2\rho_j/|c_k-c_j|$ or $2\rho_k\theta_k$, exceeds that margin divided by $2n$ by its measured deficit, rounded up to a multiple of 64 bits, and evaluates the products at $p_w+64\cdot2^r$ bits. For such an endpoint node $k$, the ladder instead compares $\rho_k$ with the margin times $L_\pm$.
+ 
+-Every raised node is refined and recertified: a complete-rule node with $B$ equal to its new precision plus 64, a selected node with $B=B'$, the raised precision, after any needed refinement at $B'-64$ bits and the extra correction at $B'$. Completeness or index and node rounding are re-established before the next weight pass. With fixed \texttt{-B}, these raises are disabled. A nonpositive product factor, missing gap, $\bar\sigma\ge\eta^-$, or range failure leaves no weight enclosure; a valid but wide interval leaves only its rounding undecided. These outcomes are distinguished in the weight lines under \texttt{WEIGHTS\_NOT\_CERTIFIED}, subject to the precedence in Table~\ref{tab:1}.
++Every raised node is refined and recertified: a complete-rule node with $B$ equal to its new precision plus 64, a selected node with $B=B'$, the raised precision, after any needed refinement at $B'-64$ bits and the extra correction at $B'$. Completeness or index and node rounding are re-established before the next weight pass. With fixed \texttt{-B}, these raises are disabled. A nonpositive product factor, missing gap, $\bar\sigma\ge\eta^-$, or range failure leaves no weight enclosure; a valid but wide interval leaves only its rounding undecided. These outcomes are distinguished in the weight lines under \mbox{\texttt{WEIGHTS\_NOT\_CERTIFIED}}, subject to the precedence in Table~\ref{tab:1}.
+diff --git a/designed/chunks/d07.tex b/designed/chunks/d07.tex
+index 66d0f57..ebe0a39 100644
+--- a/designed/chunks/d07.tex
++++ b/designed/chunks/d07.tex
+@@ -26,7 +26,7 @@ The described implementation is the C++20 source at commit \texttt{5fb6e43}, ret
+ \end{table}
+ 
+ \begin{table}[t]\small
+-\caption{Working precisions and bounded retries of the described release. $D=\lceil d\log_2 10\rceil$; $\chi$ is the cluster allowance, and $2^{\Lambda}$ bounds the magnitudes of the log-gamma terms in the normalization: $\Lambda=\max_a L(a)$ over $a\in\{\alpha+1,\beta+1,s+2,|s+1|\}$, omitting $|s+1|$ if it is zero, where the integer $L(a)$, obtained from bit lengths, satisfies $|\log\Gamma(a)|<2^{L(a)}$ and $a<2^{L(a)}$.}\label{tab:3}
++\caption{Working precisions and bounded retries of the described release. $D=\lceil d\log_2 10\rceil$; $\chi$ is the cluster allowance, and $2^{\Lambda}$ bounds the magnitudes of the log-gamma terms in the normalization: $\Lambda=\max_a L(a)$ over $a\in\{\alpha+1,\beta+1,s+2,|s+1|\}$, omitting $|s+1|$ if it is zero, where the integer $L(a)$, obtained from bit lengths, satisfies $\lvert\log\Gamma(a)\rvert<2^{L(a)}$ and $a<2^{L(a)}$.}\label{tab:3}
+ \arrayrulecolor{jrbar}%
+ \renewcommand{\arraystretch}{1.15}%
+ \rowcolors{2}{jrrow}{white}%
+@@ -71,7 +71,7 @@ g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
+ \end{codeblock}
+ Such a build assumes, as the static release build ensures, that GMP and MPFR use the executable's C runtime; otherwise standard-output lines can be reordered and some output errors go undetected.
+ 
+-The interface validates degree, digit count and optional scale before computation. Normalization and weight exponent caps and the exact-tie integer-size limit are explicit; Section~\ref{sec:5.4} states the reach of the latter for Legendre parameters. Invalid arguments, range refusals, output errors and handled allocation failures return exit code 2. With a 64-bit \texttt{long}, however, the degree bound exceeds the C++ library\textquotesingle s vector size limit of about $1.15\cdot 10^{18}$; a larger degree that reaches the binary64 start arrays aborts through an uncaught \texttt{std::length\_error}. A successful mathematical status applies only to the lines actually produced; an output error can occur afterward. Such a late error leaves the printed status unchanged but sets exit code 2.
++The interface validates degree, digit count and optional scale before computation. Normalization and weight exponent caps and the exact-tie integer-size limit are explicit; Section~\ref{sec:5.4} states the reach of the latter for Legendre parameters. Invalid arguments, range refusals, output errors and handled allocation failures return exit code 2. With a 64-bit \texttt{long}, however, the degree bound exceeds the C++ library's vector size limit of about $1.15\cdot 10^{18}$; a larger degree that reaches the binary64 start arrays aborts through an uncaught \texttt{std::length\_error}. A successful mathematical status applies only to the lines actually produced; an output error can occur afterward. Such a late error leaves the printed status unchanged but sets exit code 2.
+ 
+ \section{Verification}\label{sec:8}
+ 
+@@ -87,7 +87,7 @@ The separate verifier expands
+ \]
+ in exact rational arithmetic and forms the Euclidean Sturm chain of $P_n$ and $P_n'$. It does not use the program's recurrence coefficients. Its degree-2-8 grids include unequal parameters, reflections, extreme rational inputs and constructed decimal ties. The saved report records 248 executable runs, 708 node checks, 62 reflection checks, eight exact tie polynomials, and 112 weight runs with 336 weights. Of those weights, 168 are value-checked by the exact-normalization Szeg\H{o} route. For the two pairs without a closed-form normalization, 140 complete-rule weights are checked only through normalized moments, which are insensitive to a common scale, and 28 selected-node weights only for format and index; the log-gamma normalization is exercised by the Arb checker and the normalization sweep instead. No failure is recorded. This grid is small-order and contains no equal-parameter pair; symmetric coverage comes from the other layers.
+ 
+-The companion report \cite[Section~9.3]{r30} supplies an additional small-order formulation audit as Supplement S1. Its exact cardinal-polynomial integrals check normalized weights, and its archived rational witnesses can be replayed with the Python standard library. The 48 parameter-order cases cover 216 residual enclosures and 216 enclosures from each weight path. This audit checks the formulas independently of the native executable; normalization cancels, so it does not duplicate the unnormalized-weight validation below.
++Supplementary material S1, supplied with this article and also described in \cite[Section~9.3]{r30}, contains an additional small-order formulation audit. Its exact cardinal-polynomial integrals check normalized weights, and its exact rational witnesses, with a SHA-256 checksum manifest, can be replayed with the Python standard library alone. The 48 parameter-order cases cover 216 residual enclosures at $B=256$ of reference brackets of width at most $10^{-200}$, 432 reference-endpoint counts, 216 enclosures from each weight path, 216 node-rounding decisions at $d=30$ and 432 moment inclusions; no check fails. This audit checks the formulas independently of the native executable; normalization cancels, so it does not duplicate the unnormalized-weight validation below.
+ 
+ \begin{table}[t]\small
+ \caption{Different formulations used by the solver and independent reference checker.}\label{tab:4}
+@@ -95,7 +95,7 @@ The companion report \cite[Section~9.3]{r30} supplies an additional small-order
+ \renewcommand{\arraystretch}{1.15}%
+ \rowcolors{2}{jrrow}{white}%
+ \setlength{\tabcolsep}{3.2pt}%
+-\begin{tabular}{@{}p{81.9pt}p{168.4pt}p{177.5pt}@{}}
++\begin{tabular}{@{}>{\raggedright\arraybackslash}p{81.9pt}>{\raggedright\arraybackslash}p{168.4pt}>{\raggedright\arraybackslash}p{177.5pt}@{}}
+ \toprule
+ \rowcolor{jrhead}Component & \JR & Arb reference checker\\
+ \midrule
+diff --git a/designed/chunks/d08.tex b/designed/chunks/d08.tex
+index 97ba45c..35cff28 100644
+--- a/designed/chunks/d08.tex
++++ b/designed/chunks/d08.tex
+@@ -1,6 +1,6 @@
+ % Chunk d08: Section 9 "Experiments" (refined pp. 22-26), Tables 5 and 6.
+ \providecommand{\deightab}[2]{$\vcenter{\baselineskip=10.5pt\lineskiplimit=0pt\vskip2.5pt\hbox{$#1$}\hbox{$#2$}\vskip2.5pt}$}
+-\providecommand{\deightgrp}[1]{\rowcolor{jrhead}\multicolumn{9}{@{}l}{\itshape #1}\\}
++\providecommand{\deightgrp}[1]{\rowcolor{jrhead}\multicolumn{9}{@{}l@{}}{\itshape #1}\\}
+ 
+ \section{Experiments}\label{sec:9}
+ 
+@@ -35,7 +35,8 @@ The largest degree, $n=10^7$, was a selected pair at $d=20$. The $10^4$-digit re
+ \rowcolor{jrhead}$n$ & $\alpha,\beta$ & $d$ & mode & status & $r_x$ & $R_w$ & s & MiB\\
+ \midrule
+ \endfirsthead
+-\caption[]{Native runs (continued).}\\
++\hiderowcolors\caption[]{Native runs (continued).}\\
++\showrowcolors
+ \toprule
+ \rowcolor{jrhead}$n$ & $\alpha,\beta$ & $d$ & mode & status & $r_x$ & $R_w$ & s & MiB\\
+ \midrule
+@@ -57,7 +58,7 @@ The largest degree, $n=10^7$, was a selected pair at $d=20$. The $10^4$-digit re
+ 1000 & \deightab{-999/1000}{-999/1000} & 50 & all & CE & $5.00\cdot10^{-51}$ & $4.35\cdot10^{-50}$ & 1.06 & 5.7\\
+ 500 & \deightab{50}{1/7} & 50 & all & CE & $5.00\cdot10^{-51}$ & $4.83\cdot10^{-50}$ & 0.714 & 5.8\\
+ 200 & \deightab{0.7}{-0.5} & 60 & all & CE & $5.00\cdot10^{-61}$ & $3.94\cdot10^{-60}$ & 0.132 & 5.4\\
+-3000 & \deightab{1/3}{-1/4} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.91\cdot10^{-100}$ & $33^{\dagger}$ & 9.3\\
++3000 & \deightab{1/3}{-1/4} & 100 & all & CE & $5.00\cdot10^{-101}$ & $4.91\cdot10^{-100}$ & $33.0^{\dagger}$ & 9.3\\
+ $10^4$ & \deightab{1/3}{-1/4} & 20 & all & CE & $5.00\cdot10^{-21}$ & $4.87\cdot10^{-20}$ & $229^{\dagger}$ & 13.9\\
+ 2 & \deightab{7/10}{-1/2} & 1 & all & CE & $5.01\cdot10^{-2}$ & $1.98\cdot10^{-1}$ & 0.0157 & 5.2\\
+ 2 & \deightab{-1/2}{7/10} & 1 & all & CE & $5.01\cdot10^{-2}$ & $1.98\cdot10^{-1}$ & 0.0137 & 5.2\\
+@@ -119,7 +120,7 @@ Total & 105 & 101 & 451 & 20 & 2017 & 393\\
+ 
+ Two workloads illustrate distinct costs. For $\alpha=1000,\beta=0,n=200000,k=0,d=20$, the weight is approximately $2.5993950460202056302\cdot10^{-4896}$. The residual/gap weight enclosure drove the working precision to 8,753 bits and used 49.3 seconds and 463~MiB. At $n=50,d=10^4$, by contrast, the internal timers accounted for only 0.07 seconds of 43.6 seconds; the high-precision normalization outside those timers dominated. At $n=100,d=5000$, the corresponding figures were 0.03 and 3.27 seconds.
+ 
+-The six long-run ranges, in table order, were 28.5-29.1, 33.0-38.9, 229-258, 54.3-71.5, 43.6-50.5, and 49.3-64.5 seconds. The medians of the four original samples are, in the same order, 28.8, 33.1, 234, 62.9, 45.3, and 59.0 seconds. These summaries combine each original run with its three recorded repeats; they are not new measurements, and Table~\ref{tab:5} retains its marked minima. Repeats printed identical numerical output apart from timers. The causes of the larger timing spreads were not isolated. A load-gated rerun of six of these selected pairs for Table~\ref{tab:8} gave medians from 2\% above to 17\% below their Table~\ref{tab:5} values (Section~\ref{sec:10.3}). For the two rerun pairs among the long runs, all rerun times, 47.7-47.8 and 37.8-37.9 seconds, lay below the native minima, which suggests that machine load contributed to the native spreads.
++The six long-run ranges, in table order, were 28.5-29.1, 33.0-38.9, 229-258, 54.3-71.5, 43.6-50.5, and 49.3-64.5 seconds. The corresponding medians of the four samples per case are, in the same order, 28.8, 33.1, 234, 62.9, 45.3, and 59.0 seconds. Each combines the original run with its three recorded repeats; these medians are not new measurements, and Table~\ref{tab:5} retains its marked minima. Repeats printed identical numerical output apart from timers. The causes of the larger timing spreads were not isolated. A load-gated rerun of six of these selected pairs for Table~\ref{tab:8} gave medians from 2\% above to 17\% below their Table~\ref{tab:5} values (Section~\ref{sec:10.3}). For the two rerun pairs among the long runs, all rerun times, 47.7-47.8 and 37.8-37.9 seconds, lay below the native minima, which suggests that machine load contributed to the native spreads.
+ 
+ \subsection{Failure outcomes and normalization sweep}\label{sec:9.3}
+ 
+diff --git a/designed/chunks/d09.tex b/designed/chunks/d09.tex
+index dfa4d20..08885ff 100644
+--- a/designed/chunks/d09.tex
++++ b/designed/chunks/d09.tex
+@@ -17,14 +17,14 @@ Table~\ref{tab:7} separates accuracy established by analysis and tests from rigo
+ \setlength{\tabcolsep}{3pt}%
+ \fontsize{10.36}{12}\selectfont
+ \rowcolors{2}{jrrow}{white}%
+-\hspace*{-\tabcolsep}\begin{tabular}{p{4.27cm} p{5.15cm} p{5.98cm}}
++\hspace*{-\tabcolsep}\begin{tabular}{>{\raggedright\arraybackslash}p{4.27cm} >{\raggedright\arraybackslash}p{5.15cm} >{\raggedright\arraybackslash}p{5.98cm}}
+ \toprule
+ \rowcolor{jrhead}Method & Enclosures and parameter scope & Selected pair and decimal interface\\
+ \midrule
+ Fast floating-point methods & Method-specific real-parameter domains; accuracy from analysis and tests & Some asymptotic methods obtain one pair without all others; no per-output rigorous decimal enclosure.\\
+ Arb Gauss-Legendre & Certified node and weight balls for Legendre parameters; indexed construction & One pair supported; user precision/rounding loop for a decimal string.\\
+ Generic exact-polynomial/verified eigenvalue routes & Rational Jacobi data can be constructed exactly; root enclosures, with additional code for weights & All-root routes compute the whole set; exact ties require exact arithmetic or another equality test.\\
+-Arb selected-node route S & User-written counts and derivative-weight enclosures for rational parameters & One pair without all nodes; explicit rounding and bounded exact tie tests in user code.\\
++Arb selected-node route S & User-written counts and derivative-weight enclosures for rational parameters & One pair without all nodes; explicit rounding in user code; exact node-tie test only for $n\le 2000$; no weight-tie resolver.\\
+ Cadiot et al.\ \cite{r5} & Validated eigenpairs and quadrature weights; general theoretical Jacobi domain, specialized examples & All-eigenpair construction; not the dedicated selected-node decimal contract studied here.\\
+ \JR & Exact rational $\alpha,\beta>-1$; a posteriori node and weight enclosures & Complete rule or one pair; explicit index, rounding, radii and unsuccessful-status contract.\\
+ \bottomrule
+@@ -39,7 +39,7 @@ Route L calls Arb's Gauss-Legendre routine \cite{r20} through python-flint, star
+ 
+ The two timing boundaries are reported separately. The first compares a \emph{baseline-adjusted process time} for \JR\ with \emph{in-process delivery time} for the alternative. The former subtracts the median of \texttt{\small -n 2 -d 1 -w -q} measured in the same session, 12.6 milliseconds for routes L and G and 11.9 milliseconds for route S, from the full-process median. This baseline includes start-up, parsing and a small numerical computation; subtraction estimates rather than directly measures removal of process overhead. The alternative's in-process time includes its library calls over all precision attempts and its exact rounding decisions. For route S, it also includes the interpreted Python code that issues those calls. It excludes Python start-up and imports, route G's loading and self-check of its FLINT interface, and process teardown; for routes L and G their whole-process time exceeded it by 83-104 milliseconds per case. Thus these columns are not identical computational kernels.
+ 
+-The second boundary compares whole fresh processes on both sides. Python start-up and import alone took 67.7 milliseconds in the L/G session and 69.6 milliseconds in the route-S session. Where \JR's whole time is below twice its session's trivial-run baseline, no baseline-adjusted ranking is made. Samples alternate between programs: five fresh processes per side, or three when a run takes at least ten seconds, reporting medians. Routes L and G start each run after system-wide load falls below 15\%; their recorded load during the runs was 0.0-81.2\%. The route-S session ran with no other benchmark active and gated each run at 10\%; its recorded load was 6.2-25.0\%. Both ranges include the measured process. Neither threshold controls load during execution. All statements are restricted to the displayed parameter pairs, precisions and implementations.
++The second boundary compares whole fresh processes on both sides. Python start-up and import alone took 67.7 milliseconds in the L/G session and 69.6 milliseconds in the route-S session. Where \JR's whole time is below twice its session's trivial-run baseline, no baseline-adjusted ranking is made. Samples alternate between programs: five fresh processes per side, or three when a run takes at least ten seconds, reporting medians. Routes L and G start each run after system-wide load falls below 15\%; their recorded load during the runs was 0.0-81.2\%. The route-S session gated each run at 10\%; its recorded load was 6.2-25.0\%. Both ranges include the measured process. Neither threshold controls load during execution. All statements are restricted to the displayed parameter pairs, precisions and implementations.
+ 
+ \subsection{Results and interpretation}\label{sec:10.3}
+ 
+@@ -47,16 +47,16 @@ For Legendre parameters, Arb's dedicated routine has lower in-process delivery t
+ 
+ Against route G, at the two general pairs $(1/2,-1/3)$ and $(1/3,-1/4)$, the baseline-adjusted comparisons favor \JR's complete rules for $100\le n\le 400$. At $d=50$ the reported ratios are about 2.2-2.3 at $n=100$, 3.8-4.1 at $n=200$, and 10-11 at $n=400$. The small advantage at $n=100, d=200$ is sensitive to baseline subtraction; the raw times are retained in Table~\ref{tab:8}. For complete rules with $n\le 50$ the adjusted estimate is start-up dominated. These observations concern route G as implemented with the stated FLINT version, not every possible certified Jacobi routine.
+ 
+-Route S demonstrates that selected certified pairs can be assembled from generic Arb components without all other nodes. Its rows in Table~\ref{tab:8} come from a session with no other benchmark running and a 10\% load gate before each run (Section~\ref{sec:10.2}). An earlier session that overlapped another benchmark is not used; it gave the same ranking in all eight cases under both boundaries. For $10^4\le n\le 10^7$ and $20\le d\le 100$, \JR\ delivered the pair 2.2-3.7 times faster under the baseline-adjusted boundary and 2.4-3.7 times faster as whole processes. In these cases route S's compute time per recurrence step of one pass was 0.95-1.26 microseconds, and one counting step took 0.60-0.88 microseconds at precisions from 141 to 1184 bits. This weak dependence on precision indicates that per-call interpreter overhead rather than arithmetic dominates, so the ranking compares the two implementations rather than the two algorithms. Route S made 12 or 13 recurrence passes (Sturm counts, Newton steps and the weight product) in these cases, 16 at $d=1000$ and 19 at $d=10^4$.
++Route S demonstrates that selected certified pairs can be assembled from generic Arb components without all other nodes. Its rows in Table~\ref{tab:8} come from a later session with a 10\% load gate before each run (Section~\ref{sec:10.2}). An earlier session that overlapped another benchmark, reported as exploratory in \cite[Table~6]{r30}, is not used; it gave the same ranking in all eight cases under both boundaries. For $10^4\le n\le 10^7$ and $20\le d\le 100$, \JR\ delivered the pair 2.2-3.7 times faster under the baseline-adjusted boundary and 2.4-3.7 times faster as whole processes. In these cases route S's compute time per recurrence step of one pass was 0.95-1.26 microseconds, and one counting step took 0.60-0.88 microseconds at precisions from 141 to 1184 bits. This weak dependence on precision indicates that per-call interpreter overhead rather than arithmetic dominates, so the ranking compares the two implementations rather than the two algorithms. Route S made 12 or 13 recurrence passes (Sturm counts, Newton steps and the weight product) in these cases, 16 at $d=1000$ and 19 at $d=10^4$.
+ 
+-At high precision and low degree the baseline-adjusted ranking reverses. For $n=100, d=1000$, route S was 5.3 times faster under that boundary, although interpreter start-up and imports made \JR\ 2.3 times faster as a whole process. For $n=50, d=10^4$, route S was faster under both boundaries, by 161 and 110 times (0.235 and 0.343 seconds against 37.8 seconds). In both runs \JR's Newton and certificate timers, which start after normalization (Section~\ref{sec:7}), recorded almost none of its time: 0.00 seconds each at $d=1000$, and 0.02 and 0.03 seconds at $d=10^4$. As in Section~\ref{sec:9.2}, the remaining time apart from start-up is spent mainly in the MPFR log-gamma enclosure of $\mu_0$ (Section~\ref{sec:6.1}); route S evaluates \eqref{eq:16} with Arb's \texttt{\small lgamma}. Six of these parameter sets also appear in Table~\ref{tab:5}, whose native runs, without \texttt{\small -q}, were not load-gated. Their Table~\ref{tab:5} times, two of them minima of four runs, are 2\% lower to 20\% higher than the $J_p$ values here.
++At high precision and low degree the baseline-adjusted ranking reverses. For $n=100, d=1000$, route S was 5.3 times faster under that boundary, although interpreter start-up and imports made \JR\ 2.3 times faster as a whole process. For $n=50, d=10^4$, route S was faster under both boundaries, by 161 and 110 times (0.235 and 0.343 seconds against 37.8 seconds). In both runs \JR's Newton and certificate timers, which start after normalization (Section~\ref{sec:7.1}), recorded almost none of its time: 0.00 seconds each at $d=1000$, and 0.02 and 0.03 seconds at $d=10^4$. As in Section~\ref{sec:9.2}, the remaining time apart from start-up is spent mainly in the MPFR log-gamma enclosure of $\mu_0$ (Section~\ref{sec:6.1}); route S evaluates \eqref{eq:16} with Arb's \texttt{\small lgamma}. Six of these parameter sets also appear in Table~\ref{tab:5}, whose native runs, without \texttt{\small -q}, were not load-gated. Their Table~\ref{tab:5} times, two of them minima of four runs, are 2\% lower to 20\% higher than the $J_p$ values here.
+ 
+ \begingroup\fontsize{9.64}{11.8}\selectfont
+ \setlength{\LTcapwidth}{\textwidth}%
+ \arrayrulecolor{jrbar}%
+ \renewcommand{\arraystretch}{1.1}%
+ \begin{longtable}{l r r l r r r r}
+-\caption{Completed comparisons from the source measurements. L: Arb Gauss-Legendre; G: author-written FLINT isolation plus Arb weights; S: author-written selected-node route on Arb, measured in a separate session with a stricter load gate (Section~\ref{sec:10.2}). Parameters for G and S are indicated by panel. All times are seconds. $J_b$: baseline-adjusted \JR\ process time, using the trivial-run baseline of its session; $A_i$: alternative in-process delivery time; $J_p,A_p$: whole-process times. These boundaries are not identical kernels. ``s.d.'' denotes a start-up-dominated case without a baseline-adjusted ranking.}\label{tab:8}\\
++\caption{Completed comparisons from the source measurements. L: Arb Gauss-Legendre; G:~author-written FLINT isolation plus Arb weights; S: author-written selected-node route on Arb, measured in a separate session with a stricter load gate (Section~\ref{sec:10.2}). Parameters for G and S are indicated by panel. All times are seconds. $J_b$: baseline-adjusted \JR\ process time, using the trivial-run baseline of its session; $A_i$: alternative in-process delivery time; $J_p,A_p$: whole-process times. These boundaries are not identical kernels. ``s.d.'' denotes a start-up-dominated case without a baseline-adjusted ranking.}\label{tab:8}\\
+ \toprule
+ \rowcolor{jrhead}Route & $n$ & $d$ & node(s) & $J_b$ & $A_i$ & $J_p$ & $A_p$\\
+ \midrule
+@@ -72,45 +72,45 @@ At high precision and low degree the baseline-adjusted ranking reverses. For $n=
+ \bottomrule
+ \endlastfoot
+ \dninepanel{Legendre parameters}
+-\dnineshade L & 100 & 100 & all & 0.0139 & 0.00444 & 0.0265 & 0.0878\\
+-L & 1000 & 16 & all & 0.756 & 0.0334 & 0.769 & 0.119\\
+-\dnineshade L & 1000 & 100 & all & 1.41 & 0.0910 & 1.42 & 0.177\\
+-L & 1000 & 1000 & all & 11.8 & 0.784 & 11.8 & 0.871\\
+-\dnineshade L & 3000 & 100 & all & 13.2 & 0.281 & 13.2 & 0.370\\
+-L & $10^4$ & 100 & $k=2500$ & 0.0319 & 0.000774 & 0.0445 & 0.0848\\
+-\dnineshade L & $10^6$ & 50 & $k=0$ & 2.67 & 0.0152 & 2.68 & 0.0992\\
+-L & $10^6$ & 50 & $k=250000$ & 2.65 & 0.000670 & 2.66 & 0.0860\\
++\dnineshade L & 100 & 100 & all & 0.0139 & 0.00444 & 0.0265 & 0.0878\\*
++L & 1000 & 16 & all & 0.756 & 0.0334 & 0.769 & 0.119\\*
++\dnineshade L & 1000 & 100 & all & 1.41 & 0.0910 & 1.42 & 0.177\\*
++L & 1000 & 1000 & all & 11.8 & 0.784 & 11.8 & 0.871\\*
++\dnineshade L & 3000 & 100 & all & 13.2 & 0.281 & 13.2 & 0.370\\*
++L & $10^4$ & 100 & $k=2500$ & 0.0319 & 0.000774 & 0.0445 & 0.0848\\*
++\dnineshade L & $10^6$ & 50 & $k=0$ & 2.67 & 0.0152 & 2.68 & 0.0992\\*
++L & $10^6$ & 50 & $k=250\,000$ & 2.65 & 0.000670 & 2.66 & 0.0860\\
+ \dninepanel{General parameters $(\alpha,\beta)=(1/2,-1/3)$}
+-\dnineshade G & 10 & 50 & all & s.d. & 0.00127 & 0.0145 & 0.0981\\
+-G & 20 & 50 & all & s.d. & 0.00258 & 0.0152 & 0.100\\
+-\dnineshade G & 50 & 50 & all & s.d. & 0.0112 & 0.0205 & 0.107\\
+-G & 100 & 50 & all & 0.0292 & 0.0656 & 0.0418 & 0.161\\
+-\dnineshade G & 200 & 50 & all & 0.111 & 0.424 & 0.123 & 0.520\\
+-G & 400 & 50 & all & 0.438 & 4.39 & 0.450 & 4.49\\
+-\dnineshade G & 100 & 16 & all & 0.0216 & 0.0509 & 0.0342 & 0.143\\
++\dnineshade G & 10 & 50 & all & s.d. & 0.00127 & 0.0145 & 0.0981\\*
++G & 20 & 50 & all & s.d. & 0.00258 & 0.0152 & 0.100\\*
++\dnineshade G & 50 & 50 & all & s.d. & 0.0112 & 0.0205 & 0.107\\*
++G & 100 & 50 & all & 0.0292 & 0.0656 & 0.0418 & 0.161\\*
++\dnineshade G & 200 & 50 & all & 0.111 & 0.424 & 0.123 & 0.520\\*
++G & 400 & 50 & all & 0.438 & 4.39 & 0.450 & 4.49\\*
++\dnineshade G & 100 & 16 & all & 0.0216 & 0.0509 & 0.0342 & 0.143\\*
+ G & 100 & 200 & all & 0.0546 & 0.0688 & 0.0672 & 0.164\\
+ \dninepanel{General parameters $(\alpha,\beta)=(1/3,-1/4)$}
+-\dnineshade G & 10 & 50 & all & s.d. & 0.00130 & 0.0141 & 0.0950\\
+-G & 20 & 50 & all & s.d. & 0.00264 & 0.0155 & 0.101\\
+-\dnineshade G & 50 & 50 & all & s.d. & 0.0108 & 0.0208 & 0.104\\
+-G & 100 & 50 & all & 0.0278 & 0.0649 & 0.0404 & 0.158\\
+-\dnineshade G & 200 & 50 & all & 0.107 & 0.440 & 0.120 & 0.533\\
+-G & 400 & 50 & all & 0.431 & 4.72 & 0.444 & 4.82\\
+-\dnineshade G & 100 & 16 & all & 0.0226 & 0.0531 & 0.0352 & 0.150\\
++\dnineshade G & 10 & 50 & all & s.d. & 0.00130 & 0.0141 & 0.0950\\*
++G & 20 & 50 & all & s.d. & 0.00264 & 0.0155 & 0.101\\*
++\dnineshade G & 50 & 50 & all & s.d. & 0.0108 & 0.0208 & 0.104\\*
++G & 100 & 50 & all & 0.0278 & 0.0649 & 0.0404 & 0.158\\*
++\dnineshade G & 200 & 50 & all & 0.107 & 0.440 & 0.120 & 0.533\\*
++G & 400 & 50 & all & 0.431 & 4.72 & 0.444 & 4.82\\*
++\dnineshade G & 100 & 16 & all & 0.0226 & 0.0531 & 0.0352 & 0.150\\*
+ G & 100 & 200 & all & 0.0561 & 0.0723 & 0.0687 & 0.170\\
+ \dninepanel{Route S: selected node and weight, $(\alpha,\beta)=(1/3,-1/4)$}
+-\dnineshade S & $10^4$ & 50 & $k=5000$ & 0.0575 & 0.125 & 0.0694 & 0.230\\
+-S & $10^5$ & 50 & $k=0$ & 0.527 & 1.28 & 0.539 & 1.39\\
+-\dnineshade S & $10^5$ & 50 & $k=50000$ & 0.556 & 1.24 & 0.568 & 1.35\\
+-S & $10^6$ & 30 & $k=500000$ & 5.21 & 13.5 & 5.22 & 13.7\\
+-\dnineshade S & $10^6$ & 100 & $k=0$ & 6.18 & 15.3 & 6.20 & 15.6\\
+-S & $10^7$ & 20 & $k=5000000$ & 47.8 & 178 & 47.8 & 179\\
+-\dnineshade S & 100 & 1000 & $k=0$ & 0.0351 & 0.00660 & 0.0470 & 0.110\\
++\dnineshade S & $10^4$ & 50 & $k=5000$ & 0.0575 & 0.125 & 0.0694 & 0.230\\*
++S & $10^5$ & 50 & $k=0$ & 0.527 & 1.28 & 0.539 & 1.39\\*
++\dnineshade S & $10^5$ & 50 & $k=50\,000$ & 0.556 & 1.24 & 0.568 & 1.35\\*
++S & $10^6$ & 30 & $k=500\,000$ & 5.21 & 13.5 & 5.22 & 13.7\\*
++\dnineshade S & $10^6$ & 100 & $k=0$ & 6.18 & 15.3 & 6.20 & 15.6\\*
++S & $10^7$ & 20 & $k=5\,000\,000$ & 47.8 & 178 & 47.8 & 179\\*
++\dnineshade S & 100 & 1000 & $k=0$ & 0.0351 & 0.00660 & 0.0470 & 0.110\\*
+ S & 50 & 10000 & $k=0$ & 37.8 & 0.235 & 37.8 & 0.343\\
+ \end{longtable}
+ \endgroup
+ 
+-Exact ties require additional care. The L, G and S timing cases contain no decimal tie. In a separate harness test, route G eventually obtained the exact ball $[1/4,1/4]$ and decided the one-place result 0.3. A positive-width interval straddling a rounding boundary cannot by itself decide equality. \JR's node fallback handles such equality within its integer-size limit; neither its weight path nor the described route S has an exact weight-tie resolver.
++Exact ties require additional care. The L, G and S timing cases contain no decimal tie. In a separate harness test, route G can obtain the exact ball $[1/4,1/4]$ and then decide the one-place result 0.3; whether it does depends on its isolation path. A positive-width interval straddling a rounding boundary cannot by itself decide equality. \JR's node fallback handles such equality within its integer-size limit; neither its weight path nor the described route S has an exact weight-tie resolver.
+ 
+ MPSolve \cite{r1} and the fast Jacobi implementations cited above were not timed on this machine. Their different accuracy targets and published measurements on other hardware are not used for quantitative speed ratios. For workloads needing only ordinary floating-point accuracy, they remain relevant alternatives; the present software is intended to make the stronger acceptance claims explicit.
+ 
+@@ -126,9 +126,9 @@ Natural extensions are parallel complete-rule evaluation, less expensive rigorou
+ 
+ \section{Software and data identification}\label{sec:12}
+ 
+-The implementation is identified by source commit \texttt{\small 5fb6e43} (full identifier in reference \cite{r7}) in the \JR\ repository \cite{r7}. The native evidence records and reproduction scripts are identified by tag \texttt{\small v1.0.2}, commit \texttt{\small 16e13b01d27676444d7e459a5ba61d215b9013ae}. The numerical C++ source is unchanged between those identifiers. The native, sweep and Linux run records are unchanged from \texttt{\small v1.0.1}; \texttt{\small v1.0.2} adds the route-S comparison session of Table~\ref{tab:8}, the Windows log of the 139 verification-tool tests, and the revised table formatter that computes Table~\ref{tab:8}'s baseline-adjusted and in-process columns. The repository location is {\urlstyle{same}\url{https://github.com/rezochika/JacobiRoots}}; access to the recorded snapshot is required to replay the native experiments.
++The implementation is identified by source commit \texttt{\small 5fb6e43} (full identifier in reference \cite{r7}) in the \JR\ repository \cite{r7}. The native evidence records and reproduction scripts are identified by tag \texttt{\small v1.0.2}, commit \texttt{\small 16e13b01d27676444d7e459a5ba61d215b9013ae}. The numerical C++ source is unchanged between those identifiers. The native, sweep and Linux run records are unchanged from \texttt{\small v1.0.1}; \texttt{\small v1.0.2} adds the route-S comparison session of Table~\ref{tab:8}, the Windows log of the 139 verification-tool tests (Section~\ref{sec:8.3}), and the revised table formatter that computes Table~\ref{tab:8}'s baseline-adjusted and in-process columns. The repository location is {\urlstyle{same}\url{https://github.com/rezochika/JacobiRoots}}; access to the recorded snapshot is required to replay the native experiments. The software is released under the MIT licence. The source-and-evidence snapshots are available to reviewers on request; a public archive with a DOI will accompany publication.
+ 
+-The \texttt{\small reproducibility/} directory contains the reference checker, native runner, normalization sweep, comparison harness, table formatter and their tests. Saved reports identify the executable by SHA-256 and retain its output and logs. Linux run 37643705397 tests the source and tooling at \texttt{\small v1.0.0}; the later evidence tag retains those results. This identifies the tested snapshot rather than implying that every later script or release has undergone the same run.
++The \texttt{\small reproducibility/} directory contains the reference checker, native runner, normalization sweep, comparison harness, table formatter and their tests. Saved reports identify the executable by SHA-256 and retain its output and logs. Linux run 37643705397 tests the source and tooling at \texttt{\small v1.0.0}; the later evidence tag retains those results. This identifies the tested snapshot rather than implying that every later script or release has undergone the same run. The small-order formulation audit described in Section~\ref{sec:8.1}, with its scripts, exact witnesses and SHA-256 checksum manifest, is supplied with this article as supplementary material S1; it is not part of the evidence tag.
+ 
+ From a checkout of the recorded evidence tag, the native commands are
+ \begin{codeblock}
+@@ -153,4 +153,12 @@ The recorded Windows and Linux environments and the repository's reproduction gu
+ 
+ \subsection*{Use of AI-assisted tools}
+ 
+-Claude Code (Anthropic) assisted the general-rational software extension, weight implementation, verification tooling, measurement scripts, drafting and code-to-manuscript audit under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting and review, source analysis, verification-code preparation, manuscript integration and editing. Jenni AI assisted academic editing and review comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.
++Claude Code (Anthropic) assisted the general-rational software extension, the certified weights, the regression and verification suites, the Arb reference checker, the measurement tooling, the formulation audit of Supplement S1, the code-to-manuscript audit and proposed manuscript revisions, under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting and review, source analysis, formulation-audit and verification-code preparation, manuscript integration and editing. Jenni AI assisted academic editing and review comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.
++
++\subsection*{Funding}
++
++[To be added.]
++
++\subsection*{Competing interests}
++
++[To be added.]
+diff --git a/designed/chunks/d10.tex b/designed/chunks/d10.tex
+index 919c768..9989cb1 100644
+--- a/designed/chunks/d10.tex
++++ b/designed/chunks/d10.tex
+@@ -8,25 +8,25 @@
+ \bibitem{r1}
+ Dario~A. Bini and Leonardo Robol. 2014.
+ \newblock Solving secular and polynomial equations: a multiprecision algorithm.
+-\newblock \emph{J. Comput. Appl. Math.} 272 (2014), 276--292.
++\newblock \emph{J. Comput. Appl. Math.} 272 (2014), 276-292.
+ \newblock \href{https://doi.org/10.1016/j.cam.2013.04.037}{doi:\nolinkurl{10.1016/j.cam.2013.04.037}}
+ 
+ \bibitem{r2}
+ Ignace Bogaert. 2014.
+ \newblock Iteration-free computation of Gauss-Legendre quadrature nodes and weights.
+-\newblock \emph{SIAM Journal on Scientific Computing} 36, 3 (2014), A1008--A1026.
++\newblock \emph{SIAM Journal on Scientific Computing} 36, 3 (2014), A1008-A1026.
+ \newblock \href{https://doi.org/10.1137/140954969}{doi:\nolinkurl{10.1137/140954969}}
+ 
+ \bibitem{r3}
+ James Bremer and Haizhao Yang. 2020.
+ \newblock Fast algorithms for Jacobi expansions via nonoscillatory phase functions.
+-\newblock \emph{IMA J. Numer. Anal.} 40, 3 (2020), 2019--2051.
++\newblock \emph{IMA J. Numer. Anal.} 40, 3 (2020), 2019-2051.
+ \newblock \href{https://doi.org/10.1093/imanum/drz016}{doi:\nolinkurl{10.1093/imanum/drz016}}
+ 
+ \bibitem{r4}
+ Dariusz~W. Brzezi\'nski. 2018.
+ \newblock Computation of Gauss-Jacobi quadrature nodes and weights with arbitrary precision.
+-\newblock In \emph{Proceedings of the 2018 Federated Conference on Computer Science and Information Systems (FedCSIS) (Annals of Computer Science and Information Systems, Vol.~15)}. 297--306.
++\newblock In \emph{Proceedings of the 2018 Federated Conference on Computer Science and Information Systems (FedCSIS) (Annals of Computer Science and Information Systems, Vol.~15)}. 297-306.
+ \newblock \href{https://doi.org/10.15439/2018F107}{doi:\nolinkurl{10.15439/2018F107}}
+ 
+ \bibitem{r5}
+@@ -38,25 +38,26 @@ Matthieu Cadiot, Jonathan Jaquette, Jean-Philippe Lessard, and Akitoshi Takayasu
+ \bibitem{r6}
+ Revaz Chikashua. 2009.
+ \newblock \emph{Numerical realization of variational-discrete methods for boundary-value problems using Jacobi polynomials and high-precision root computation}.
+-\newblock Master's thesis. Ivane Javakhishvili Tbilisi State University.
+-\newblock Master's thesis completed in 2009. Supervisor: Tamaz Vashakmadze.
++\newblock Master's thesis, Ivane Javakhishvili Tbilisi State University.
++\newblock Supervisor: Tamaz Vashakmadze.
+ 
+ \bibitem{r7}
+-Revaz Chikashua. 2026.
++{\raggedright Revaz Chikashua. 2026.
+ \newblock JacobiRoots: certified general Jacobi roots and Gauss-Jacobi weights.
+ \newblock Version-controlled source and evidence repository.
+-\newblock \mbox{\url{https://github.com/rezochika/JacobiRoots/tree/v1.0.2}}
++\newblock \mbox{\url{https://github.com/rezochika/JacobiRoots/tree/v1.0.2}}.
+ \newblock Evidence tag v1.0.2, commit 16e13b01d27676444d7e459a5ba61d215b9013ae; numerical source commit 5fb6e439a5d1d2f905da6b1332611cdf3faa51b9.
++\newblock Released under the MIT licence. The source-and-evidence snapshots are available to reviewers on request; a public archive with a DOI will accompany publication.\par}
+ 
+ \bibitem{r8}
+ James Demmel, Inderjit Dhillon, and Huan Ren. 1995.
+ \newblock On the correctness of some bisection-like parallel eigenvalue algorithms in floating point arithmetic.
+-\newblock \emph{Electronic Transactions on Numerical Analysis} 3 (1995), 116--149.
++\newblock \emph{Electronic Transactions on Numerical Analysis} 3 (1995), 116-149.
+ 
+ \bibitem{r9}
+ Laurent Fousse. 2007.
+ \newblock Accurate multiple-precision Gauss-Legendre quadrature.
+-\newblock In \emph{Proceedings of the 18th IEEE Symposium on Computer Arithmetic (ARITH-18)}. IEEE, 150--160.
++\newblock In \emph{Proceedings of the 18th IEEE Symposium on Computer Arithmetic (ARITH-18)}. IEEE, 150-160.
+ \newblock \href{https://doi.org/10.1109/ARITH.2007.8}{doi:\nolinkurl{10.1109/ARITH.2007.8}}
+ 
+ \bibitem{r10}
+@@ -73,31 +74,31 @@ Walter Gautschi. 2004.
+ \bibitem{r12}
+ Amparo Gil, Javier Segura, and Nico~M. Temme. 2019.
+ \newblock Noniterative computation of Gauss-Jacobi quadrature.
+-\newblock \emph{SIAM Journal on Scientific Computing} 41, 1 (2019), A668--A693.
++\newblock \emph{SIAM Journal on Scientific Computing} 41, 1 (2019), A668-A693.
+ \newblock \href{https://doi.org/10.1137/18M1179006}{doi:\nolinkurl{10.1137/18M1179006}}
+ 
+ \bibitem{r13}
+ Amparo Gil, Javier Segura, and Nico~M. Temme. 2021.
+ \newblock Fast and reliable high-accuracy computation of Gauss-Jacobi quadrature.
+-\newblock \emph{Numerical Algorithms} 87, 4 (2021), 1391--1419.
++\newblock \emph{Numerical Algorithms} 87, 4 (2021), 1391-1419.
+ \newblock \href{https://doi.org/10.1007/s11075-020-01012-6}{doi:\nolinkurl{10.1007/s11075-020-01012-6}}
+ 
+ \bibitem{r14}
+ Amparo Gil, Javier Segura, and Nico~M. Temme. 2026.
+ \newblock Fast and accurate computation of classical Gaussian quadratures.
+-\newblock \emph{SIAM Journal on Scientific Computing} 48, 3 (2026), B289--B316.
++\newblock \emph{SIAM Journal on Scientific Computing} 48, 3 (2026), B289-B316.
+ \newblock \href{https://doi.org/10.1137/25M1755448}{doi:\nolinkurl{10.1137/25M1755448}}
+ 
+ \bibitem{r15}
+ Andreas Glaser, Xiangtao Liu, and Vladimir Rokhlin. 2007.
+ \newblock A fast algorithm for the calculation of the roots of special functions.
+-\newblock \emph{SIAM Journal on Scientific Computing} 29, 4 (2007), 1420--1438.
++\newblock \emph{SIAM Journal on Scientific Computing} 29, 4 (2007), 1420-1438.
+ \newblock \href{https://doi.org/10.1137/06067016X}{doi:\nolinkurl{10.1137/06067016X}}
+ 
+ \bibitem{r16}
+ Gene~H. Golub and John~H. Welsch. 1969.
+ \newblock Calculation of Gauss quadrature rules.
+-\newblock \emph{Math. Comp.} 23, 106 (1969), 221--230.
++\newblock \emph{Math. Comp.} 23, 106 (1969), 221-230.
+ \newblock \href{https://doi.org/10.1090/S0025-5718-69-99647-1}{doi:\nolinkurl{10.1090/S0025-5718-69-99647-1}}
+ 
+ \bibitem{r17}
+@@ -109,32 +110,32 @@ Torbj\"orn Granlund and the GMP development team. 2023.
+ \bibitem{r18}
+ Nicholas Hale and Alex Townsend. 2013.
+ \newblock Fast and accurate computation of Gauss-Legendre and Gauss-Jacobi quadrature nodes and weights.
+-\newblock \emph{SIAM Journal on Scientific Computing} 35, 2 (2013), A652--A674.
++\newblock \emph{SIAM Journal on Scientific Computing} 35, 2 (2013), A652-A674.
+ \newblock \href{https://doi.org/10.1137/120889873}{doi:\nolinkurl{10.1137/120889873}}
+ 
+ \bibitem{r19}
+ Fredrik Johansson. 2017.
+ \newblock Arb: efficient arbitrary-precision midpoint-radius interval arithmetic.
+-\newblock \emph{IEEE Trans. Comput.} 66, 8 (2017), 1281--1292.
++\newblock \emph{IEEE Trans. Comput.} 66, 8 (2017), 1281-1292.
+ \newblock \href{https://doi.org/10.1109/TC.2017.2690633}{doi:\nolinkurl{10.1109/TC.2017.2690633}}
+ 
+ \bibitem{r20}
+ Fredrik Johansson and Marc Mezzarobba. 2018.
+ \newblock Fast and rigorous arbitrary-precision computation of Gauss-Legendre quadrature nodes and weights.
+-\newblock \emph{SIAM Journal on Scientific Computing} 40, 6 (2018), C726--C747.
++\newblock \emph{SIAM Journal on Scientific Computing} 40, 6 (2018), C726-C747.
+ \newblock \href{https://doi.org/10.1137/18M1170133}{doi:\nolinkurl{10.1137/18M1170133}}
+ 
+ \bibitem{r21}
+ Alexander Kobel, Fabrice Rouillier, and Michael Sagraloff. 2016.
+-\newblock Computing real roots of real polynomials .~.~.\ and now for real!.
+-\newblock In \emph{Proceedings of the ACM International Symposium on Symbolic and Algebraic Computation (ISSAC 2016)}. Association for Computing Machinery, 303--310.
++\newblock Computing real roots of real polynomials .~.~.\ and now for real!
++\newblock In \emph{Proceedings of the ACM International Symposium on Symbolic and Algebraic Computation (ISSAC 2016)}. Association for Computing Machinery, 303-310.
+ \newblock \href{https://doi.org/10.1145/2930889.2930937}{doi:\nolinkurl{10.1145/2930889.2930937}}
+ 
+ \bibitem{r22}
+ F.~W.~J. Olver, A.~B. Olde~Daalhuis, D.~W. Lozier, B.~I. Schneider, R.~F. Boisvert, C.~W. Clark, B.~R. Miller, B.~V. Saunders, H.~S. Cohl, and M.~A. McClain. 2026.
+ \newblock NIST Digital Library of Mathematical Functions.
+ \newblock \url{https://dlmf.nist.gov/}.
+-\newblock F.~W.~J. Olver et al., editors. Release 1.2.8 of 2026-09-15.
++\newblock Release 1.2.8 of 2026-09-15.
+ 
+ \bibitem{r23}
+ Beresford~N. Parlett. 1998.
+@@ -145,25 +146,25 @@ Beresford~N. Parlett. 1998.
+ \bibitem{r24}
+ Knut Petras. 1999.
+ \newblock On the computation of the Gauss-Legendre quadrature formula with a given precision.
+-\newblock \emph{J. Comput. Appl. Math.} 112 (1999), 253--267.
++\newblock \emph{J. Comput. Appl. Math.} 112 (1999), 253-267.
+ \newblock \href{https://doi.org/10.1016/S0377-0427(99)00225-3}{doi:\nolinkurl{10.1016/S0377-0427(99)00225-3}}
+ 
+ \bibitem{r25}
+ Siegfried~M. Rump. 2010.
+ \newblock Verification methods: rigorous results using floating-point arithmetic.
+-\newblock \emph{Acta Numerica} 19 (2010), 287--449.
++\newblock \emph{Acta Numerica} 19 (2010), 287-449.
+ \newblock \href{https://doi.org/10.1017/S096249291000005X}{doi:\nolinkurl{10.1017/S096249291000005X}}
+ 
+ \bibitem{r26}
+ Theodor Schneider. 1941.
+ \newblock Zur Theorie der Abelschen Funktionen und Integrale.
+-\newblock \emph{Journal f\"ur die reine und angewandte Mathematik} 183 (1941), 110--128.
++\newblock \emph{Journal f\"ur die reine und angewandte Mathematik} 183 (1941), 110-128.
+ \newblock \href{https://doi.org/10.1515/crll.1941.183.110}{doi:\nolinkurl{10.1515/crll.1941.183.110}}
+ 
+ \bibitem{r27}
+ Ulrike Storck. 1993.
+ \newblock Verified calculation of the nodes and weights for Gaussian quadrature formulas.
+-\newblock \emph{Interval Computations} 4 (1993), 114--124.
++\newblock \emph{Interval Computations}, no.~4 (1993), 114-124.
+ 
+ \bibitem{r28}
+ G\'abor Szeg\H{o}. 1975.
+@@ -180,13 +181,12 @@ The FLINT team. 2026.
+ \bibitem{r30}
+ Tamaz Vashakmadze and Revaz Chikashua. 2026.
+ \newblock Orthogonal-polynomial methods for boundary-value problems and secular equations.
+-\newblock (2026).
+-\newblock Author-supplied manuscript on boundary correction, Galerkin pencils and predecessor symmetric-root experiments.
++\newblock Companion report, evidence snapshot v1.0.1; boundary correction, Galerkin pencils, predecessor symmetric-root experiments, and the JacobiRoots algorithm, native evidence and route L and G comparison runs shared with this article.
+ 
+ \bibitem{r31}
+ Tamaz~S. Vashakmadze, Rezo Chikashua, and Gela Manelidze. 2013.
+ \newblock To problem of reliable calculation of coefficients of secular equation by special functions.
+-\newblock \emph{AIP Conference Proceedings} 1558 (2013), 1164--1166.
++\newblock \emph{AIP Conference Proceedings} 1558 (2013), 1164-1166.
+ \newblock \href{https://doi.org/10.1063/1.4825715}{doi:\nolinkurl{10.1063/1.4825715}}
+ 
+ \bibitem{r32}
+diff --git a/designed/preamble.tex b/designed/preamble.tex
+index a156076..292d58c 100644
+--- a/designed/preamble.tex
++++ b/designed/preamble.tex
+@@ -42,6 +42,11 @@
+ % The refined draft uses margin protrusion (punctuation hangs past the right edge).
+ \usepackage[protrusion=true,expansion=false]{microtype}
+ \usepackage[numbers,sort&compress]{natbib}
++% Dash policy: compressed citation ranges print a hyphen ([12-15]); natbib hard-codes an en dash in \NAT@citexnum.
++\usepackage{etoolbox}
++\makeatletter
++\patchcmd{\NAT@citexnum}{--\NAT@penalty}{-\NAT@penalty}{}{\PackageError{preamble}{natbib citation-range dash patch failed}{}}
++\makeatother
+ 
+ \definecolor{jrteal}{HTML}{275F75}   % headings, labels, links (measured from the refined draft)
+ \definecolor{jrdark}{HTML}{24323E}   % heading text, subtitle, authors (the refined draft uses the body color)
+diff --git a/v5/chunks/v01.tex b/v5/chunks/v01.tex
+index 6ebcbe6..8e0ed81 100644
+--- a/v5/chunks/v01.tex
++++ b/v5/chunks/v01.tex
+@@ -7,13 +7,16 @@
+ {\large Boundary correction, exact Galerkin pencils, and certified general Jacobi nodes and weights\par}
+ \vspace{16.4pt}
+ {\large Tamaz Vashakmadze\hspace{40pt}Revaz Chikashua\par}
++\vspace{4pt}
++{\small [Affiliations, addresses, e-mail addresses and ORCIDs to be added]\par}
++{\small Corresponding author: [to be added]\par}
+ \vspace{10.5pt}
+ {\large Companion report - evidence snapshot v1.0.1\par}
+ \end{center}
+ \vspace{22.3pt}
+ 
+ {\large\bfseries Abstract\par}\vspace{-0.5pt}
+-This article connects orthogonal-polynomial boundary-value discretization with certified characteristic computation. Legendre trial functions yield rational banded Galerkin matrices. An endpoint correction produces finite-rank weighted matrix updates, with a trace lemma identifying the range in which the trial spaces conform to a closed Dirichlet energy space. The rational spectral pencil admits exact polynomial-coefficient computation and an even-parameter symmetry. For general rational Jacobi parameters $\alpha,\beta>-1$, \JR{} separates Newton candidates from exact dyadic residual inclusion, root identification, and correctly rounded decimal output. Gaussian weights are enclosed through complete-node products or a selected eigenvector and a proved spectral gap when the binary exponents of the normalization constants lie within $\pm 2^{24}$; other weight requests are refused. An independent small-order reimplementation checks the certificate formulas. Native execution of the pinned C++ implementation comprises 40 runs, including complete rules through $n=10^4$, selected node-weight pairs through $n=10^7$, and, in separate cases, requests through $10^4$ digits. An Arb-based reference checker confirms 20,383 printed node values and 19,368 unnormalized weights with the guarantees asserted by each status. A 105-pair normalization sweep has 101 verified pairs and four correctly refused out-of-range pairs; correctness checks are reproduced on Linux. Comparisons distinguish dedicated Gauss-Legendre routines, generic complete-rule isolation, and a user-written selected-node route, with their timing boundaries stated explicitly. The contribution is a reproducible formulation and independently checked implementation, connected to the earlier variational and secular-equation constructions.
++This report connects orthogonal-polynomial boundary-value discretization with certified characteristic computation. Legendre trial functions yield rational banded Galerkin matrices. An endpoint correction produces finite-rank weighted matrix updates, with a trace lemma identifying the range in which the trial spaces conform to a closed Dirichlet energy space. The rational spectral pencil admits exact polynomial-coefficient computation and an even-parameter symmetry. For general rational Jacobi parameters $\alpha,\beta>-1$, \JR{} separates Newton candidates from exact dyadic residual inclusion, root identification, and correctly rounded decimal output. Gaussian weights are enclosed through complete-node products or a selected eigenvector and a proved spectral gap when the binary exponents of the normalization constants lie within $\pm 2^{24}$; other weight requests are refused. An independent small-order reimplementation checks the certificate formulas. Native execution of the pinned C++ implementation comprises 40 runs, including complete rules through $n=10^4$, selected node-weight pairs through $n=10^7$, and, in separate cases, requests through $10^4$ digits. An Arb-based reference checker confirms 20,383 printed node values and 19,368 unnormalized weights with the guarantees asserted by each status. A 105-pair normalization sweep has 101 verified pairs and four correctly refused out-of-range pairs; correctness checks are reproduced on Linux. Comparisons distinguish dedicated Gauss-Legendre routines, generic complete-rule isolation, and an author-written selected-node route, with their timing boundaries stated explicitly. The contribution is a reproducible formulation and independently checked implementation, shared with the standalone article \cite{r47} and connected to the earlier variational and secular-equation constructions.
+ 
+ \textbf{Keywords:} Legendre-Galerkin method; general Jacobi polynomials; Gauss-Jacobi quadrature; weighted energy spaces; matrix pencil; exact residual; correct rounding; certified computation.
+ 
+@@ -23,11 +26,11 @@ Orthogonal-polynomial recurrences organize the construction of sparse variationa
+ 
+ The starting sources are R. Chikashua's 2009 master's thesis, supervised by Tamaz Vashakmadze \cite{r1}, and the full proceedings article by Vashakmadze, Chikashua, and Manelidze \cite{r2}. The thesis supplies the Legendre differential-equation constructions and a symmetric Jacobi-root recurrence. The proceedings article combines special-function evaluation, characteristic-coefficient calculation, and Graeffe squaring. The present root and quadrature formulation is based on the second author's \JR{} repository at a fixed commit \cite{r3}.
+ 
+-The article has four connected components. First, an endpoint correction of the integrated Gegenbauer functions has explicit finite-rank matrix updates and a stated continuous interpretation. Second, rational Galerkin matrices define a polynomial pencil whose coefficient and adjugate recurrences have checked exact divisions and a parity symmetry. Third, the general Jacobi implementation separates numerical candidate generation from node inclusion, indexing, and decimal rounding. Fourth, two weight-certification paths provide complete Gaussian rules or one selected node-weight pair. The last two components are developed together in Section~\ref{sec:5} because accurate nodes alone do not certify accurate weights.
++The report has four connected components. First, an endpoint correction of the integrated Gegenbauer functions has explicit finite-rank matrix updates and a stated continuous interpretation. Second, rational Galerkin matrices define a polynomial pencil whose coefficient and adjugate recurrences have checked exact divisions and a parity symmetry. Third, the general Jacobi implementation separates numerical candidate generation from node inclusion, indexing, and decimal rounding. Fourth, two weight-certification paths provide complete Gaussian rules or one selected node-weight pair. The last two components are developed together in Section~\ref{sec:5} because accurate nodes alone do not certify accurate weights.
+ 
+ The classical ingredients are identified as such: the sparse Legendre basis \cite{r4}, the Jacobi-matrix and Gaussian-rule identities \cite{r5}, \cite{r6}, boundary-adapted generalized Jacobi constructions \cite{r7}, residual and inertia bounds \cite{r8}, \cite{r9}, and characteristic-polynomial and pencil algorithms \cite{r10}, \cite{r11}, \cite{r12}, \cite{r13}, \cite{r14}, \cite{r15}. Verified numerical methods supply the broader context \cite{r16}. Section~\ref{sec:5} contributes a specified and tested acceptance procedure; Section~\ref{sec:1.3} compares its scope with existing methods and software.
+ 
+-This companion report retains the broader boundary-value and pencil development. The standalone article \cite{r47} focuses on the same \JR{} implementation and shared native correctness evidence, and reports a later selected-node comparison session. The overlapping software descriptions and results are not separate experimental contributions. The evidence snapshot used here remains v1.0.1.
++This companion report retains the broader boundary-value and pencil development. The standalone article \cite{r47} focuses on the same \JR{} implementation and shared native correctness evidence, and reports a later load-gated selected-node comparison session. The algorithm description and native correctness evidence in Sections~\ref{sec:5} and \ref{sec:9.3}-\ref{sec:9.5} are shared with \cite{r47}; they are not independent confirmations. This report uses evidence snapshot v1.0.1 (\texttt{7522b27}); \cite{r47} uses v1.0.2, which has the same C++ source and native records.
+ 
+ \subsection{Relationship to the 2013 article}\label{sec:1.1}
+ 
+@@ -68,10 +71,10 @@ Method & Parameters / representation & Nodes and weights & Root index & Decimal
+ Floating-point / asymptotic methods \cite{r6}, \cite{r18}, \cite{r19}, \cite{r20}, \cite{r21}, \cite{r22} & Real parameters; method-specific ranges & Accuracy analysis and tests; not enclosing implementations & From construction & Not certified by these implementations & Available in suitable asymptotic methods; scope varies \\
+ Arb dedicated Gauss-Legendre \cite{r23}, \cite{r24} & Legendre & Certified balls for nodes and weights & Analytic indexing & User precision loop for decimal rounding & Yes; dedicated routine \\
+ Generic FLINT all-roots route G \cite{r25}, \cite{r26} & Exact polynomial from rational parameters & Root isolation; weights from user-supplied Arb calculation & Sort disjoint complete enclosures & User rounding loop; ties may need exact arithmetic & The measured route first isolates all roots \\
+-User-written Arb route S (Section~\ref{sec:9.5}) & Rational Jacobi parameters in the implemented route & Sturm/ball root proof; Szeg\H{o} weight enclosure & A posteriori Sturm counts & User rounding loop; no general tie resolver in timed route & Yes; 12-19 passes in measured cases \\
++Author-written Arb route S (Section~\ref{sec:9.5}) & Rational Jacobi parameters in the implemented route & Sturm/ball root proof; Szeg\H{o} weight enclosure & A posteriori Sturm counts & User rounding loop; exact node-tie test only for $n\le 2000$; no weight-tie resolver & Yes; 12-19 passes in measured cases \\
+ MPSolve \cite{r27} & Polynomial or supported secular representation & Root inclusion discs; no Gaussian weights & Root/cluster inclusion, not the Jacobi index interface & No matched decimal node/weight interface assessed & Not assessed for this node-weight task \\
+ Earlier validated Gauss frameworks \cite{r28}, \cite{r29}, \cite{r30} & General weights or Jacobi / Legendre according to source; Cadiot: $\alpha,\beta>-1$ & Validated methods; Fousse also addresses binary correct rounding & From the respective validation construction & Output conventions depend on source & A matching selected rational-input interface is not established here \\
+-\JR{} (this work) & Exact rational $\alpha,\beta>-1$; weights limited by normalization exponent caps $\pm 2^{24}$ (Section~\ref{sec:5.7}) & Residual node inclusion; two weight-enclosure paths & Completeness, Sturm or supported Bruns predicates & Nodes: $d$ places; weights: $d$ significant digits; explicit unresolved states & Yes; linear arithmetic per pass; selected cases through $n=10^7$ \\
++\JR{} \cite{r3}, \cite{r47} & Exact rational $\alpha,\beta>-1$; weights limited by normalization exponent caps $\pm 2^{24}$ (Section~\ref{sec:5.7}) & Residual node inclusion; two weight-enclosure paths & Completeness, Sturm or supported Bruns predicates & Nodes: $d$ places; weights: $d$ significant digits; explicit unresolved states & Yes; linear arithmetic per pass; selected cases through $n=10^7$ \\
+ \bottomrule
+ \end{tabular}}
+ \endgroup
+@@ -79,7 +82,7 @@ Earlier validated Gauss frameworks \cite{r28}, \cite{r29}, \cite{r30} & General
+ 
+ Verified Gauss-rule computation has earlier precedents \cite{r28}, \cite{r30}, \cite{r31}. In particular, the Jacobi framework of Cadiot and coauthors admits parameters greater than $-1$ and validates an eigenpair formulation \cite[Sec.~2]{r29}. Their specialized normalization formulas and examples must not be confused with the parameter domain of the theoretical framework. Brzezi\'nski treats arbitrary-precision Jacobi computation \cite{r32}. Availability of the same rational-input command-line interface or decimal-midpoint handling in these works is not established here.
+ 
+-\JR{} combines a dedicated rational-parameter interface, complete rules or one selected node-weight pair, a posteriori indexing, correctly rounded requested decimal output with exact node-tie handling within a size limit, explicit failure states, and independent checks. None of the mathematical ingredients is claimed as new in isolation. The user-written Arb route in Section~\ref{sec:9.5} shows that selected certified pairs are not a capability unique to this program. The contribution is the implemented combination, its stated acceptance procedure, and a reproducible account of its useful regimes and limitations.
++\JR{} combines a dedicated rational-parameter interface, complete rules or one selected node-weight pair, a posteriori indexing, correctly rounded requested decimal output with exact node-tie handling within a size limit, explicit failure states, and independent checks. None of the mathematical ingredients is claimed as new in isolation. The author-written Arb route in Section~\ref{sec:9.5} shows that selected certified pairs are not a capability unique to this program. The contribution is the implemented combination, its stated acceptance procedure, and a reproducible account of its useful regimes and limitations.
+ 
+-Dedicated Arb Gauss-Legendre kernels are faster in the measured Legendre cases. For the two measured unequal-parameter pairs, the complete-rule comparison distinguishes the generic root-isolation route from \JR{} at the tested orders and precisions. Selected-node timing samples are reported as exploratory because of concurrent load. The evidence does not establish a uniformly fastest method for general Jacobi parameters. Fast floating-point methods remain relevant when an enclosure and correctly rounded output are not required \cite{r18}, \cite{r19}, \cite{r21}, \cite{r22}.
++Dedicated Arb Gauss-Legendre kernels are faster in the measured Legendre cases. For the two measured unequal-parameter pairs, the complete-rule comparison distinguishes the generic root-isolation route from \JR{} at the tested orders and precisions. Selected-node timing samples are reported as exploratory because of concurrent load; a later load-gated session is reported in \cite{r47}. The evidence does not establish a uniformly fastest method for general Jacobi parameters. Fast floating-point methods remain relevant when an enclosure and correctly rounded output are not required \cite{r18}, \cite{r19}, \cite{r21}, \cite{r22}.
+ 
+diff --git a/v5/chunks/v02.tex b/v5/chunks/v02.tex
+index 9e6aec1..b20caf2 100644
+--- a/v5/chunks/v02.tex
++++ b/v5/chunks/v02.tex
+@@ -1,6 +1,6 @@
+ % Chunk v02: refined pages 4-7, Sections 2 and 3, equations (1)-(15), Proposition 1, Algorithm 1.
+ \section{Polynomial identities, notation, and admissible spaces}\label{sec:2}
+-All one-dimensional integrals without explicit limits are over $[-1,1]$. The tensor-product domain is $\Omega=(-1,1)^2$. The modal indices $i,j$ are one-based; the root index $k$ in Section~\ref{sec:5} is zero-based. We use $N$ for the boundary-value truncation order, $n$ for a polynomial order or matrix dimension as stated locally, $\alpha,\beta$ for the independent Jacobi parameters in Section~\ref{sec:5} (and $a$ when they coincide), $\lambda$ for a Gegenbauer parameter, and $\theta$ for the numerical value of the formal parameter $t$. The symbol $L$ without subscript denotes the denominator-clearing multiplier; $\mathcal{N}(t)$ is a Sturm count, and $\eta=1/\|v\|_2$ is used in the selected-weight bound. Section~\ref{sec:4} uses $b^{(w)}$ for its weighted linear-form vector. Section~\ref{sec:7} uses $\eta_\theta$ and $\rho_c$ for parameter and coefficient error bounds. Graeffe coefficients carry the superscript $(G)$. The Legendre degree $m$ is local to \eqref{eq:1}, \eqref{eq:2}, the derivation of \eqref{eq:8}, \eqref{eq:76}, and Section~\ref{sec:9.6}; the parity factorization instead uses $m_G=\lfloor n/2\rfloor$.
++All one-dimensional integrals without explicit limits are over $[-1,1]$. The tensor-product domain is $\Omega=(-1,1)^2$. The modal indices $i,j$ are one-based; the root index $k$ in Section~\ref{sec:5} is zero-based. We use $N$ for the boundary-value truncation order, $n$ for a polynomial order or matrix dimension as stated locally, $\alpha,\beta$ for the independent Jacobi parameters in Section~\ref{sec:5} (and $a$ when they coincide), $\lambda$ for a Gegenbauer parameter, and an unsubscripted $\theta$ for the numerical value of the formal parameter $t$. The symbol $L$ without subscript denotes the denominator-clearing multiplier; $\mathcal{N}(t)$ is a Sturm count, and $\eta=1/\|v\|_2$ is used in the selected-weight bound. Section~\ref{sec:4} uses $b^{(w)}$ for its weighted linear-form vector. Section~\ref{sec:7} uses $\eta_\theta$ and $\rho_c$ for parameter and coefficient error bounds. Graeffe coefficients carry the superscript $(G)$. The Legendre degree $m$ is local to \eqref{eq:1}, \eqref{eq:2}, the derivation of \eqref{eq:8}, \eqref{eq:76}, and Section~\ref{sec:9.6}; the parity factorization instead uses $m_G=\lfloor n/2\rfloor$.
+ 
+ The Legendre normalization and recurrence are
+ \begin{equation}\label{eq:1}
+diff --git a/v5/chunks/v03.tex b/v5/chunks/v03.tex
+index df32b00..6228aa2 100644
+--- a/v5/chunks/v03.tex
++++ b/v5/chunks/v03.tex
+@@ -90,7 +90,7 @@ The trial and test polynomials vanish at both endpoints for every parameter allo
+ \begin{equation}\label{eq:26}
+ \widetilde{\mathcal{K}} = -\bigl( \widetilde{H}^w_y \otimes \widetilde{K}_x + \widetilde{K}_y \otimes \widetilde{H}^w_x \bigr).
+ \end{equation}
+-This is a conforming polynomial discretization in the trace-admissible range for both coordinate weights, not a parameter-uniform approximation theorem. For any proposed stationary split $\mathcal{K} = \mathcal{B} + \mathcal{R}$, convergence from every initial vector still requires
++This is a conforming polynomial discretization in the trace-admissible range for both coordinate weights, not a parameter-uniform approximation theorem. For any proposed stationary split $\mathcal{K} = \mathcal{B} + \mathcal{R}$, convergence from every initial vector still requires the spectral-radius condition
+ \begin{equation}\label{eq:27}
+ \varrho(\mathcal{B}^{-1}\mathcal{R}) < 1.
+ \end{equation}
+diff --git a/v5/chunks/v04.tex b/v5/chunks/v04.tex
+index 41507ac..a05132b 100644
+--- a/v5/chunks/v04.tex
++++ b/v5/chunks/v04.tex
+@@ -16,9 +16,7 @@ The $\xi_j$ are the simple zeros of $P_n^{(\alpha,\beta)}$. The associated Gauss
+ \end{equation}
+ These statements concern exact nodes and weights \cite{r5}, Eqs.~3.5.26 and 3.5.32, \cite{r6}; simplicity of the zeros is stated in \cite[Sec.~18.2(vi)]{r5}.
+ 
+-The implementation parses integer, rational, and finite-decimal parameter strings into exact rational numbers.
+-
+-Each integer field, including a denominator, may carry a sign, and a decimal may omit either its integer or its fractional digits; exponent notation and zero denominators are rejected. A requested precision $d$ means $d$ \textbf{places after the decimal point for a node}, but $d$ \textbf{significant decimal digits for a weight}. The target is nearest rounding with exact halfway cases rounded away from zero. Node midpoints are resolved by counting (Section~\ref{sec:5.6}); the weight path has no exact-midpoint resolver and can report undecided rounding (Section~\ref{sec:5.10}). A successful run proves the requested indices, output rounding, and radii about the displayed values. Weights are optional.
++The implementation parses integer, rational, and finite-decimal parameter strings into exact rational numbers. Each integer field, including a denominator, may carry a sign, and a decimal may omit either its integer or its fractional digits; exponent notation and zero denominators are rejected. A requested precision $d$ means $d$ \textbf{places after the decimal point for a node}, but $d$ \textbf{significant decimal digits for a weight}. The target is nearest rounding with exact halfway cases rounded away from zero. Node midpoints are resolved by counting (Section~\ref{sec:5.6}); the weight path has no exact-midpoint resolver and can report undecided rounding (Section~\ref{sec:5.10}). A successful run proves the requested indices, output rounding, and radii about the displayed values. Weights are optional.
+ 
+ For $\alpha=\beta$ as exact rationals, only the $\lfloor n/2\rfloor$ positive zeros and their weights are computed and printed; reflection $x\mapsto -x$, with unchanged weights, completes the rule. In all-root mode with weights and odd $n$, the exact central zero and its weight are also printed; without weights the central zero is omitted. In symmetric single-root mode only positive roots are selectable. Unequal parameters are processed without reflection.
+ 
+@@ -32,7 +30,7 @@ b_1^2&=\frac{4(1+\alpha)(1+\beta)}{(s+2)^2(s+3)}, & b_k^2&=\frac{4k(k+\alpha)(k+
+ \end{equation}
+ The separate formulas for $a_0$ and $b_1^2$ remove the apparent singularities at $s=0$ and $s=-1$. All later denominators and all $b_k^2$ are positive in the input range. These are the standard monic Jacobi coefficients \cite{r5}, Eqs.~3.5.33\_1-3.5.33\_2. The \texttt{Coeffs} constructor writes $\alpha=A/Q$ and $\beta=B/Q$ over a common positive denominator. \texttt{Coeffs::diag} and \texttt{Coeffs::offdiag2} then form the integer numerators and denominators of~\eqref{eq:30}, or directly those of~\eqref{eq:31} for equal parameters, without floating-point conversion.
+ 
+-When $\alpha=\beta=a$, the diagonal in \eqref{eq:30} vanishes and $a_k=0$ and
++When $\alpha=\beta=a$, the diagonal in \eqref{eq:30} vanishes and
+ \begin{equation}\label{eq:31}
+ b_1^2=\frac{1}{2a+3},\qquad b_k^2=\frac{k(k+2a)}{(2k+2a-1)(2k+2a+1)},\quad k\ge 2.
+ \end{equation}
+@@ -68,9 +66,7 @@ The initial cosine estimate is
+ \begin{equation}\label{eq:35}
+ x_k^{(0)}=\cos\!\left(\frac{\pi(4k+2\alpha+3)}{4n+2(\alpha+\beta)+2}\right).
+ \end{equation}
+-It is only the first trial point of the scaled bracket search, which is always run for non-Chebyshev inputs. An out-of-bracket seed is replaced by the bracket midpoint. The search targets the $k$-th largest eigenvalue of $\widehat{J}$ to an approximate tolerance $10^{-13}$ times its search bound, without using that heuristic tolerance as a certificate.
+-
+-A Newton correction of at most a quarter of this tolerance ends the search once approximate counts one tolerance on either side of the new point place the candidate within the updated bracket. These unverified counts do not establish the final root index.
++It is only the first trial point of the scaled bracket search, which is always run for non-Chebyshev inputs. An out-of-bracket seed is replaced by the bracket midpoint. The search targets the $k$-th largest eigenvalue of $\widehat{J}$ to an approximate tolerance $10^{-13}$ times its search bound, without using that heuristic tolerance as a certificate. A Newton correction of at most a quarter of this tolerance ends the search once approximate counts one tolerance on either side of the new point place the candidate within the updated bracket. These unverified counts do not establish the final root index.
+ 
+ After mapping back, MPFR refinement applies $x\leftarrow x-R_n(x)/R_n'(x)$. Write $\operatorname{bitlen}(n)=\lfloor\log_2 n\rfloor+1$. The initial target is
+ \[
+@@ -123,11 +119,7 @@ To enclose this quotient, compute integers
+ \begin{equation}\label{eq:40}
+ A_i^-\le Sa_i\le A_i^+,\qquad L_i\le Sb_i\le U_i.
+ \end{equation}
+-The diagonal bounds are rational floor and ceiling operations.
+-
+-Write $\isqrt(z)=\lfloor\sqrt{z}\rfloor$. For $b_i^2=\mathrm{num}_i/\mathrm{den}_i>0$, let $z_i=\lfloor S^2\mathrm{num}_i/\mathrm{den}_i\rfloor$ and $L_i=\isqrt(z_i)$.
+-
+-Since $\lfloor\sqrt{\lfloor y\rfloor}\rfloor=\lfloor\sqrt{y}\rfloor$ for $y\ge 0$, $L_i\le Sb_i<L_i+1$, with equality in the lower bound exactly when $Sb_i$ is an integer. Set $U_i=L_i$ only when both $S^2\mathrm{num}_i/\mathrm{den}_i$ is an integer and $L_i^2=z_i$; otherwise set $U_i=L_i+1$. Thus no rounded floating-point square root enters the coefficient enclosure.
++The diagonal bounds are rational floor and ceiling operations. Write $\isqrt(z)=\lfloor\sqrt{z}\rfloor$. For $b_i^2=\mathrm{num}_i/\mathrm{den}_i>0$, let $z_i=\lfloor S^2\mathrm{num}_i/\mathrm{den}_i\rfloor$ and $L_i=\isqrt(z_i)$. Since $\lfloor\sqrt{\lfloor y\rfloor}\rfloor=\lfloor\sqrt{y}\rfloor$ for $y\ge 0$, $L_i\le Sb_i<L_i+1$, with equality in the lower bound exactly when $Sb_i$ is an integer. Set $U_i=L_i$ only when both $S^2\mathrm{num}_i/\mathrm{den}_i$ is an integer and $L_i^2=z_i$; otherwise set $U_i=L_i+1$. Thus no rounded floating-point square root enters the coefficient enclosure.
+ 
+ With missing endpoint terms omitted, the scaled residual row is
+ \begin{equation}\label{eq:41}
+@@ -143,7 +135,7 @@ The radius is limited by the dyadic grid. If no $Sb_i$ is an integer, every off-
+ 
+ \subsection{Completeness and individual root indices}\label{sec:5.5}
+ \begin{proposition}[indexed node inclusion]\label{res:5}
+-In the unequal-parameter case, suppose $n$ residual intervals are ordered from right to left and pairwise disjoint. Each interval contains exactly one zero, and their order proves indices $0,\dots,n-1$. In the equal-parameter case it is sufficient that $m=\lfloor n/2\rfloor$ residual intervals be strictly positive, ordered, and pairwise disjoint; their reflections and the exact central zero for odd $n$ then form a complete indexed enclosure.
++In the unequal-parameter case, suppose $n$ residual intervals are ordered from right to left and pairwise disjoint. Each interval contains exactly one zero, and their order proves indices $0,\dots,n-1$. In the equal-parameter case it is sufficient that $m_G=\lfloor n/2\rfloor$ residual intervals be strictly positive, ordered, and pairwise disjoint; their reflections and the exact central zero for odd $n$ then form a complete indexed enclosure.
+ \end{proposition}
+ 
+ \begin{proof}
+@@ -158,8 +150,8 @@ has exactly $\mathcal{N}(t)$ negative pivots, by the $LDL^T$ congruence and Sylv
+ \begin{equation}\label{eq:44}
+ \mathcal{N}(c+2\rho)=k,\qquad \mathcal{N}(c-2\rho)=k+1
+ \end{equation}
+-identify the root in the narrower residual interval as $\xi_k$. If either pivot count at $c\pm 2\rho$ is undetermined, both are retried once at $c\pm 3\rho$ with doubled working precision. Decided counts that violate~\eqref{eq:44} fail the index test.
+-For a positive Legendre root the implementation first attempts inner-directed bounds from Bruns' inequality \cite{r33}, Thm.~6.21.2, Eq.~6.21.5. With the zero-based convention $\xi_k=\cos\theta_{k+1}$, it reads
++identify the root in the narrower residual interval as $\xi_k$. If either pivot count at $c\pm 2\rho$ is undetermined, both are retried once at $c\pm 3\rho$ with doubled working precision $2P$. Decided counts that violate~\eqref{eq:44} fail the index test.
++For a positive Legendre root the implementation first attempts inner-directed bounds from Bruns' inequality \cite{r33}, Thm.~6.21.2, Eq.~6.21.5. With the zero-based convention $\xi_k=\cos\vartheta_{k+1}$, it reads
+ \begin{equation}\label{eq:45}
+ \cos\frac{(2k+2)\pi}{2n+1}<\xi_k<\cos\frac{(2k+1)\pi}{2n+1}.
+ \end{equation}
+@@ -179,11 +171,7 @@ p=\begin{cases}
+ \ell_u+2\ell_v+7\bigl(\max\{\ell_A,\ell_B,\ell_Q\}+\operatorname{bitlen}(n)+3\bigr), & \alpha\ne\beta.
+ \end{cases}
+ \]
+-For a larger estimate the tie remains undecided (\texttt{DIGITS\_NOT\_CERTIFIED}); no partial exact computation is accepted as a rounding decision.
+-
+-For Legendre ties near $1/2$ the estimate admits $n\le 15{,}694$ at $d=100$ and $n\le 1{,}673$ at $d=1000$. The positive tie is rounded upward and the negative tie downward, in accordance with~\eqref{eq:46}.
+-
+-An interval that crosses two or more midpoints is not tested by counting; its node is marked for recomputation (Algorithm~\ref{alg:3}).
++For a larger estimate the tie remains undecided (\texttt{DIGITS\_NOT\_CERTIFIED}); no partial exact computation is accepted as a rounding decision. For Legendre ties near $1/2$ the estimate admits $n\le 15{,}694$ at $d=100$ and $n\le 1{,}673$ at $d=1000$. The positive tie is rounded upward and the negative tie downward, in accordance with~\eqref{eq:46}. An interval that crosses two or more midpoints is not tested by counting; its node is marked for recomputation (Algorithm~\ref{alg:3}).
+ 
+ For example,
+ \begin{equation}\label{eq:47}
+@@ -195,9 +183,7 @@ The reported absolute radius refers to the \textbf{printed decimal}:
+ \begin{equation}\label{eq:48}
+ r_{\mathrm{node}}=\rho+|z-c|,\qquad |\xi_k-z|\le r_{\mathrm{node}}\quad\text{when the index is proved.}
+ \end{equation}
+-Otherwise this radius only bounds the distance to some zero, not necessarily $\xi_k$. It is rounded upward for display; for 0.25 printed as 0.3 it is at least 0.05, however narrow the internal enclosure.
+-
+-If the endpoints round differently and no tie is decided, the printed decimal is $z=\mathcal{R}_d(c)$; it need not equal $\mathcal{R}_d(\xi_k)$, but the radius in~\eqref{eq:48} remains valid.
++Otherwise this radius only bounds the distance to some zero, not necessarily $\xi_k$. It is rounded upward for display; for 0.25 printed as 0.3 it is at least 0.05, however narrow the internal enclosure. If the endpoints round differently and no tie is decided, the printed decimal is $z=\mathcal{R}_d(c)$; it need not equal $\mathcal{R}_d(\xi_k)$, but the radius in~\eqref{eq:48} remains valid.
+ 
+ \begin{algo}{ (node certificate and decimal decision).}\label{alg:3}
+ Convert a candidate and recurrence vector to exact dyadics; form the integer residual bound~\eqref{eq:42}; prove completeness or the requested index; compare the decimal images of the enclosure endpoints; and resolve a single crossed midpoint by counting when possible. Unless the certificate precision is fixed by the user, recompute failed candidates at most three times with the increments in Section~\ref{sec:5.10}. The run is certified only when the inclusion, index or completeness, and requested rounding predicates pass for every requested node; otherwise its summary reports a weaker status, with failing nodes identified in diagnostics.
+diff --git a/v5/chunks/v05.tex b/v5/chunks/v05.tex
+index f05caef..a7c18b6 100644
+--- a/v5/chunks/v05.tex
++++ b/v5/chunks/v05.tex
+@@ -13,7 +13,7 @@ If both parameters are integers or half-integers not exceeding $2^{16}$, factori
+ \end{equation}
+ and exponentiates outward. Exact rational gamma arguments are enclosed before evaluation. Monotonicity of $\log\Gamma$ on either side of its positive minimizer $x_0\approx 1.4616$ gives endpoint bounds when the argument interval lies entirely on one side of the binary64 bracket $[1.461632144968362,1.461632144968363]$ of $x_0$. Every other argument interval lies between 1 and 2; there convexity bounds the value above, and $|\psi|\le\gamma_{\mathrm{E}}<0.58$ bounds it below; here $\psi$ is the digamma function and $\gamma_{\mathrm{E}}$ is Euler's constant. Precision includes the sizes of cancelling terms. MPFR's directed elementary and special-function operations supply this arithmetic layer \cite{r38}, \cite{r39}, \cite{r40}.
+ 
+-The supported binary exponents of $\mu_0$, $K_n'=4^{n-1}K_n$ in all-root mode, and each weight enclosure lie within $\pm 2^{24}$ in MPFR\textquotesingle s convention $x=m2^e$, $1/2\le|m|<1$, that is, $2^{-2^{24}-1}\le|x|<2^{2^{24}}$. When weights are requested, an out-of-range $\mu_0$ or, in all-root mode, $K_n'$ causes refusal before roots are computed (exit code 2); an out-of-range individual weight is reported as \texttt{undecided}. Section~\ref{sec:9.4} records total wall-clock times including normalization, which the internal candidate and certificate timers omit.
++The supported binary exponents of $\mu_0$, $K_n'=4^{n-1}K_n$ in all-root mode, and each weight enclosure lie within $\pm 2^{24}$ in MPFR's convention $x=m2^e$, $1/2\le|m|<1$, that is, $2^{-2^{24}-1}\le|x|<2^{2^{24}}$. When weights are requested, an out-of-range $\mu_0$ or, in all-root mode, $K_n'$ causes refusal before roots are computed (exit code 2); an out-of-range individual weight is reported as \texttt{undecided}. Section~\ref{sec:9.4} records total wall-clock times including normalization, which the internal candidate and certificate timers omit.
+ 
+ \subsection{All-root weights from certified node products}\label{sec:5.8}
+ Let $\mathfrak{h}_n=\int q_n^2\omega_{\alpha,\beta}$. The monic recurrence gives $\mathfrak{h}_n=\mu_0\prod_{i=1}^n b_i^2$. The classical Jacobi weight formula therefore takes the form
+@@ -105,19 +105,17 @@ Let $z_w$ denote the displayed value: the common endpoint rounding when it agree
+ \begin{equation}\label{eq:60}
+ r_{\mathrm{weight}}=\max\{|z_w-w^-|,|w^+-z_w|\}.
+ \end{equation}
+-It is rounded upward for display, to three significant digits.
+-
+-The summary reports the maximum of $r_{\mathrm{weight}}/w^-$ over all weights, rounded upward; it is infinite if a weight has no enclosure or the indices are unproved. Unlike the node path, the current weight path has no exact midpoint resolver. A genuine weight-rounding tie, or insufficient refinement near a midpoint, can remain undecided despite a valid positive enclosure.
++It is rounded upward for display, to three significant digits. The summary reports the maximum of $r_{\mathrm{weight}}/w^-$ over all weights, rounded upward; it is infinite if a weight has no enclosure or the indices are unproved. Unlike the node path, the current weight path has no exact midpoint resolver. A genuine weight-rounding tie, or insufficient refinement near a midpoint, can remain undecided despite a valid positive enclosure.
+ 
+ The default target $T$ is specified in Section~\ref{sec:5.3} and the default residual scale is $B=T+64$, where $T$ is the precision of the current pass: a recomputation at raised precision $T'$ uses $B=T'+64$. Failed root predicates permit three refinement rounds with increments of 64, 128, and 256 bits. Because a small $b_1$ does not raise the cluster allowance of Section~\ref{sec:5.3}, these rounds may not suffice for the adjacent extreme node when $\alpha$ or $\beta$ is extremely close to $-1$; for example, a root-only run with $n=10$, $\alpha=0$, $\beta=-1+10^{-300}$ ends with \texttt{DIGITS\_NOT\_CERTIFIED} at $d=200$ but succeeds at $d=100$. Weight refinement uses separate measured deficits and bounded precision ladders. A node raised to precision $T'$ for an all-root weight is recertified with $B=T'+64$; in single-root mode each raise to a new scale $B'$ refines the candidate at $B'-64$ if its precision is lower, corrects it once at $B'$, and recertifies with $B=B'$. In all-root mode a first-order sensitivity estimate based on reciprocal node gaps and endpoint distances selects which nodes to refine. In single-root mode the measured residual, vector norm, and gap select the extra precision. These estimates only choose work; accepted results still pass the enclosure and rounding tests. A fixed user-supplied certification precision disables these automatic retries.
+ 
+-Failure to prove an index leaves only the statement that a displayed interval contains \emph{some} root. Successful all-root output has status \texttt{COMPLETE\_ENCLOSURE}; a successful selected-root run has status \texttt{ISOLATED\_BY\_BRUNS} or \texttt{ISOLATED\_BY\_STURM}. These require the index or completeness proof and all requested rounding decisions. Unproved completeness or indexing (\texttt{NOT\_CERTIFIED}, \texttt{STURM\_FAILED}, or \texttt{BRUNS\_AND\_STURM\_FAILED}) takes precedence over \texttt{DIGITS\_NOT\_CERTIFIED}, which takes precedence over \texttt{WEIGHTS\_NOT\_CERTIFIED}. Only a successful status gives exit code 0; an unsuccessful status gives 1. Exit code 2 reports invalid input, an output file that cannot be written, a failed write to it or to standard output, memory exhaustion, or the refusal of Section~\ref{sec:5.7}; a write failure can follow a successful certification.
++Failure to prove an index leaves only the statement that a displayed interval contains \emph{some} root. Successful all-root output has status \texttt{COMPLETE\_ENCLOSURE}; a successful selected-root run has status \texttt{ISOLATED\_BY\_BRUNS} or \texttt{ISOLATED\_BY\_STURM}. These require the index or completeness proof and all requested rounding decisions. Unproved completeness or indexing (\texttt{NOT\_CERTIFIED}, \texttt{STURM\_FAILED}, or \texttt{BRUNS\_AND\_STURM\_FAILED}) takes precedence over \texttt{DIGITS\_NOT\_CERTIFIED}, which takes precedence over \texttt{WEIGHTS\_NOT\_CERTIFIED}. Only a successful status gives exit code 0; otherwise the exit code is 1, unless one of the following forces 2. Exit code 2 reports invalid input, an output file that cannot be written, a failed write to it or to standard output, memory exhaustion, or the refusal of Section~\ref{sec:5.7}; a failed write to standard output gives 2 whatever the status, and a failed write to the output file can follow only a successful certification. The degree bound is $\lfloor\texttt{LONG\_MAX}/4\rfloor$, which is 536,870,911 with a 32-bit \texttt{long}. With a 64-bit \texttt{long} it exceeds the C++ vector size limit of about $1.15\times10^{18}$; a larger degree that reaches the binary64 start arrays aborts through an uncaught \texttt{std::length\_error} instead of returning exit code 2.
+ 
+-If nodes are certified but a weight is not, the weight line distinguishes an enclosure too wide to decide its digits (printed with a radius, in the same form as a certified weight) from the absence of an enclosure (printed as \texttt{undecided}). Standard error names the first five undecided weights, with the reason for each missing enclosure among them. No weights are computed before the node indices are proved. The status is attached to the whole run, not to each root line; diagnostics identify a limited number of failed nodes and summarize further failures.
++If nodes are certified but a weight is not, the weight line distinguishes an enclosure too wide to decide its digits (printed with a radius, in the same form as a certified weight) from the absence of an enclosure (printed as \texttt{undecided}). Standard error names the first five undecided weights, with the reason for each missing enclosure among them. No weights are computed before the node indices are proved. The status is attached to the whole run, not to each root or weight line; diagnostics identify a limited number of failed nodes and summarize further failures.
+ 
+ The optional output file is written only for a fully certified run. Each line contains the index, the center rounded to $d+5$ decimal places and its radius; with weights it also contains the enclosure midpoint to $d+5$ significant digits and its radius. These extra digits have error enclosures but are not separately certified as correctly rounded. Neither output exports the complete residual/gap witness, and the implementation is not formally verified.
+ 
+-\subsection{Arithmetic cost and relation to the other article components}\label{sec:5.11}
++\subsection{Arithmetic cost and relation to the other report components}\label{sec:5.11}
+ At fixed arithmetic precision, a Newton pass, residual evaluation, or directed Sturm pass for one node uses $O(n)$ arithmetic operations. A bounded number $R$ of refinement passes gives $O(Rn^2)$ work for a complete node set and $O(Rn)$ for one node, before additional precision and exact-midpoint work. All-root product weights require $O(n^2)$ further factor operations. Selected-weight computation is linear per pass but may require a much larger precision to resolve its eigenvector component and spectral gap. The coefficient caches use $O(nT)$ bits at precision $T$, in addition to exact-parameter, certificate, and output storage. These are not bit-complexity bounds for unrestricted rational inputs.
+ 
+ This organization extends the input and output contracts of the recurrence-based root method. It does not replace the exact Galerkin-pencil computation of Section~\ref{sec:6}, and the new quadrature routine is not used in the retained Poisson or pencil experiments. Comparisons with specialized algorithms \cite{r20}, \cite{r21}, \cite{r23} must match parameter range, node versus weight accuracy, rounding requirements, and total cost including normalization; the boundaries of the measured comparisons are stated in Section~\ref{sec:9.5}.
+diff --git a/v5/chunks/v06.tex b/v5/chunks/v06.tex
+index 922968b..a59b644 100644
+--- a/v5/chunks/v06.tex
++++ b/v5/chunks/v06.tex
+@@ -63,10 +63,12 @@ computes \eqref{eq:67}, with $c_k\in\mathbb{Z}[t]$, $\deg c_k\le k$, $S_k\in\mat
+ \end{theorem}
+ 
+ \begin{proof}
++\predisplaypenalty=10000 % layout only: keep the one-word lead-in with display (69)
+ Expand
+ \begin{equation}\label{eq:69}
+ \operatorname{adj}(zE-F)=\sum_{k=0}^{n-1}\widehat{S}_k(t)z^{n-1-k}.
+ \end{equation}
++\predisplaypenalty=0 % restore the document setting
+ Its leading coefficient is $\widehat{S}_0=J$. Coefficient comparison in $(zE-F)\operatorname{adj}(zE-F)=\Delta I_n$ gives
+ \begin{equation}\label{eq:70}
+ E\widehat{S}_k=F\widehat{S}_{k-1}-c_kI_n,\qquad\widehat{S}_n:=0.
+diff --git a/v5/chunks/v07.tex b/v5/chunks/v07.tex
+index 790864f..527096a 100644
+--- a/v5/chunks/v07.tex
++++ b/v5/chunks/v07.tex
+@@ -15,12 +15,12 @@ Table~\ref{tab:2} retains the v3 rerun for the matched solution and forcing \eqr
+ \toprule
+ $N$ & DoF & Maximum grid error & Quadrature $L^2$ error & Residual & $\kappa_2$ \\
+ \midrule
+-3 & 9 & $1.85978\,10^{-3}$ & $1.73014\,10^{-3}$ & $2.80\,10^{-17}$ & 10.347806 \\
+-5 & 25 & $1.55318\,10^{-5}$ & $1.43325\,10^{-5}$ & $4.45\,10^{-16}$ & 35.559355 \\
+-7 & 49 & $6.93146\,10^{-8}$ & $6.37140\,10^{-8}$ & $1.08\,10^{-19}$ & 89.049475 \\
+-9 & 81 & $1.92274\,10^{-10}$ & $1.76466\,10^{-10}$ & $5.72\,10^{-17}$ & 187.706548 \\
+-11 & 121 & $3.64153\,10^{-13}$ & $3.33567\,10^{-13}$ & $2.22\,10^{-16}$ & 352.308899 \\
+-13 & 169 & $7.5\,10^{-15}$ & $7.0\,10^{-15}$ & $2.23\,10^{-16}$ & 607.524315 \\
++3 & 9 & $1.85978\times10^{-3}$ & $1.73014\times10^{-3}$ & $2.80\times10^{-17}$ & 10.347806 \\
++5 & 25 & $1.55318\times10^{-5}$ & $1.43325\times10^{-5}$ & $4.45\times10^{-16}$ & 35.559355 \\
++7 & 49 & $6.93146\times10^{-8}$ & $6.37140\times10^{-8}$ & $1.08\times10^{-19}$ & 89.049475 \\
++9 & 81 & $1.92274\times10^{-10}$ & $1.76466\times10^{-10}$ & $5.72\times10^{-17}$ & 187.706548 \\
++11 & 121 & $3.64153\times10^{-13}$ & $3.33567\times10^{-13}$ & $2.22\times10^{-16}$ & 352.308899 \\
++13 & 169 & $7.5\times10^{-15}$ & $7.0\times10^{-15}$ & $2.23\times10^{-16}$ & 607.524315 \\
+ \bottomrule
+ \end{tabular}
+ \end{minipage}\par\vspace{15.2pt}
+@@ -52,7 +52,7 @@ Fixed-point operation checks & 3000 & Passed \\
+ The retained affine regression additionally reports 240 characteristic specializations, 420 Graeffe/matrix-square specializations, and 600 exact trace divisions over 60 generated families.
+ 
+ \subsection{Independent reimplementation of the certificate formulas}\label{sec:9.3}
+-\textbf{Independent mathematical checks.} An independent Python audit (Supplement S1) constructs $P_n^{(\alpha,\beta)}$ from its finite generalized-binomial expansion, rather than from \eqref{eq:30}. Its exact rational coefficients are compared with the monic determinant recurrence. Independent exact polynomial root isolation then supplies rational reference brackets of width at most $10^{-90}$. Untrusted vectors are generated at 100 decimal digits and converted to $B=256$ dyadics; the integer residual formulation is evaluated independently. Each reference bracket is contained in its residual interval, and the intervals are disjoint and correctly ordered.
++\textbf{Independent mathematical checks.} An independent Python audit (Supplement S1) constructs $P_n^{(\alpha,\beta)}$ from its finite generalized-binomial expansion, rather than from \eqref{eq:30}. Its exact rational coefficients are compared with the monic determinant recurrence. Independent exact polynomial root isolation then supplies rational reference brackets of width at most $10^{-200}$, each confirmed by exact Sturm counts at both endpoints. Untrusted vectors are generated at 100 decimal digits and converted to $B=256$ dyadics; the integer residual formulation is evaluated independently. Each reference bracket is contained in its residual interval, and the intervals are disjoint and correctly ordered.
+ 
+ The grid uses $n\in\{2,3,5,8\}$ and twelve parameter pairs:
+ \begin{gather*}
+@@ -68,7 +68,7 @@ For each node, normalized weights $w_j/\mu_0$ are independently enclosed by inte
+ All moments through degree $2n-1$ lie within the reconstructed interval rules. Normalization cancels here; Section~\ref{sec:9.4} independently tests the native log-gamma normalization using unnormalized weights.
+ 
+ \par\noindent\begin{minipage}{\linewidth}\captionsetup{skip=8.1pt}% layout only: the original sets its tables in the text flow
+-\captionof{table}{\textbf{Independent formulation checks.} The audit uses Python 3.13.5, SymPy 1.14.0 \cite{r44}, and mpmath 1.3.0 \cite{r45}. It is separate from the native executable.}\label{tab:4}\vspace{2.1pt}
++\captionof{table}{\textbf{Independent formulation checks.} The audit uses Python 3.14.0, SymPy 1.14.0 \cite{r44}, and mpmath 1.3.0 \cite{r45}. It is separate from the native executable.}\label{tab:4}\vspace{2.1pt}
+ \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.466\linewidth}
+ >{\raggedright\arraybackslash}p{0.146\linewidth}
+ >{\raggedright\arraybackslash}p{0.338\linewidth}@{}}
+@@ -91,8 +91,8 @@ The largest internal residual radius in this audit is approximately $3.07\times1
+ \]
+ checking both the asymmetric node convention and the unnormalized Gaussian weights.
+ 
+-The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath.
++The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath. It reproduces every count, and neither the audit nor the replay reports a failure.
+ 
+ In the repository's own test suite, unnormalized weights are compared with an exact or enclosed $\mu_0$ only for integer and half-integer parameters, the closed-form normalization path. The general log-gamma path is tested independently in Section~\ref{sec:9.4}.
+ 
+-{\sloppy Supplement S1 contains \texttt{audit\_formulation.py}, \texttt{replay\_formulation\_witnesses.py}, and \texttt{formulation\_witnesses.json.gz}, with its checksum manifest. The predecessor symmetric-root results are in Appendix~B.\par}
++{\sloppy Supplement S1, supplied with this report as supplementary material, contains \texttt{audit\_formulation.py}, \texttt{replay\_formulation\_witnesses.py}, \texttt{formulation\_witnesses.json.gz}, and the checksum manifest \texttt{SHA256SUMS}. The predecessor symmetric-root results are in Appendix~B.\par}
+diff --git a/v5/chunks/v08.tex b/v5/chunks/v08.tex
+index d541bee..64f4e81 100644
+--- a/v5/chunks/v08.tex
++++ b/v5/chunks/v08.tex
+@@ -6,30 +6,27 @@
+ \textbf{Build and regression tests.} Implementation commit \texttt{5fb6e439a5d1} was built in Release
+ mode (\texttt{-O3}) with MinGW-w64 GCC 15.2.0, static GMP 6.3.0 \cite{r40} and MPFR 4.2.2 \cite{r38}, \cite{r39},
+ on an Intel Core i9-11900K with 32 GiB under Windows 11. The executable SHA-256 is
+-\texttt{8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946}. Runs are single-threaded.
++\[\texttt{8db53f0be6e29100ed0fa0cb80a5083eafba00d2619eebb13b59082ad1c59946}.\]
++Runs are single-threaded.
+ CTest's single regression target passed, executing 91 Python unittest cases against this executable in
+ approximately 19 s, including the optional Arb Gauss-Legendre comparison. The exact verifier constructs
+ generalized-binomial Jacobi polynomials and Euclidean Sturm sequences in rational arithmetic; it completed
+-248 runs, 708 root checks, 62 reflection checks, and 112 weight runs without failure.
+-
+-Of the 336 weights in these
+-runs, the 168 with closed-form normalization were decided exactly through Szeg\H{o}\textquotesingle s formula; the other 140
++248 runs, 708 root checks, 62 reflection checks, and 112 weight runs without failure. Of the 336 weights in these
++runs, the 168 with closed-form normalization were decided exactly through Szeg\H{o}'s formula; the other 140
+ complete-rule weights were checked only through normalized moments, and 28 selected-node weights only for format
+ and index. The evidence tooling has 139 unit tests.\par}
+ 
+-\begin{landscape}
+-\enlargethispage{\baselineskip}% layout only: the refined page breaks Table 5 after the $n=10^7$ row
+ \textbf{Native results.} Table~\ref{tab:5} records 40 runs: 16 complete rules with weights, 16 selected node-weight pairs, two
+ root-only runs, five fixed-precision runs exercising different failure statuses, and one natural failure. The
+-complete-rule maximum is $n=10^4$; selected pairs reach $n=10^7$; requests of $10^4$ digits occur in separate
++complete-rule maximum is $n=10^4$; selected pairs reach $n=10^7$; requests through $10^4$ digits occur in separate
+ smaller-order cases. Parameters include Legendre, Chebyshev, an odd-order Gegenbauer rule, unequal integers,
+ general rationals, finite decimals, endpoint-near parameters, a large asymmetric parameter, a tiny endpoint
+ weight, and both exact signed decimal ties. Every run produced its expected status and exit code. Repeated
+-output was identical apart from timers.
+-
+-The Windows matrix was recorded in two checked runs of the same
++output was identical apart from timers. The Windows matrix was recorded in two checked runs of the same
+ executable, 36 cases and four added after review; the Linux reproduction below ran all 40 together.
+ 
++\providecommand{\afterpage}[1]{#1}% layout only: with the afterpage package, Table 5 starts after the current page fills
++\afterpage{\begin{landscape}
+ \footnotesize\captionsetup{font=footnotesize}\renewcommand{\arraystretch}{1}% this table's rows keep the spacing measured by the chunk author
+ \begin{longtable}{@{}
+   >{\raggedright\arraybackslash}p{\vOEw{0.0565}}
+@@ -43,7 +40,7 @@ executable, 36 cases and four added after review; the Linux reproduction below r
+   >{\raggedright\arraybackslash}p{\vOEw{0.0631}}
+   >{\raggedright\arraybackslash}p{\vOEw{0.0679}}
+   >{\raggedright\arraybackslash}p{\vOEw{0.2593}}@{}}
+-\caption{\textbf{Native results of the pinned executable.} CE = \texttt{COMPLETE\_ENCLOSURE}; IS/IB = \texttt{ISOLATED\_BY\_STURM / ISOLATED\_BY\_BRUNS}; DNC = \texttt{DIGITS\_NOT\_CERTIFIED}; WNC = \texttt{WEIGHTS\_NOT\_CERTIFIED}; NC = \texttt{NOT\_CERTIFIED}; SF = \texttt{STURM\_FAILED}; BSF = \texttt{BRUNS\_AND\_STURM\_FAILED}. Node radius is the largest printed absolute bound; weight relative radius is the printed upper diagnostic. Times include normalization and output: median of three runs below 20 s; daggered entries are minima of four longer runs, with ranges in the text. Memory is peak working set. \texttt{n+w} denotes nodes and unnormalized weights, $\mu_{0..j}$ moment inclusions, and Arb-L the extra dedicated Legendre comparison. Symmetric rules include reflected nodes; the software prints only its specified half-rule. Every row had its expected outcome on Windows and Linux.}\label{tab:5}\\
++\caption{\textbf{Native results of the pinned executable.} CE = \texttt{COMPLETE\_ENCLOSURE}; IS/IB = \texttt{ISOLATED\_BY\_STURM / ISOLATED\_BY\_BRUNS}; DNC = \texttt{DIGITS\_NOT\_CERTIFIED}; WNC = \texttt{WEIGHTS\_NOT\_CERTIFIED}; NC = \texttt{NOT\_CERTIFIED}; SF = \texttt{STURM\_FAILED}; BSF = \texttt{BRUNS\_AND\_STURM\_FAILED}. Node radius is the largest printed absolute bound; weight relative radius is the printed upper diagnostic. Times include normalization and output: median of three runs below 20 s; daggered entries are minima of four longer runs, with ranges in the text. Native runs were not load-gated. Memory is peak working set. A hyphen marks runs that print no weights; the NC, SF and BSF runs print an infinite summary weight bound. \texttt{n+w} denotes nodes and unnormalized weights, $\mu_{0..j}$ moment inclusions, and Arb-L the extra dedicated Legendre comparison. Symmetric rules include reflected nodes; the software prints only its specified half-rule. Every row had its expected outcome on Windows and Linux.}\label{tab:5}\\
+ \toprule
+ $n$ & $\alpha$ & $\beta$ & $d$ & Mode & Status & Node radius & Weight rel. radius & Time (s) & \makecell[lb]{Memory\\(MiB)} & Independent check\\
+ \midrule
+@@ -66,7 +63,7 @@ $n$ & $\alpha$ & $\beta$ & $d$ & Mode & Status & Node radius & Weight rel. radiu
+ 1000 & $-999/1000$ & $-999/1000$ & 50 & all & CE & $5.00\times10^{-51}$ & $4.35\times10^{-50}$ & 1.06 & 5.7 & all 1000 n+w; $\mu_{0..4}$\\
+ 500 & 50 & $1/7$ & 50 & all & CE & $5.00\times10^{-51}$ & $4.83\times10^{-50}$ & 0.714 & 5.8 & all 500 n+w; $\mu_{0..4}$\\
+ 200 & 0.7 & $-0.5$ & 60 & all & CE & $5.00\times10^{-61}$ & $3.94\times10^{-60}$ & 0.132 & 5.4 & all 200 n+w; $\mu_{0..4}$\\
+-3000 & $1/3$ & $-1/4$ & 100 & all & CE & $5.00\times10^{-101}$ & $4.91\times10^{-100}$ & 33$^\dagger$ & 9.3 & all 3000 n+w; $\mu_{0..4}$\\
++3000 & $1/3$ & $-1/4$ & 100 & all & CE & $5.00\times10^{-101}$ & $4.91\times10^{-100}$ & 33.0$^\dagger$ & 9.3 & all 3000 n+w; $\mu_{0..4}$\\
+ 10000 & $1/3$ & $-1/4$ & 20 & all & CE & $5.00\times10^{-21}$ & $4.87\times10^{-20}$ & 229$^\dagger$ & 13.9 & all 10000 n+w; $\mu_{0..4}$\\
+ 2 & $7/10$ & $-1/2$ & 1 & all & CE & $5.01\times10^{-2}$ & $1.98\times10^{-1}$ & 0.0157 & 5.2 & all 2 n+w; $\mu_{0..3}$\\
+ 2 & $-1/2$ & $7/10$ & 1 & all & CE & $5.01\times10^{-2}$ & $1.98\times10^{-1}$ & 0.0137 & 5.2 & all 2 n+w; $\mu_{0..3}$\\
+@@ -99,7 +96,7 @@ $10^6$ & $1/3$ & $-1/4$ & 30 & $k=500000$ & IS & $5.99\times10^{-32}$ & - & 5.09
+ 4 & 0 & 0 & 5 & $k=0$ & BSF & $8.34\times10^{-1}$ & - & 0.0134 & 5.2 & interval\\
+ 5 & $10^{400}$ & $10^{400}$+1 & 20 & all & NC & $2.47\times10^{-186}$ & - & 0.0154 & 5.3 & 5 intervals\\
+ \end{longtable}
+-\end{landscape}
++\end{landscape}}
+ 
+ \textbf{Independent reference check.} A separate Arb-based program shares no source code with \JR{}
+ and differs in its polynomial normalization, arithmetic model, weight formula, and gamma implementation;
+@@ -113,11 +110,10 @@ independently. Szeg\H{o}'s formula \cite{r33}, Eq.~(15.3.1), gives the unnormali
+ w_j=\frac{2^{\alpha+\beta+1}\Gamma(n+\alpha+1)\Gamma(n+\beta+1)}{\Gamma(n+\alpha+\beta+1)n!}\,
+ \frac{1}{(1-\xi_j^2)[P_n^{(\alpha,\beta)\prime}(\xi_j)]^2}.
+ \]}%
+-The derivative is evaluated through the $(\alpha+1,\beta+1)$ family and gamma values through
+-Arb, rather than through node products, eigenvector bounds, or MPFR log-gamma \cite{r33}. Exact comparisons check every
++The derivative is evaluated through the $(\alpha+1,\beta+1)$ family \cite{r5}, Eq.~18.9.15, and gamma values through
++Arb, rather than through node products, eigenvector bounds, or MPFR log-gamma. Exact comparisons check every
+ printed radius and every decimal that carries a rounding claim, together with output format, indices, summary
+ maxima, status, and exit code. Failure cases are checked only for the weaker statements their statuses assert.
+-
+ When the program names only the first five undecided entries of a kind and reports the rest only by their
+ number $K$, the unnamed entries cannot be attributed individually, and the checker only bounds their
+ misroundings by $K$; in Table~\ref{tab:5} this affects only the DNC run, where all 15 unnamed entries
+@@ -126,14 +122,12 @@ Complete rules are also checked for moment inclusions $\mu_0,\dots,\mu_4$, or th
+ check is distinct from the through-$2n-1$ small-order audit.
+ 
+ Across Table~\ref{tab:5}, the checker verified \textbf{20,383 printed nodes and 19,368 printed unnormalized weights},
+-comprising 20,369 index proofs, 39,726 rounding decisions, and 39,751 radius containments.
+-
+-The checker confirmed all 39,711 decimal outputs carrying a rounding claim. The other 15 rounding decisions
++comprising 20,369 index proofs, 39,726 rounding decisions, and 39,751 radius containments. The checker confirmed all 39,711 decimal outputs carrying a rounding claim. The other 15 rounding decisions
+ examined unclaimed weights from the DNC run; five differed from the correctly rounded value, consistently
+ with that status. Of the containments, 14 in four weak-status runs
+ establish only that the interval contains some zero. There were 526 additional comparisons with Arb's dedicated
+ Gauss-Legendre routine \cite{r23}, at no more than 432 bits; the checker's highest working precision, 33,505
+-bits, occurred in the $d=10^4$ case. No check failed. The signed ties $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ were confirmed in complete-rule
++bits, occurred in the $d=10^4$ case. No checked claim failed. The signed ties $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ were confirmed in complete-rule
+ and selected-node modes. These are counts of checked printed entries; symmetry supplies reflected rule
+ entries without new printed lines. Mutation tests of the checker alter digits, radii, indices, normalization,
+ status, exit codes, and summary fields and require the corruptions to be rejected.
+@@ -141,11 +135,11 @@ status, exit codes, and summary fields and require the corruptions to be rejecte
+ \textbf{Normalization sweep.} Of the 34 Table~\ref{tab:5} runs printing weights, 25 use the general MPFR log-gamma path;
+ these account for 16,837 checked weights. A separate sweep covers 105 distinct parameter pairs, 36 on closed
+ forms and 69 on log-gamma, in 451 runs with $n\in\{3,8\}$ and $d\in\{30,100\}$, including both modes. The 101
+-in-range pairs produced independently checked weights: 2,017 weights and 393 moment sum rules. Four
++in-range pairs produced independently checked weights: 2,017 weights and 1,965 moment inclusions through degree 4 in 393 complete-rule runs. Four
+ deliberately out-of-range pairs produced 20 predicted refusals. Thus 431 runs passed their certification checks,
+ 20 were correctly refused, and none failed its expected outcome.
+ 
+-The sweep includes seven pairs with $\alpha+\beta+1=0$ (six using log-gamma), seven with a negative sum, integers
++The sweep includes seven pairs with $\alpha+\beta+1=0$ (six using log-gamma), seven with $\alpha+\beta+1<0$, integers
+ and half-integers above $2^{16}$, denominators above 1000, five pairs within $10^{-6}$ of $-1$ (the closest at $10^{-30}$), and
+ finite-decimal inputs. The saved cases exercise every implemented normalization branch and both weight
+ paths. Branch counts and raw outputs are supplied with the evidence summary; they establish coverage of the
+@@ -153,8 +147,8 @@ tested branches, not exhaustive correctness over all rational inputs.
+ 
+ \textbf{Cost and resource behavior.} For $(\alpha,\beta)=(1/3,-1/4)$ at $d=100$, complete rules took 3.55 s at $n=1000$
+ and 33 s at $n=3000$, consistent with the quadratic arithmetic organization. At $n=10^4$, $d=20$, the recorded
+-minimum was 229 s and peak working set 13.9 MiB. Selected pairs at $n=10^5$ took approximately 0.5-0.65
+-s; the $n=10^7$ case used 1.5 GiB and a minimum of 54.3 s. Coefficient and start-value arrays explain the
++minimum was 229 s and peak working set 13.9 MiB. Selected pairs at $n=10^5$ took approximately 0.5-0.65~s;
++the $n=10^7$ case used 1.5 GiB and a minimum of 54.3 s. Coefficient and start-value arrays explain the
+ linear storage growth. The tiny-weight case $\alpha=1000$, $\beta=0$, $n=2\cdot10^5$, $k=0$ used 462.7 MiB and a
+ minimum of 49.3 s. At $d=10^4$, $n=50$, the 43.6 s minimum was dominated by MPFR log-gamma setup.
+ These measurements describe the stated inputs, not parameter-uniform performance bounds.
+@@ -164,7 +158,7 @@ For the two weight-cost comparisons, weights added about 15\% to the complete ru
+ The program's internal \texttt{newton} and \texttt{certificate} timers omit normalization, and weight-driven Newton
+ refinement is charged to \texttt{certificate}; Table~\ref{tab:5} instead reports total process wall time.
+ 
+-The six runs over 20 s have four samples each. Their ranges are 28.5-29.1 s ($n=1000$, $d=1000$), 33-38.9 s
++The six runs over 20 s have four samples each. Their ranges are 28.5-29.1 s ($n=1000$, $d=1000$), 33.0-38.9~s
+ ($n=3000$), 229-258 s ($n=10^4$), 54.3-71.5 s ($n=10^7$), 43.6-50.5 s ($d=10^4$), and 49.3-64.5 s ($\alpha=1000$).
+ The corresponding four-sample medians are 28.8, 33.1, 234, 62.9, 45.3, and 59.0 s. Each median combines
+ the original run with its three saved repeats, without changing the marked minima in Table~\ref{tab:5}. These are
+@@ -177,7 +171,7 @@ $9\times10^{-187}$, and the printed radius $2.47\times10^{-186}$ cannot separate
+ 
+ \textbf{Linux reproduction.} GitHub Actions run \texttt{37643705397} on tag \texttt{v1.0.0} repeated the Release build, regression
+ target, exact verifier, evidence-tool unit tests, all 40 native cases with full independent checks, and the sweep
+-on Ubuntu 24.04 with GCC 13.3.0, GMP 6.3.0, MPFR 4.2.1, Python 3.12, and python-flint 0.9.0. Every
++on Ubuntu 24.04 with GCC 13.3.0, GMP 6.3.0, MPFR 4.2.1, Python 3.12.15, and python-flint 0.9.0. Every
+ workflow step passed. The 139 tooling tests included three skips, the tests that run the pinned executable
+ from its default Windows build path. The native outcomes and
+ the 431 checked sweep runs plus 20 predicted refusals agreed with the Windows evidence. Release \texttt{v1.0.1}
+diff --git a/v5/chunks/v09.tex b/v5/chunks/v09.tex
+index 3fda04e..a48b2f4 100644
+--- a/v5/chunks/v09.tex
++++ b/v5/chunks/v09.tex
+@@ -1,15 +1,14 @@
+ % Chunk v09: refined pages 28-32 (Sections 9.5-9.7, 10, 11; Tables 6-7; equation (79)).
+ \subsection{Comparison measurements and their timing boundaries}\label{sec:9.5}
+ 
+-Table~\ref{tab:6} compares the pinned executable with three certified routes. Route \textbf{L} uses Arb's dedicated Gauss-Legendre routine \cite{r23}, increasing precision until the returned balls decide the requested rounding. Route \textbf{G} isolates all real roots of the exact integer-scaled polynomial with FLINT's \texttt{arb\_fmpz\_poly\_real\_roots}, then evaluates Szeg\H{o} weights in ball arithmetic \cite{r25}, \cite{r26}. Route \textbf{S} is a user-written selected-node method: it brackets from $[-1,1]$ using Sturm counts, refines by Newton, proves the index with exact dyadic endpoint counts, and encloses the weight without using \JR{} output.
+-
+-All three routes ran under Python 3.14.0 with python-flint 0.9.0, which bundles FLINT 3.6.0. All 32 comparison cases agreed digit for digit for every requested node and weight.
++Table~\ref{tab:6} compares the pinned executable with three certified routes. Route \textbf{L} uses Arb's dedicated Gauss-Legendre routine \cite{r23}, increasing precision until the returned balls decide the requested rounding. Route \textbf{G} isolates all real roots of the exact integer-scaled polynomial with FLINT's \texttt{arb\_fmpz\_poly\_real\_roots}, then evaluates Szeg\H{o} weights in ball arithmetic \cite{r25}, \cite{r26}. Route \textbf{S} is an author-written selected-node method: it brackets from $[-1,1]$ using Sturm counts, refines by Newton, proves the index with exact dyadic endpoint counts, and encloses the weight without using \JR{} output. It runs on python-flint and reuses the counting, locating and weight code of the reference checker of Section~\ref{sec:9.4}. All three routes ran under Python 3.14.0 with python-flint 0.9.0, which bundles FLINT 3.6.0. All 32 comparison cases agreed digit for digit for every requested node and weight.
+ 
+ \textbf{What is timed.} The primary end-to-end columns are \textbf{\JR{} process} and \textbf{alternative process}. Both include normalization, the requested rounding decisions, and their respective program setup and teardown. The alternative runs through Python, so its process column includes interpreter and import overhead; it is not a compiled implementation of the same algorithm. A separate \textbf{alternative kernel} column retains the library computation times, excluding exact rounding decisions. Comparing this kernel column with the \JR{} process column does not isolate algorithmic speedup.
+ 
+-The trivial \JR{} process took 12.6 ms. The Python worker added approximately 83-97 ms for interpreter setup, imports and teardown, plus exact rounding checks (at most 0.14 s per case) and, for route S at $n\ge 10^6$, 0.1-1.5 s of worker setup. The source measurements use medians of five processes, or three for samples over 10 s. Runs started after measured system load fell below 15\% of 16 logical CPUs; this gate did not control load during execution.
++The trivial \JR{} process took 12.6 ms (13.0 ms in the S* session). Outside the timed in-process work, the Python worker spent about 83-104 ms per L/G case on interpreter start-up, imports, route G's FLINT interface loading and teardown; exact rounding checks took at most 0.14 s per case; for route S at $n\ge 10^6$, a further 0.1-1.5 s of in-worker time fell outside the timed phases. The source measurements use medians of five processes, or three for samples over 10 s. Runs started after measured system load fell below 15\% of 16 logical CPUs; this gate did not control load during execution. In the L/G session the recorded load during runs, including the measured process, was 0.0-81.2\%.
+ 
+-\begin{landscape}
++\providecommand{\afterpage}[1]{#1}% layout only: with the afterpage package, Table 6 starts after the current page fills
++\afterpage{\begin{landscape}
+ \footnotesize
+ \captionsetup{font=footnotesize}\renewcommand{\arraystretch}{1}% this table's rows keep the spacing measured by the chunk author
+ \setlength{\LTcapwidth}{\linewidth}
+@@ -24,7 +23,7 @@ The trivial \JR{} process took 12.6 ms. The Python worker added approximately 83
+ >{\raggedright\arraybackslash}p{\dimexpr 0.143\dimexpr\linewidth-18\tabcolsep\relax\relax}
+ >{\raggedright\arraybackslash}p{\dimexpr 0.143\dimexpr\linewidth-18\tabcolsep\relax\relax}
+ >{\raggedright\arraybackslash}p{\dimexpr 0.128\dimexpr\linewidth-18\tabcolsep\relax\relax}@{}}
+-\caption{\textbf{Recorded comparison times with explicit cost boundaries.} L: dedicated Arb Gauss-Legendre; G: exact-polynomial root isolation plus Arb weights; S*: user-written selected-node Arb route. Process columns include each executable's setup, normalization and requested rounding; the kernel column excludes exact rounding decisions. All times are formatted from the saved comparison reports by the release's \texttt{paper\_tables} utility. S* rows were collected under concurrent load and are exploratory. ``Digits agree'' means equality of every requested node and weight string in the cross-check, not equality of runtime guarantees.}\label{tab:6}\\
++\caption{\textbf{Recorded comparison times with explicit cost boundaries.} L: dedicated Arb Gauss-Legendre; G: exact-polynomial root isolation plus Arb weights; S*: author-written selected-node Arb route. Process columns include each executable's setup, normalization and requested rounding; the kernel column excludes exact rounding decisions. The standalone article \cite{r47} reports for the same L and G runs an in-process time that also includes the exact rounding decisions. All times are formatted from the saved comparison reports by the release's \texttt{paper\_tables} utility. S* rows were collected under concurrent load and are exploratory. ``Digits agree'' means equality of every requested node and weight string in the cross-check, not equality of runtime guarantees.}\label{tab:6}\\
+ \toprule
+ Route & $\alpha$ & $\beta$ & $n$ & Nodes & $d$ & JR process & Alt. process & Alt. kernel & Digits agree \\
+ \midrule
+@@ -68,7 +67,7 @@ S* & $1/3$ & $-1/4$ & $10^7$ & $k = 5000000$ & 20 & 73.3 s & 283 s & 282 s & yes
+ S* & $1/3$ & $-1/4$ & 100 & $k = 0$ & 1000 & 46.3 ms & 105 ms & 6.06 ms & yes \\
+ S* & $1/3$ & $-1/4$ & 50 & $k = 0$ & 10000 & 47 s & 355 ms & 236 ms & yes \\
+ \end{longtable}
+-\end{landscape}
++\end{landscape}}
+ 
+ \textbf{Dedicated Legendre route.} Arb's kernel times are consistently smaller in the measured Legendre cases. At $n = 10^6$, $d = 50$, they were 0.524 ms for an interior pair and 15.1 ms at the endpoint; \JR{} process times were 2.66 and 2.68 s. At smaller orders interpreter startup can reverse the end-to-end process ranking. The result supports distinguishing a fast dedicated numerical kernel from a ready command-line service with explicit index, rounding, and status output, rather than claiming general superiority for \JR.
+ 
+@@ -77,9 +76,9 @@ S* & $1/3$ & $-1/4$ & 50 & $k = 0$ & 10000 & 47 s & 355 ms & 236 ms & yes \\
+ \looseness=-1 % layout only: four lines, as in the refined PDF
+ \textbf{Selected-node route: exploratory timings.} Route S needs no other zeros. Its search uses Sturm counts, cuts guided by the arcsine distribution, and bisection otherwise, followed by Newton, an index proof, and a Szeg\H{o}-weight enclosure. It required 12-13 $O(n)$ passes at $d \le 100$, 16 at $d = 1000$, and 19 at $d = 10^4$. These experiments establish that the selected certified node-weight capability is also achievable as user code on Arb.
+ 
+-The saved S timings overlapped another benchmark. Reported load reached 59\%, and briefly 98\% for $d = 10^4$. Alternating the methods does not control their different responses to CPU and memory contention; the S rows are therefore \textbf{exploratory observations}, not controlled speedup estimates. At $d = 10^4$, $n = 50$, the recorded times were 47 s for \JR{} and 0.355 s for the alternative process (0.236 s kernel). The profiling account identifies MPFR log-gamma setup as the main \JR{} cost. A controlled comparison or a compiled implementation of route S was not run. No precise selected-node speedup is claimed in the abstract or contribution statement.
++The saved S timings overlapped another benchmark. Reported load reached 59\%, and briefly 98\% for $d = 10^4$. Alternating the methods does not control their different responses to CPU and memory contention; the S rows are therefore \textbf{exploratory observations}, not controlled speedup estimates. At $d = 10^4$, $n = 50$, the recorded times were 47 s for \JR{} and 0.355 s for the alternative process (0.236 s kernel). The profiling account identifies MPFR log-gamma setup as the main \JR{} cost. A later rerun with a 10\% load gate, made after snapshot \texttt{v1.0.1}, is reported in \cite{r47}; it is not used here. A compiled implementation of route S was not run. No precise selected-node speedup is claimed in the abstract or contribution statement.
+ 
+-\textbf{Ties and comparison scope.} Correct rounding by narrowing a ball can remain undecided at an exact decimal midpoint. In a harness tie test, route G returned the exact singleton ball $[1/4, 1/4]$ at 2,176 bits; that special outcome allowed rounding to 0.3. The timed L and S routes do not implement a general exact midpoint resolver. The independent reference checker does handle the exact node ties in Table~\ref{tab:5}. MPSolve and the Gil-Segura-Temme codes were not timed \cite{r22}, \cite{r27}. Their different output guarantees and published timings on other hardware are not treated as matched performance results. The comparison is confined to the named release versions, routes and parameter grid.
++\textbf{Ties and comparison scope.} Correct rounding by narrowing a ball can remain undecided at an exact decimal midpoint. In a harness tie test, route G can return the exact singleton ball $[1/4, 1/4]$ and then decide 0.3; whether it does depends on the isolation path, and a ball of positive width cannot decide the tie. Route L has no exact midpoint resolver; route S resolves exact node ties only for $n\le 2000$ and has no weight-tie resolver. The independent reference checker does handle the exact node ties in Table~\ref{tab:5}. MPSolve and the Gil-Segura-Temme codes were not timed \cite{r22}, \cite{r27}. Their different output guarantees and published timings on other hardware are not treated as matched performance results. The comparison is confined to the named release versions, routes and parameter grid.
+ 
+ \subsection{Retained parameter-to-pencil interface test}\label{sec:9.6}
+ 
+@@ -128,7 +127,7 @@ The source, tests, reference checker, runners, and saved native results are iden
+ The source data of Tables~\ref{tab:5}-\ref{tab:6} and the sweep are produced by \texttt{reproducibility.native\_results}, \texttt{reproducibility.compare\_arb}, and \texttt{reproducibility.normalization\_sweep}. The release's \texttt{paper\_tables} utility formats their saved reports. The present tables retain these numerical entries, with timing boundaries and exploratory cases identified in their captions. The six daggered times in Table~\ref{tab:5} are minima of four samples, not medians. The Linux workflow verified correctness on \texttt{v1.0.0}; its source-identical results are included in \texttt{v1.0.1}.
+ \end{sloppypar}
+ 
+-The independent formulation audit and its exact witnesses are included as Supplement S1. Output values with radii are not a serialized proof of all internal residual and gap predicates; those guarantees are re-established by executing the pinned program and independent checker. Software identification and the separation of evidence snapshots are stated under Declarations. The retained predecessor results remain distinct from the native release.
++The independent formulation audit, its exact witnesses, a standard-library replay checker and a SHA-256 checksum manifest are supplied with this report as Supplement S1. The software is released under the MIT licence; the licence file was added in release \texttt{v1.0.2}, whose C++ source is unchanged. The source-and-evidence snapshots are available to reviewers on request; a public archive with a DOI will accompany publication. Output values with radii are not a serialized proof of all internal residual and gap predicates; those guarantees are re-established by executing the pinned program and independent checker. Software identification and the separation of evidence snapshots are stated under Declarations. The retained predecessor results remain distinct from the native release.
+ 
+ \section{Interpretation and limitations}\label{sec:10}
+ 
+@@ -149,4 +148,4 @@ The variational-discrete construction yields rational structured matrices, an ex
+ 
+ The all-root weight path uses certified node products and an enclosing measure normalization. The single-root path avoids computing the full rule by combining a residual vector with a proved spectral gap and a bound on the relevant eigenvector component. Both are given explicit hypotheses, acceptance criteria, and failure outcomes. The native release was exercised in 40 runs, including complete rules through $n = 10^4$, selected pairs through $n = 10^7$, and separate high-precision cases through $10^4$ digits. An independent reference checked 20,383 printed nodes and 19,368 unnormalized weights to the strength of the reported statuses. The normalization sweep checked 101 in-range pairs and four correctly refused pairs. Comparisons place the tool among dedicated and user-assembled certified alternatives without claiming universal speed superiority.
+ 
+-The article connects the thesis and secular-equation work to a specified general nodes-and-weights implementation, described at the level needed to reproduce its acceptance decisions rather than only its approximate outputs.
++The report connects the thesis and secular-equation work to a specified general nodes-and-weights implementation, described at the level needed to reproduce its acceptance decisions rather than only its approximate outputs.
+diff --git a/v5/chunks/v10.tex b/v5/chunks/v10.tex
+index 76aab66..b7f29dc 100644
+--- a/v5/chunks/v10.tex
++++ b/v5/chunks/v10.tex
+@@ -42,61 +42,65 @@ The same source reports recompilation of the 2009 C++ program against ARPREC 2.2
+ 
+ \section*{Declarations}
+ 
+-\textbf{Use of AI-assisted tools.} Claude Code (Anthropic) assisted the extension from equal to general rational Jacobi parameters, certified weights, regression and verification suites, the Arb reference checker, measurement tooling, and the code-to-manuscript audit under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting, source analysis, formulation and verification-code preparation, manuscript integration, and editorial review. Jenni AI assisted academic editing and comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.
++\textbf{Use of AI-assisted tools.} Claude Code (Anthropic) assisted the general-rational software extension, the certified weights, the regression and verification suites, the Arb reference checker, the measurement tooling, the formulation audit of Supplement S1, the code-to-manuscript audit and proposed manuscript revisions, under the second author's direction. ChatGPT (OpenAI) assisted mathematical drafting and review, source analysis, formulation-audit and verification-code preparation, manuscript integration and editing. Jenni AI assisted academic editing and review comments. The authors retain responsibility for the mathematics, software, evidence, citations and final text. No AI tool is an author.
+ 
+-\textbf{Data and code identification.} The native implementation and execution evidence used in this companion report are identified as \JR{} \texttt{v1.0.1} \cite{r3}, commit \texttt{7522b27d9b113e0a357036d866b3becbc8208d37}, with C++ source identical to \texttt{5fb6e439a5d1d2f905da6b1332611cdf3faa51b9}. The independent small-order formulation audit and exact witnesses form Supplement S1. Access to the recorded source-and-evidence snapshot is required to replay the native experiments. Predecessor records are distinct from this native release and are identified in the supplementary record. The exploratory selected-node timings in Table~\ref{tab:6} belong to this report's recorded measurement session; they are not the later route-S measurements reported in the standalone \JR{} article \cite{r47}.
++\textbf{Funding.} [To be added.]
++
++\textbf{Competing interests.} [To be added.]
++
++\textbf{Data and code identification.} The native implementation and execution evidence used in this companion report are identified as \JR{} \texttt{v1.0.1} \cite{r3}, commit \texttt{7522b27d9b113e0a357036d866b3becbc8208d37}, with C++ source identical to \texttt{5fb6e439a5d1d2f905da6b1332611cdf3faa51b9}. The software is released under the MIT licence; the licence file was added in release \texttt{v1.0.2}, whose C++ source is unchanged. The independent small-order formulation audit, its exact witnesses and a checksum manifest form Supplement S1, which is supplied with this report as supplementary material. The source-and-evidence snapshots, which are required to replay the native experiments, are available to reviewers on request; a public archive with a DOI will accompany publication. Predecessor records are distinct from this native release and are not part of Supplement S1; [identification of the v3 report to be added]. The exploratory selected-node timings in Table~\ref{tab:6} belong to this report's recorded measurement session; they are not the later route-S measurements reported in the standalone \JR{} article \cite{r47}.
+ 
+ \begingroup
+ \small\urlstyle{same}%
+ \def\vtendoi#1{doi: \url{#1}}%
+ \begin{thebibliography}{99}
+ \interlinepenalty=10000 % layout only: the refined version never splits an entry across pages
+-\bibitem{r1} Revaz Chikashua. Numerical realization of variational-discrete methods for boundary-value problems using Jacobi polynomials and high-precision root computation. Master's thesis, Ivane Javakhishvili Tbilisi State University, 2009. Supervisor: Tamaz Vashakmadze; author-supplied thesis, 2009.
+-\bibitem{r2} Tamaz S. Vashakmadze, Rezo Chikashua, and Gela Manelidze. To problem of reliable calculation of coefficients of secular equation by special functions. \emph{AIP Conference Proceedings}, 1558:1164--1166, 2013. \vtendoi{10.1063/1.4825715}.
+-\bibitem{r3} Revaz Chikashua. JacobiRoots: Certified general Jacobi roots and Gauss-Jacobi weights, version 1.0.1, 2026. URL \url{https://github.com/rezochika/JacobiRoots/tree/v1.0.1}. Evidence release v1.0.1, commit 7522b27d9b113e0a357036d866b3becbc8208d37; C++ source identical to 5fb6e439a5d1d2f905da6b1332611cdf3faa51b9.
+-\bibitem{r4} Jie Shen. Efficient spectral-Galerkin method I. direct solvers of second- and fourth-order equations using Legendre polynomials. \emph{SIAM Journal on Scientific Computing}, 15(6):1489--1505, 1994. \vtendoi{10.1137/0915089}.
++\bibitem{r1} Revaz Chikashua. Numerical realization of variational-discrete methods for boundary-value problems using Jacobi polynomials and high-precision root computation. Master's thesis, Ivane Javakhishvili Tbilisi State University, 2009. Supervisor: Tamaz Vashakmadze; author-supplied thesis.
++\bibitem{r2} Tamaz S. Vashakmadze, Rezo Chikashua, and Gela Manelidze. To problem of reliable calculation of coefficients of secular equation by special functions. \emph{AIP Conference Proceedings}, 1558:1164-1166, 2013. \vtendoi{10.1063/1.4825715}.
++\bibitem{r3} Revaz Chikashua. JacobiRoots: Certified general Jacobi roots and Gauss-Jacobi weights, version 1.0.1, 2026. Evidence release v1.0.1, commit 7522b27d9b113e0a357036d866b3becbc8208d37; C++ source identical to 5fb6e439a5d1d2f905da6b1332611cdf3faa51b9. Released under the MIT licence; available to reviewers on request; a public archive with a DOI will accompany publication. URL \url{https://github.com/rezochika/JacobiRoots/tree/v1.0.1}.
++\bibitem{r4} Jie Shen. Efficient spectral-Galerkin method I. Direct solvers of second- and fourth-order equations using Legendre polynomials. \emph{SIAM Journal on Scientific Computing}, 15(6):1489-1505, 1994. \vtendoi{10.1137/0915089}.
+ \bibitem{r5} National Institute of Standards and Technology. \emph{NIST Digital Library of Mathematical Functions, release 1.2.8 (15 September 2026)}, 2026. URL \url{https://dlmf.nist.gov/}. Accessed 7 October 2026.
+-\bibitem{r6} Gene H. Golub and John H. Welsch. Calculation of Gauss quadrature rules. \emph{Mathematics of Computation}, 23(106):221--230, 1969. \vtendoi{10.1090/S0025-5718-69-99647-1}.
+-\bibitem{r7} Ben-Yu Guo, Jie Shen, and Li-Lian Wang. Optimal spectral-Galerkin methods using generalized Jacobi polynomials. \emph{Journal of Scientific Computing}, 27(1-3):305--322, 2006. \vtendoi{10.1007/s10915-005-9055-7}.
++\bibitem{r6} Gene H. Golub and John H. Welsch. Calculation of Gauss quadrature rules. \emph{Mathematics of Computation}, 23(106):221-230, 1969. \vtendoi{10.1090/S0025-5718-69-99647-1}.
++\bibitem{r7} Ben-Yu Guo, Jie Shen, and Li-Lian Wang. Optimal spectral-Galerkin methods using generalized Jacobi polynomials. \emph{Journal of Scientific Computing}, 27(1-3):305-322, 2006. \vtendoi{10.1007/s10915-005-9055-7}.
+ \bibitem{r8} J. H. Wilkinson. \emph{The Algebraic Eigenvalue Problem}. Clarendon Press, Oxford, 1965.
+ \bibitem{r9} Gene H. Golub and Charles F. Van Loan. \emph{Matrix Computations}. Johns Hopkins University Press, Baltimore, MD, 2nd edition, 1989.
+-\bibitem{r10} Shui-Hung Hou. A simple proof of the Leverrier-Faddeev characteristic polynomial algorithm. \emph{SIAM Review}, 40(3):706--709, 1998. \vtendoi{10.1137/S003614459732076X}.
+-\bibitem{r11} Bo Yu and Takuya Kitamoto. The CHACM method for computing the characteristic polynomial of a polynomial matrix. \emph{RIMS K\^oky\^uroku}, 1085:99--107, 1999.
+-\bibitem{r12} Christian B\"ar. The Faddeev-LeVerrier algorithm and the Pfaffian. \emph{Linear Algebra and its Applications}, 630:39--55, 2021. \vtendoi{10.1016/j.laa.2021.07.023}.
+-\bibitem{r13} Fredrik Johansson. On a fast and nearly division-free algorithm for the characteristic polynomial. \url{https://doi.org/10.48550/arXiv.2011.12573}, 2020.
++\bibitem{r10} Shui-Hung Hou. A simple proof of the Leverrier-Faddeev characteristic polynomial algorithm. \emph{SIAM Review}, 40(3):706-709, 1998. \vtendoi{10.1137/S003614459732076X}.
++\bibitem{r11} Bo Yu and Takuya Kitamoto. The CHACM method for computing the characteristic polynomial of a polynomial matrix. \emph{RIMS K\^oky\^uroku}, 1085:99-107, 1999.
++\bibitem{r12} Christian B\"ar. The Faddeev-LeVerrier algorithm and the Pfaffian. \emph{Linear Algebra and its Applications}, 630:39-55, 2021. \vtendoi{10.1016/j.laa.2021.07.023}.
++\bibitem{r13} Fredrik Johansson. On a fast and nearly division-free algorithm for the characteristic polynomial. Preprint arXiv:2011.12573, 2020. \vtendoi{10.48550/arXiv.2011.12573}.
+ \bibitem{r14} Javier Hern\'andez and Francisco Marcell\'an. Classical orthogonal polynomials and Leverrier-Faddeev algorithm for the matrix pencils $sE-A$. \emph{International Journal of Mathematics and Mathematical Sciences}, 2006(1):74507, 2006. \vtendoi{10.1155/IJMMS/2006/74507}.
+-\bibitem{r15} Javier Hern\'andez and Francisco Marcell\'an. An extension of Leverrier-Faddeev algorithm using a basis of classical orthogonal polynomials. \emph{Facta Universitatis, Series Mathematics and Informatics}, 19:73--92, 2004.
+-\bibitem{r16} Siegfried M. Rump. Verification methods: Rigorous results using floating-point arithmetic. \emph{Acta Numerica}, 19:287--449, 2010. \vtendoi{10.1017/S096249291000005X}.
++\bibitem{r15} Javier Hern\'andez and Francisco Marcell\'an. An extension of Leverrier-Faddeev algorithm using a basis of classical orthogonal polynomials. \emph{Facta Universitatis, Series Mathematics and Informatics}, 19:73-92, 2004.
++\bibitem{r16} Siegfried M. Rump. Verification methods: Rigorous results using floating-point arithmetic. \emph{Acta Numerica}, 19:287-449, 2010. \vtendoi{10.1017/S096249291000005X}.
+ \bibitem{r17} T. S. Vashakmadze. \emph{Numerical Analysis, I}. Tbilisi University Press, Tbilisi, 2009. In Georgian.
+-\bibitem{r18} Andreas Glaser, Xiangtao Liu, and Vladimir Rokhlin. A fast algorithm for the calculation of the roots of special functions. \emph{SIAM Journal on Scientific Computing}, 29(4):1420--1438, 2007. \vtendoi{10.1137/06067016X}.
+-\bibitem{r19} Nicholas Hale and Alex Townsend. Fast and accurate computation of Gauss-Legendre and Gauss-Jacobi quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 35(2):A652--A674, 2013. \vtendoi{10.1137/120889873}.
+-\bibitem{r20} James Bremer and Haizhao Yang. Fast algorithms for Jacobi expansions via nonoscillatory phase functions. \emph{IMA Journal of Numerical Analysis}, 40(3):2019--2051, 2020. \vtendoi{10.1093/imanum/drz016}. First published online in 2019.
+-\bibitem{r21} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and reliable high-accuracy computation of Gauss-Jacobi quadrature. \emph{Numerical Algorithms}, 87(4):1391--1419, 2021. \vtendoi{10.1007/s11075-020-01012-6}. First published online in 2020.
+-\bibitem{r22} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and accurate computation of classical Gaussian quadratures. \emph{SIAM Journal on Scientific Computing}, 48(3):B289--B316, 2026. \vtendoi{10.1137/25M1755448}.
+-\bibitem{r23} Fredrik Johansson and Marc Mezzarobba. Fast and rigorous arbitrary-precision computation of Gauss-Legendre quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 40(6):C726--C747, 2018. \vtendoi{10.1137/18M1170133}.
+-\bibitem{r24} Fredrik Johansson. Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic. \emph{IEEE Transactions on Computers}, 66(8):1281--1292, 2017. \vtendoi{10.1109/TC.2017.2690633}.
++\bibitem{r18} Andreas Glaser, Xiangtao Liu, and Vladimir Rokhlin. A fast algorithm for the calculation of the roots of special functions. \emph{SIAM Journal on Scientific Computing}, 29(4):1420-1438, 2007. \vtendoi{10.1137/06067016X}.
++\bibitem{r19} Nicholas Hale and Alex Townsend. Fast and accurate computation of Gauss-Legendre and Gauss-Jacobi quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 35(2):A652-A674, 2013. \vtendoi{10.1137/120889873}.
++\bibitem{r20} James Bremer and Haizhao Yang. Fast algorithms for Jacobi expansions via nonoscillatory phase functions. \emph{IMA Journal of Numerical Analysis}, 40(3):2019-2051, 2020. \vtendoi{10.1093/imanum/drz016}. First published online in 2019.
++\bibitem{r21} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and reliable high-accuracy computation of Gauss-Jacobi quadrature. \emph{Numerical Algorithms}, 87(4):1391-1419, 2021. \vtendoi{10.1007/s11075-020-01012-6}. First published online in 2020.
++\bibitem{r22} Amparo Gil, Javier Segura, and Nico M. Temme. Fast and accurate computation of classical Gaussian quadratures. \emph{SIAM Journal on Scientific Computing}, 48(3):B289-B316, 2026. \vtendoi{10.1137/25M1755448}.
++\bibitem{r23} Fredrik Johansson and Marc Mezzarobba. Fast and rigorous arbitrary-precision computation of Gauss-Legendre quadrature nodes and weights. \emph{SIAM Journal on Scientific Computing}, 40(6):C726-C747, 2018. \vtendoi{10.1137/18M1170133}.
++\bibitem{r24} Fredrik Johansson. Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic. \emph{IEEE Transactions on Computers}, 66(8):1281-1292, 2017. \vtendoi{10.1109/TC.2017.2690633}.
+ \bibitem{r25} The FLINT Team. \emph{FLINT: Fast Library for Number Theory}, 2026. URL \url{https://flintlib.org}. Numerical evidence uses FLINT 3.6.0 through python-flint 0.9.0.
+-\bibitem{r26} Alexander Kobel, Fabrice Rouillier, and Michael Sagraloff. Computing real roots of real polynomials ... and now for real! In \emph{Proceedings of ISSAC 2016}, pages 303--310, 2016. \vtendoi{10.1145/2930889.2930937}.
+-\bibitem{r27} Dario A. Bini and Leonardo Robol. Solving secular and polynomial equations: A multiprecision algorithm. \emph{Journal of Computational and Applied Mathematics}, 272:276--292, 2014. \vtendoi{10.1016/j.cam.2013.04.037}.
+-\bibitem{r28} U. Storck. Verified calculation of the nodes and weights for Gaussian quadrature formulas. \emph{Interval Computations}, (4):114--124, 1993.
++\bibitem{r26} Alexander Kobel, Fabrice Rouillier, and Michael Sagraloff. Computing real roots of real polynomials ... and now for real! In \emph{Proceedings of ISSAC 2016}, pages 303-310, 2016. \vtendoi{10.1145/2930889.2930937}.
++\bibitem{r27} Dario A. Bini and Leonardo Robol. Solving secular and polynomial equations: A multiprecision algorithm. \emph{Journal of Computational and Applied Mathematics}, 272:276-292, 2014. \vtendoi{10.1016/j.cam.2013.04.037}.
++\bibitem{r28} U. Storck. Verified calculation of the nodes and weights for Gaussian quadrature formulas. \emph{Interval Computations}, (4):114-124, 1993.
+ \bibitem{r29} Matthieu Cadiot, Jonathan Jaquette, Jean-Philippe Lessard, and Akitoshi Takayasu. Validated matrix multiplication transform for orthogonal polynomials with applications to computer-assisted proofs for PDEs. \emph{Communications in Nonlinear Science and Numerical Simulation}, 151:109063, 2025. \vtendoi{10.1016/j.cnsns.2025.109063}.
+-\bibitem{r30} Laurent Fousse. Accurate multiple-precision Gauss-Legendre quadrature. In \emph{Proceedings of the 18th IEEE Symposium on Computer Arithmetic (ARITH-18)}, pages 150--160, 2007. \vtendoi{10.1109/ARITH.2007.8}.
+-\bibitem{r31} Knut Petras. On the computation of the Gauss-Legendre quadrature formula with a given precision. \emph{Journal of Computational and Applied Mathematics}, 112:253--267, 1999. \vtendoi{10.1016/S0377-0427(99)00225-3}.
+-\bibitem{r32} Dariusz W. Brzezi\'nski. Computation of Gauss-Jacobi quadrature nodes and weights with arbitrary precision. In \emph{Proceedings of FedCSIS 2018}, volume 15 of \emph{ACSIS}, pages 297--306, 2018. \vtendoi{10.15439/2018F107}.
++\bibitem{r30} Laurent Fousse. Accurate multiple-precision Gauss-Legendre quadrature. In \emph{Proceedings of the 18th IEEE Symposium on Computer Arithmetic (ARITH-18)}, pages 150-160, 2007. \vtendoi{10.1109/ARITH.2007.8}.
++\bibitem{r31} Knut Petras. On the computation of the Gauss-Legendre quadrature formula with a given precision. \emph{Journal of Computational and Applied Mathematics}, 112:253-267, 1999. \vtendoi{10.1016/S0377-0427(99)00225-3}.
++\bibitem{r32} Dariusz W. Brzezi\'nski. Computation of Gauss-Jacobi quadrature nodes and weights with arbitrary precision. In \emph{Proceedings of FedCSIS 2018}, volume 15 of \emph{ACSIS}, pages 297-306, 2018. \vtendoi{10.15439/2018F107}.
+ \bibitem{r33} G\'abor Szeg\H{o}. \emph{Orthogonal Polynomials}, volume 23 of \emph{American Mathematical Society Colloquium Publications}. American Mathematical Society, Providence, RI, 4th edition, 1975.
+-\bibitem{r34} Osvaldo Guimar\~aes and Jos\'e R. C. Piqueira. Embedded boundary conditions in spectral methods: A rectangular matrix approach. \emph{Mathematics and Computers in Simulation}, 241(Part B):225--237, 2026. \vtendoi{10.1016/j.matcom.2025.10.001}. First published online in 2025.
++\bibitem{r34} Osvaldo Guimar\~aes and Jos\'e R. C. Piqueira. Embedded boundary conditions in spectral methods: A rectangular matrix approach. \emph{Mathematics and Computers in Simulation}, 241(Part B):225-237, 2026. \vtendoi{10.1016/j.matcom.2025.10.001}. First published online in 2025.
+ \bibitem{r35} Osvaldo Guimar\~aes and Jos\'e R. C. Piqueira. Breaking barriers in high-order spectral methods: The intrinsic matrix approach. \emph{International Journal for Numerical Methods in Engineering}, 127(5):e70281, 2026. \vtendoi{10.1002/nme.70281}.
+-\bibitem{r36} Tobin A. Driscoll and Nicholas Hale. Rectangular spectral collocation. \emph{IMA Journal of Numerical Analysis}, 36(1):108--132, 2016. \vtendoi{10.1093/imanum/dru062}. First published online in 2015.
+-\bibitem{r37} Beresford N. Parlett. \emph{The Symmetric Eigenvalue Problem}. Society for Industrial and Applied Mathematics, 1998. \vtendoi{10.1137/1.9781611971163}. Chapter 4: eigenvalue residual bounds.
++\bibitem{r36} Tobin A. Driscoll and Nicholas Hale. Rectangular spectral collocation. \emph{IMA Journal of Numerical Analysis}, 36(1):108-132, 2016. \vtendoi{10.1093/imanum/dru062}. First published online in 2015.
++\bibitem{r37} Beresford N. Parlett. \emph{The Symmetric Eigenvalue Problem}. Society for Industrial and Applied Mathematics, Philadelphia, PA, 1998. \vtendoi{10.1137/1.9781611971163}. Chapter 4: eigenvalue residual bounds.
+ \bibitem{r38} The MPFR Team. GNU MPFR manual. URL \url{https://www.mpfr.org/mpfr-4.2.2/mpfr.html}. Version 4.2.2; accessed 7 October 2026.
+ \bibitem{r39} Laurent Fousse, Guillaume Hanrot, Vincent Lef\`evre, Patrick P\'elissier, and Paul Zimmermann. MPFR: A multiple-precision binary floating-point library with correct rounding. \emph{ACM Transactions on Mathematical Software}, 33(2):13, 2007. \vtendoi{10.1145/1236463.1236468}.
+ \bibitem{r40} Torbj\"orn Granlund and The GMP Development Team. \emph{GNU MP: The GNU Multiple Precision Arithmetic Library}, 2023. URL \url{https://gmplib.org}. Version 6.3.0 used in the native evidence.
+ \bibitem{r41} D. K. Faddeev and V. N. Faddeeva. \emph{Computational Methods of Linear Algebra}. W. H. Freeman, San Francisco, CA, 1963.
+-\bibitem{r42} Alston S. Householder. Dandelin, Lobacevskii, or Graeffe? \emph{American Mathematical Monthly}, 66(6):464--466, 1959. \vtendoi{10.1080/00029890.1959.11989328}.
+-\bibitem{r43} Gregorio Malajovich and Jorge P. Zubelli. Tangent Graeffe iteration. \emph{Numerische Mathematik}, 89(4):749--782, 2001. \vtendoi{10.1007/s002110100278}.
++\bibitem{r42} Alston S. Householder. Dandelin, Lobacevskii, or Graeffe? \emph{American Mathematical Monthly}, 66(6):464-466, 1959. \vtendoi{10.1080/00029890.1959.11989328}.
++\bibitem{r43} Gregorio Malajovich and Jorge P. Zubelli. Tangent Graeffe iteration. \emph{Numerische Mathematik}, 89(4):749-782, 2001. \vtendoi{10.1007/s002110100278}.
+ \bibitem{r44} Aaron Meurer et al. SymPy: Symbolic computing in Python. \emph{PeerJ Computer Science}, 3:e103, 2017. \vtendoi{10.7717/peerj-cs.103}.
+ \bibitem{r45} The mpmath Development Team. \emph{mpmath: A Python library for arbitrary-precision floating-point arithmetic}, 2023. URL \url{https://mpmath.org}. Version 1.3.0 used in the independent formulation audit.
+ \bibitem{r46} David H. Bailey, Yozo Hida, Xiaoye S. Li, and Brandon Thompson. ARPREC: An arbitrary precision computation package. Technical report, Lawrence Berkeley National Laboratory, 2002. Software version 2.2.20.
+-\bibitem{r47} Tamaz Vashakmadze and Revaz Chikashua. JacobiRoots: Certified Gauss-Jacobi nodes and weights for rational parameters. Standalone mathematical-software manuscript; evidence snapshot v1.0.2. Shares the native correctness evidence with this companion report and reports the later selected-node comparison., 2026.
++\bibitem{r47} Tamaz Vashakmadze and Revaz Chikashua. JacobiRoots: Certified Gauss-Jacobi nodes and weights for rational parameters. Standalone mathematical-software manuscript, 2026. Evidence snapshot v1.0.2; shares the native correctness evidence and the L and G comparison runs with this companion report and reports the later load-gated selected-node comparison.
+ \end{thebibliography}
+ \endgroup
+diff --git a/v5/preamble.tex b/v5/preamble.tex
+index 09b9d31..ef25010 100644
+--- a/v5/preamble.tex
++++ b/v5/preamble.tex
+@@ -14,6 +14,7 @@
+ \usepackage[a4paper,left=22mm,right=22mm,top=65.55pt,bottom=58.8pt,headheight=14pt,headsep=24.8pt,footskip=29.2pt]{geometry}
+ \usepackage{booktabs,longtable,array,multirow,tabularx,makecell}
+ \usepackage{pdflscape}
++\usepackage{afterpage}% layout only: the landscape Tables 5 and 6 start after the current page fills
+ \usepackage{xcolor}
+ \usepackage{enumitem}
+ \usepackage[skip=4pt plus 1pt]{parskip}% the original separates paragraphs by 4pt

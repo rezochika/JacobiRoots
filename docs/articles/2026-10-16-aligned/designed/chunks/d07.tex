@@ -1,0 +1,117 @@
+% Chunk d07: Sections 7 "Implementation" and 8 "Verification" (original pages 16--20), Tables 2--4.
+\section{Implementation}\label{sec:7}
+
+The described implementation is the C++20 source at commit \texttt{5fb6e43}, retained unchanged in the evidence release \texttt{v1.0.2} \cite{r7}. It consists of one source file with GMP integer/rational arithmetic \cite{r17} and MPFR floating-point arithmetic with prescribed rounding \cite{r10}. It is a command-line tool rather than a library; its numerical interface is the printed output specified in Section~\ref{sec:2}.
+
+\begin{table}[t]\small
+\caption{Command-line options. Input-range violations return exit code 2.}\label{tab:2}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.3}%
+\rowcolors{2}{jrrow}{white}%
+\begin{tabular}{@{}p{67pt}p{67pt}p{295pt}@{}}
+\toprule
+\rowcolor{jrhead}Option & Default & Meaning and supported range\\
+\midrule
+\texttt{-n} & 100 & Degree, $2\le n\le\lfloor\mathrm{LONG\_MAX}/4\rfloor$: $536\,870\,911$ with a 32-bit \texttt{long} (Windows), about $2.3\cdot 10^{18}$ with a 64-bit \texttt{long}.\\
+\texttt{-a}, \texttt{-b} & $0$, $\alpha$ & Exact integer, fraction or finite-decimal text; $\alpha,\beta>-1$.\\
+\texttt{-d} & 100 & Node decimal places and weight significant digits; $1\le d\le 10^8$.\\
+\texttt{-k} & all & One index: $0\le k<n$, or $0\le k<\lfloor n/2\rfloor$ for equal parameters.\\
+\texttt{-w} & off & Also compute Gaussian weights; only then can the normalization-range refusal of Section~\ref{sec:6.1} occur.\\
+\texttt{-B} & $T+64$ & Fixed residual scale $2^B$, $1\le B\le 4\cdot 10^8$; disables node and weight-driven retries.\\
+\texttt{-q} & off & Suppress individual lines; print the summary.\\
+\texttt{-o} & none & Additional output file with five extra digits and radii, written only for a certified run.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]\small
+\caption{Working precisions and bounded retries of the described release. $D=\lceil d\log_2 10\rceil$; $\chi$ is the cluster allowance, and $2^{\Lambda}$ bounds the magnitudes of the log-gamma terms in the normalization: $\Lambda=\max_a L(a)$ over $a\in\{\alpha+1,\beta+1,s+2,|s+1|\}$, omitting $|s+1|$ if it is zero, where the integer $L(a)$, obtained from bit lengths, satisfies $|\log\Gamma(a)|<2^{L(a)}$ and $a<2^{L(a)}$.}\label{tab:3}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.3}%
+\rowcolors{2}{jrrow}{white}%
+\begin{tabular}{@{}p{112pt}p{325pt}@{}}
+\toprule
+\rowcolor{jrhead}Stage & Precision or limit\\
+\midrule
+Newton target & $T=\max(D+32,32+2\operatorname{bitlen}(n))+\chi$, plus $2\operatorname{bitlen}(n)$ for complete-rule weights.\\
+Cluster allowance & $\chi=\max\{0,\nu(a_0)+1-\kappa,\kappa-\operatorname{trunc}((\nu_{\min}-1)/2)-7-\operatorname{bitlen}(n)\}$, the last term only for $n\ge3$ (Section~\ref{sec:4.4}); $\chi=0$ for equal parameters.\\
+MPFR refinement & Start at $64+\chi$ bits; one step per doubling below $T$, at most 40 corrections at $T$. Chebyshev starts use one confirming step at $T$.\\
+Residual certificate & $B=T+64$, unless fixed by \texttt{-B}. The vector recurrence uses candidate precision plus 64 bits.\\
+Selected weight & Cache precision and extra correction at $\max(T,B)$ before certification.\\
+Interval counts & $P=\max(e_\rho,0)+64+4\operatorname{bitlen}(n)$. Ordinary index: $c\pm 2\rho$, then $c\pm 3\rho$ at $2P$ if needed. Ties: $P,2P,4P,8P$, then exact integer counts if their estimated size is within $2^{24}$ bits. Selected-weight gap: half-widths at least $64\rho$, counts at $P,2P,4P$, a failing side halved at most four times and never below $4\rho$.\\
+Node retries & Three cumulative increments, 64, 128 and 256 bits, for marked nodes; $B=T'+64$ at the raised precision $T'$.\\
+Normalization & $p_\mu=D+8+448+\operatorname{bitlen}(n)+\Lambda+64$; each log-gamma term receives its own magnitude-adjusted precision.\\
+Product weights & $p_w=D+8+2\operatorname{bitlen}(n)+32$, then a measured-deficit raise and up to three ladder rounds $r=0,1,2$ with margin $2^{-(D+8+64\cdot 2^r)}$ and products at $p_w+64\cdot 2^r$. Node raises are measured deficits (plus 4 bits in the first raise, except for endpoint nodes) rounded up to multiples of 64 bits; a node raised to precision $T'$ is recertified with $B=T'+64$.\\
+Selected enclosure & $p_w+448$; a residual/gap deficit raise (deficit plus 16 bits) followed by cumulative 64-, 128- and 256-bit ladder raises of the node. A raise to $B'$ refines at $B'-64$ if needed, takes the extra correction at $B'$ and recertifies with $B=B'$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structure and interface}\label{sec:7.1}
+
+The source separates exact coefficients, binary64 starts, MPFR Newton refinement, dyadic residuals, index and rounding tests, weight enclosures, and the platform/driver layer. Exact coefficient quotients are recomputed on demand; rounded Newton coefficients are cached. Candidate generation and precision estimates may fail to produce useful values without invalidating the mathematics of a correctly implemented acceptance test. An arbitrary software defect that corrupts that test is, of course, outside this separation.
+
+Table~\ref{tab:2} lists the options. The summary timers \texttt{newton=} and \texttt{certificate=} start after normalization. With weights, the latter includes weight computation and weight-driven Newton refinement. Their sum is not end-to-end time. The optional \texttt{-o} file contains the index, a center rounded to $d+5$ places, its radius, and, when requested, a weight-enclosure midpoint rounded to $d+5$ significant digits with its radius. Those additional digits are not separately certified as correctly rounded.
+
+\subsection{Operation counts and storage}\label{sec:7.2}
+
+At a specified arithmetic precision, each recurrence, residual or count pass costs $O(n)$ arithmetic operations. A complete-rule weight multiplies $n-1$ interval factors. Thus one selected node--weight pair uses $O(n)$ operations per pass and a complete rule $O(n^2)$, with the bounded iteration and retry counts specified above. These are not bit-complexity bounds: exact parameter numerators and denominators, working precisions, and vector magnitudes affect the sizes and costs of the arithmetic operands.
+
+The principal Newton cache stores $n-1$ MPFR coefficients for equal parameters and $2n-1$ otherwise. Its storage is $O(n\max(T,B))$ bits at the active precision; the binary64 start arrays use $O(n)$ words. Complete rules additionally retain node and weight records. Exact-integer workspace depends on the bit lengths of the input rationals and the integers $V_i$, not only on $B$. Consequently the cache estimate is not a parameter-uniform bound on total memory. Tiny selected weights can force higher precision for the coefficients of every row, even though only one pair is requested.
+
+\subsection{Portability, determinism and limits}\label{sec:7.3}
+
+The program is single-threaded and uses no randomness or timing-dependent decisions. Correctly rounded successful decimal outputs are platform-independent; candidates, radii and whether a finite retry schedule succeeds can depend on floating-point start generation and on the binary64 library functions used in precision choices. In the saved Windows/Linux experiments all recorded outputs, radii included, agreed apart from timers and line endings (Section~\ref{sec:9.4}), so they contain no instance of such a difference.
+
+The common numerical code is C++20. A small platform layer handles Windows arguments and paths and POSIX equivalents. CMake 3.20 or later locates GMP and MPFR and registers the regression suite as one CTest target; Python 3.9 or later is required for that suite. A direct build is also possible:
+\begin{codeblock}
+g++ -O2 -std=c++20 -o JacobiRoots main.cpp -lmpfr -lgmp
+\end{codeblock}
+Such a build assumes, as the static release build ensures, that GMP and MPFR use the executable's C runtime; otherwise standard-output lines can be reordered and some output errors go undetected. The interface validates degree, digit count and optional scale before computation. Normalization and weight exponent caps and the exact-tie integer-size limit are explicit; Section~\ref{sec:5.4} states the reach of the latter for Legendre parameters. Invalid arguments, range refusals, output errors and handled allocation failures return exit code 2. With a 64-bit \texttt{long}, however, the degree bound exceeds the C++ library's vector size limit of about $1.15\cdot 10^{18}$; a larger degree that reaches the binary64 start arrays aborts through an uncaught \texttt{std::length\_error}. A successful mathematical status applies only to the lines actually produced; an output error can occur afterward. Such a late error leaves the printed status unchanged but sets exit code 2.
+
+\section{Verification}\label{sec:8}
+
+Verification has three layers with different shared assumptions: regression tests of the executable, an exact verifier at small degrees, and an independently implemented Arb reference checker for the larger runs. Mutation tests check that erroneous outputs are rejected. These tests complement the proofs of Sections~\ref{sec:5} and~\ref{sec:6}; they are not formal verification of the C++ program.
+
+\subsection{Regression suite and exact verifier}\label{sec:8.1}
+
+CTest registers one regression target containing 91 Python \texttt{unittest} cases. The node oracle evaluates the standard, nonmonic Jacobi recurrence at exact rational points and proves indices, radii and rounding by integer Sturm counts. The suite covers 308 complete-rule and 99 selected-node cases across 11 unequal-parameter pairs, reflection, exact signed ties, failed-precision statuses, interface behavior and degrees through 2000. Twenty-four golden records fix outputs and exit codes apart from timers and a platform-dependent degree limit. Where its normalization oracle is known, weights are checked through Szeg\H{o}'s formula and moments. The optional Arb Gauss--Legendre comparison was enabled in the recorded Windows run, which completed in 19 seconds.
+
+\begin{table}[t]\small
+\caption{Different formulations used by the solver and independent reference checker.}\label{tab:4}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.3}%
+\rowcolors{2}{jrrow}{white}%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{74pt}>{\raggedright\arraybackslash}p{171pt}>{\raggedright\arraybackslash}p{182pt}@{}}
+\toprule
+\rowcolor{jrhead}Component & \JR & Arb reference checker\\
+\midrule
+Polynomials & Monic Jacobi-matrix coefficients & Standard Jacobi normalization; ratio recurrence\\
+Arithmetic & Exact GMP integers/rationals; directed MPFR & Arb balls and exact rational comparisons\\
+Inclusion/index & Residual enclosure; completeness, directed pivot counts or Bruns bounds & Counts at exact dyadic endpoints for every indexed node\\
+Node ties & Directed count, then size-limited exact integer sequence & Boundary count, then exact standard polynomial for $n\le 2000$\\
+Weights & Product over all nodes or residual/gap eigenvector bound & Szeg\H{o} derivative formula using the shifted-parameter family\\
+Normalization & Exact closed forms or directed MPFR log-gamma & Arb log-gamma in weights; Arb gamma in moment checks\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The separate verifier expands
+\[
+  P_n^{(\alpha,\beta)}(x)=2^{-n}\sum_{j=0}^{n}\binom{n+\alpha}{j}\binom{n+\beta}{n-j}(x-1)^{n-j}(x+1)^j
+\]
+in exact rational arithmetic and forms the Euclidean Sturm chain of $P_n$ and $P_n'$. It does not use the program's recurrence coefficients. Its degree-2--8 grids include unequal parameters, reflections, extreme rational inputs and constructed decimal ties. The saved report records 248 executable runs, 708 node checks, 62 reflection checks, eight exact tie polynomials, and 112 weight runs with 336 weights. Of those weights, 168 are value-checked by the exact-normalization Szeg\H{o} route. For the two pairs without a closed-form normalization, 140 complete-rule weights are checked only through normalized moments, which are insensitive to a common scale, and 28 selected-node weights only for format and index; the log-gamma normalization is exercised by the Arb checker and the normalization sweep instead. No failure is recorded. This grid is small-order and contains no equal-parameter pair; symmetric coverage comes from the other layers.
+
+\subsection{Independent Arb reference checker}\label{sec:8.2}
+
+The checker \texttt{reproducibility/\allowbreak arb\_reference.py} uses python-flint and Arb \cite{r19,r29}. Table~\ref{tab:4} distinguishes its ingredients from the program. Decimal outputs and radii are parsed as exact rationals. For a successful status it proves the claimed node index, correct node rounding, node-radius containment, unnormalized weight containment, weight rounding, and the summary relative-error bound. It also validates the mode, index list, exit code and status. Partial and weak statuses are checked only against their stated guarantees, but a successful status may exempt no line. A claim is accepted only when proved; an undetermined check does not count as a pass. One gap remains: standard error names the first five undecided entries of each kind and only counts the rest, so for unnamed lines after the fifth the checker can require only that no more than that count be wrong, and a wrong claimed decimal among them could pass. In the saved evidence the one such tail under a partial status consists entirely of unclaimed weights.
+
+Newton iteration locates a reference point but does not prove its index. The checker establishes counts at exact dyadic endpoints around that point. It propagates ratios of consecutive standard Jacobi polynomials in ball arithmetic rather than long value recurrences. If a ratio interval contains zero, a two-step update is used only after the combined ratio $P_{i+1}/P_{i-1}$ is proved strictly negative throughout its enclosure; otherwise the count remains undetermined. Thus it never divides by a ball containing zero or assigns an unsupported sign. A problematic count raises working precision by a factor of 1.5, within a finite limit. Exact polynomial evaluation for $n\le 2000$ resolves rational boundaries and node ties when applicable.
+
+Weights are enclosed independently by~\eqref{eq:16}, using $P_n^{(\alpha,\beta)\prime}=\frac12(n+s+1)P_{n-1}^{(\alpha+1,\beta+1)}$ and Arb's gamma implementation. Complete rules also satisfy moment inclusions through degree $\min(2n-1,4)$, formed from all printed intervals with reflection. Legendre outputs are additionally compared with Arb's dedicated routine \cite{r20}. The reference therefore checks the chain from the exact parameters to the unnormalized printed weights, not just normalized weights.
+
+Independence is qualified. The program's and checker's index methods use the same mathematical Sturm principle, although with different recurrences and arithmetic; the Euclidean-chain verifier is an additional formulation. GMP and MPFR are shared low-level dependencies. The checkers and solver were written by the same authors, and all rely on the stated output contract. They share no solver source code, but are not independent-authorship implementations.
+
+\subsection{Testing the checkers}\label{sec:8.3}
+
+Mutation tests alter real executable output: a last digit, a radius divided by ten, exchanged nodes, a common weight factor, a status, an exit code or a summary field. The checker must reject each corruption rather than accept agreement without a proved bound. For example, scaling all 20 weights of a 30-digit rule by $1+10^{-27}$ triggers multiple radius failures and a moment failure. The regression oracles and exact verifier have their own corrupted-output tests. The release's 139 verification-tool tests and recorded Linux replay provide version-specific evidence for these safeguards.

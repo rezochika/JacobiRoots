@@ -1,0 +1,174 @@
+% Chunk v06: refined pages 18-22, Sections 6-8, equations (61)-(78),
+% Proposition 8, Theorem 9, Algorithms 6-7.
+
+\section{Exact coefficients and the Galerkin matrix pencil}\label{sec:6}
+
+\subsection{Affine integer matrices}\label{sec:6.1}
+For $A(t)=U+tV$, $U,V\in\mathbb{Z}^{n\times n}$, use
+\begin{equation}\label{eq:61}
+\chi(z,t)=\det(zI_n-A(t))=z^n-\sum_{k=1}^{n}p_k(t)z^{n-k},\qquad p_k(t)=\sum_{j=0}^{k}p_{k,j}t^j.
+\end{equation}
+Each $p_{k,j}$ is an integer: the coefficient of order $k$ is a signed sum of principal minors, and each minor is a product-sum of $k$ affine integer entries. No commutativity of $U,V$ is required. The classical Faddeev-LeVerrier recurrence is \cite{r10}, \cite{r41}
+\begin{equation}\label{eq:62}
+B_0=I_n,\quad C_k=AB_{k-1},\quad p_k=\operatorname{tr}(C_k)/k,\quad B_k=C_k-p_kI_n.
+\end{equation}
+The coefficientwise implementation forms
+\begin{equation}\label{eq:63}
+C_{k,j}=UB_{k-1,j}+VB_{k-1,j-1},\quad p_{k,j}=\operatorname{tr}(C_{k,j})/k,\quad B_{k,j}=C_{k,j}-p_{k,j}I_n.
+\end{equation}
+Out-of-range arrays are zero. All coefficients in the old stage must remain unchanged until the new stage is complete. Exactness of the trace divisions follows from the theorem below with $E=I_n$, within the standard adjugate framework \cite{r10}, \cite{r12}.
+
+\subsection{From the variational equation to a rational pencil}\label{sec:6.2}
+Set $c_1=z$ and $c_2=t$ in the homogeneous version of \eqref{eq:6}. The Galerkin secular equation is
+\begin{equation}\label{eq:64}
+\Delta_N(z,t)=\det(zH-D+tX)=0.
+\end{equation}
+The entries in \eqref{eq:7}-\eqref{eq:8} are rational. Moreover $H$ is positive definite because it is the Gram matrix of independent trial polynomials. Choose an integer $L>0$ clearing the denominators of $H,D,X$, and put
+\begin{equation}\label{eq:65}
+E=LH,\qquad F(t)=LD-tLX.\quad\text{Then}\quad\det(zE-F(t))=L^N\Delta_N(z,t).
+\end{equation}
+The known nonzero factor preserves the generalized eigenvalues. For real $t$ these eigenvalues are real, since the pencil is equivalent to the symmetric matrix $H^{-1/2}(D-tX)H^{-1/2}$. Normalizing the trial basis applies a congruence to both pencil matrices and changes the determinant by a nonzero factor; radical normalization constants therefore do not obstruct the rational formulation.
+
+\begin{proposition}[Galerkin pencil parity]\label{res:8}
+For $\Pi=\operatorname{diag}(1,-1,1,\ldots)$, one has $\Pi H\Pi=H$, $\Pi D\Pi=D$, $\Pi X\Pi=-X$, and
+\begin{equation}\label{eq:66}
+\Delta_N(z,t)=\Delta_N(z,-t).
+\end{equation}
+Consequently its order-$k$ coefficient is even in $t$ and has degree at most $2\lfloor k/2\rfloor$. The auxiliary matrices in Theorem~\ref{res:9} satisfy $S_k(-t)=\Pi S_k(t)\Pi$; equal-parity blocks are even and opposite-parity blocks are odd.
+\end{proposition}
+
+\begin{proof}
+The trial functions have parity $(-1)^{j+1}$. The stated matrix identities follow from their defining integrals, and conjugating $zH-D+tX$ by $\Pi$ leaves its determinant unchanged. The same conjugation identity holds for the adjugate, giving the auxiliary statement by coefficient comparison.
+\end{proof}
+
+At $N=6$ the seven scalar coefficient degrees are $0,0,2,2,4,4,6$. Block parity can reduce coefficient storage, but odd coefficients cannot be discarded from the auxiliary matrices wholesale. The retained checks of Section~\ref{sec:9.2} verify this identity.
+
+This equivalence identifies the real finite-dimensional spectral problem, but it is not a certificate for numerical roots obtained from its monomial coefficients. Exact denominator clearing avoids coefficient-construction roundoff; it does not improve conditioning. The retained pencil certificates concern its coefficients (Section~\ref{sec:9.6}) and source-reported eigenvalue inertia (Section~\ref{sec:8}); the Jacobi-matrix certificates of Section~\ref{sec:5} do not apply to this pencil.
+
+\subsection{An adjugate recurrence with exact pencil divisions}\label{sec:6.3}
+\begin{theorem}[nonsingular integer pencil]\label{res:9}
+Let $E,F_0,F_1\in\mathbb{Z}^{n\times n}$ with $d=\det E\neq0$, put $F(t)=F_0+tF_1$, and write
+\begin{equation}\label{eq:67}
+\Delta(z,t)=\det(zE-F(t))=dz^n-\sum_{k=1}^{n}c_k(t)z^{n-k}.
+\end{equation}
+Let $J=\operatorname{adj}E$ and initialize $S_0=J$. The recurrence
+\begin{equation}\label{eq:68}
+\begin{aligned}
+T_k&=FS_{k-1},\\
+c_k&=\operatorname{tr}(T_k)/k,\\
+S_k&=J(T_k-c_kI_n)/d,\qquad k=1,\ldots,n,
+\end{aligned}
+\end{equation}
+computes \eqref{eq:67}, with $c_k\in\mathbb{Z}[t]$, $\deg c_k\le k$, $S_k\in\mathbb{Z}[t]^{n\times n}$, and $S_n=0$. Every trace division by $k$ and every entrywise division by $d$ is exact coefficientwise.
+\end{theorem}
+
+\begin{proof}
+\predisplaypenalty=10000 % layout only: keep the one-word lead-in with display (69)
+Expand
+\begin{equation}\label{eq:69}
+\operatorname{adj}(zE-F)=\sum_{k=0}^{n-1}\widehat{S}_k(t)z^{n-1-k}.
+\end{equation}
+\predisplaypenalty=0 % restore the document setting
+Its leading coefficient is $\widehat{S}_0=J$. Coefficient comparison in $(zE-F)\operatorname{adj}(zE-F)=\Delta I_n$ gives
+\begin{equation}\label{eq:70}
+E\widehat{S}_k=F\widehat{S}_{k-1}-c_kI_n,\qquad\widehat{S}_n:=0.
+\end{equation}
+The derivative identity $\partial_z\Delta=\operatorname{tr}(E\operatorname{adj}(zE-F))$ yields $\operatorname{tr}(E\widehat{S}_k)=-(n-k)c_k$ for $1\le k\le n$. Tracing \eqref{eq:70} gives $\operatorname{tr}(F\widehat{S}_{k-1})=kc_k$. Multiplication by $J$ and $JE=dI_n$ then give \eqref{eq:68}. The determinant and adjugate have integer-polynomial entries, proving both exact divisions. In the coefficient of $z^{n-k}$, each determinant product selects $k$ entries from $F$ and $n-k$ from $E$; thus $\deg c_k\le k$.
+\end{proof}
+
+A pencil is regular if its determinant is not identically zero; this does not require an invertible leading matrix. Hern\'andez and Marcell\'an treat regular pencils $sE-A$ with singular $E$ \cite{r14} and, more generally, matrix polynomials \cite{r15}, expanding their determinant and adjugate in classical orthogonal-polynomial bases. Theorem~\ref{res:9} uses the same determinant-adjugate mechanism in the nonsingular-leading case. Indeed,
+\[
+\det(zE-F(t))=\det E\ \det(zI-E^{-1}F(t)).
+\]
+It is an integer-polynomial realization of this classical reduction, with explicit exact-division checks on the Galerkin matrices, not a new general pencil algorithm. Singular leading matrices and infinite eigenvalues are outside its statement. For $E=I_n$, it reduces to \eqref{eq:62}.
+
+\begin{algo}{ (exact pencil coefficients).}\label{alg:6}
+Clear rational denominators and record the determinant scale. Compute $d,J$ exactly and reject $d=0$. At each stage construct $T_k$ from the previous polynomial-matrix array, check every trace coefficient for divisibility by $k$, and check every entry coefficient of $J(T_k-c_kI_n)$ for divisibility by $d$. Store the new array only after completing the stage. Require $S_n=0$. Return the polynomial coefficients, leading coefficient, and scale factor.
+\end{algo}
+
+For a direct dense coefficientwise implementation, stage $k$ contains $O(k)$ products of constant $n\times n$ matrices with coefficient matrices. Summing through $k=n$ gives $O(n^5)$ integer-arithmetic operations and $O(n^3)$ active integer storage, in addition to constructing $d,J$. Only the previous and current polynomial-matrix stages are needed; older stages can be discarded after storing the scalar coefficient polynomials. The SymPy reference uses polynomial expressions, whose overhead this count does not measure.
+
+The $O(n^5)$ count is for integer operations after expanding the parameter polynomials. By contrast, the division-free Berkowitz $O(n^4)$ count and the nearly division-free Preparata-Sarwate $O(n^{3.5})$ count are ring-operation counts \cite{r13}. Because multiplication in $\mathbb{Z}[t]$ is not a fixed-cost integer operation, comparisons must match polynomial degrees, coefficient lengths, and whether an adjugate is required. Berkowitz serves as an independent determinant oracle, not as a timed baseline; no performance advantage of the recurrence is claimed.
+
+\subsection{A pencil from the thesis's first two modes}\label{sec:6.4}
+At $N=2$ the matrices are
+\begin{equation}\label{eq:71}
+H=\begin{pmatrix}12/5&0\\0&20/21\end{pmatrix},\quad D=\begin{pmatrix}6&0\\0&10\end{pmatrix},\quad X=\begin{pmatrix}0&4/7\\4/7&0\end{pmatrix}.
+\end{equation}
+Direct expansion gives
+\begin{equation}\label{eq:72}
+\Delta_2(z,t)=\frac{16}{7}z^2-\frac{208}{7}z+60-\frac{16}{49}t^2.
+\end{equation}
+{\addfontfeature{LetterSpace=-0.8}\looseness=-1 % layout only: the original's font expansion fits these words on two lines
+At $t=0$ its roots are $5/2$ and $21/2$. The example makes the connection between variational assembly and exact characteristic computation explicit without replacing the spectral parameter by an ordinary monic determinant.\par}
+
+\section{Certified parameter and coefficient evaluation}\label{sec:7}
+
+\subsection{Error propagation through exact coefficient polynomials}\label{sec:7.1}
+Let $c(t)=\sum_{j=0}^{k}c_jt^j$ be an exactly computed coefficient polynomial and assume $|\theta-\widehat{\theta}|\le\eta_\theta$. With $R=|\widehat{\theta}|+\eta_\theta$, the mean-value theorem gives
+\begin{equation}\label{eq:73}
+|c(\theta)-c(\widehat{\theta})|\le\eta_\theta\sum_{j=1}^{k}j|c_j|R^{j-1}.
+\end{equation}
+Rational Horner evaluation of the center is exact. Alternatively, outward interval Horner directly encloses $c(I_\theta)$. For a rationally scaled Galerkin determinant, the coefficient enclosure must also be divided by the known scale $L^N$ with outward rounding.
+
+If a final reported value $v$ has certified total error $\rho_c$, then
+\begin{equation}\label{eq:74}
+|c(\theta)-v|\le\rho_c,\qquad\frac{|c(\theta)-v|}{|c(\theta)|}\le\frac{\rho_c}{|v|-\rho_c}\quad\text{when }|v|>\rho_c.
+\end{equation}
+Final decimal rounding is included in $\rho_c$. A bound of $10^{-p}$ is not automatically a correctly rounded decimal-output certificate, and relative error requires a target bounded away from zero.
+
+\subsection{Nonspecial Legendre inputs}\label{sec:7.2}
+The parameter is supplied by an outward-rounded three-term recurrence. It has the input role of the modified decomposition proposed in \cite[p.~1165]{r2} but is a different algorithm (Section~\ref{sec:1.1}); the calculation tests this recurrence and the coefficient-evaluation interface.
+
+For an exact argument $x=1/3$, outward evaluation of the standard recurrence is
+{\belowdisplayskip=8.6pt plus 3pt\belowdisplayshortskip=\belowdisplayskip % layout only: original gap below (75)
+\begin{equation}\label{eq:75}
+I_0=[1,1],\quad I_1\ni\tfrac{1}{3},\qquad I_{k+1}=\frac{(2k+1)I_1I_k-kI_{k-1}}{k+1}.
+\end{equation}}%
+Every operation is enclosing. The fixed-point bit count grows with degree to absorb interval dependency growth, and the resulting widths are measured rather than assumed. More efficient rigorous Legendre evaluators combine recurrence and expansion strategies \cite{r23}.
+
+For independent verification at this rational argument, the finite Rodrigues expansion gives
+{\belowdisplayskip=8.6pt plus 3pt\belowdisplayshortskip=\belowdisplayskip % layout only: original gap below (76)
+\begin{equation}\label{eq:76}
+P_m(1/3)=\frac{1}{6^m}\sum_{j=0}^{\lfloor m/2\rfloor}(-1)^j\binom{m}{j}\binom{2m-2j}{m}3^{2j}.
+\end{equation}}%
+Exact integer cross multiplication verifies that this independent value lies in the recurrence enclosure; it is not used to narrow that enclosure.
+
+\begin{algo}{ (certified specialization).}\label{alg:7}
+\begin{enumerate}[label=\arabic*.,leftmargin=*,labelindent=1.2em]
+\item Obtain a justified interval containing the parameter.
+\item Evaluate every exact coefficient polynomial by outward Horner arithmetic.
+\item Undo the known determinant scale with outward rounding.
+\item Round the reported values and include the resulting rounding error.
+\item Accept the requested absolute and relative thresholds only when the checked bounds meet them; store the rational endpoints, decimal outputs, and inequalities.
+\end{enumerate}
+\end{algo}
+
+This specialization produces coefficient enclosures, not root enclosures. Section~\ref{sec:8} records the compatible Graeffe transformation and explains the additional requirements for root recovery.
+
+\section{Graeffe iteration and the retained Galerkin experiment}\label{sec:8}
+For a monic polynomial $f(z)=\sum_{k=0}^{n}a^{(G)}_kz^{n-k}$ with $a^{(G)}_0=1$ and zero-extended coefficients, define
+{\belowdisplayskip=8.6pt plus 3pt\belowdisplayshortskip=\belowdisplayskip % layout only: original gap below (77)
+\begin{equation}\label{eq:77}
+g(z^2)=(-1)^nf(z)f(-z),\qquad b^{(G)}_k=\sum_{j=0}^{2k}(-1)^ja^{(G)}_ja^{(G)}_{2k-j}.
+\end{equation}}%
+The superscript $(G)$ distinguishes these scalar coefficients from the Jacobi-matrix entries. Appendix~\ref{sec:A} writes $a^{(G,r)}_k$ after $r$ Graeffe steps.
+
+{\emergencystretch=2em The roots of $g$ are the squares of the roots of $f$. Pairing unequal indices gives $b^{(G)}_k=(-1)^k(a^{(G)}_k)^2+2\sum_{j<k}(-1)^ja^{(G)}_ja^{(G)}_{2k-j}$. For $f(z,t)=\det(zI-A(t))$, determinant multiplication gives $g(y,t)=\det(yI-A(t)^2)$ without a diagonalizability assumption. These are classical Dandelin-Lobachevsky-Graeffe identities \cite{r42}; renormalized tangent variants are discussed in \cite{r43}. The source-relative multiplicity correction is identified in Section~\ref{sec:1.1}.\par}
+
+The v3 manuscript reports execution of this stage on the physical sixth-order pencil at $t=P_{128}(1/3)$, an exact rational by \eqref{eq:76}. Its monic determinant has six real roots, the generalized eigenvalues of $(D-tX,H)$. They approximate the Dirichlet spectral problem $-y''-txy=zy$, whose unperturbed eigenvalues at $t=0$ are $(k\pi/2)^2$. The reported calculation uses 400 decimal digits and renormalizes the coefficient vector after each squaring. Its shortened roots are
+\[
+\begin{array}{@{}l@{\quad}l@{\quad}l@{}}
+142.632436531, & 87.7391748966, & 39.9980090198,\\[3pt]
+22.2934184698, & 9.86964348469, & 2.46731759805.
+\end{array}
+\]
+The source reports stability of these shortened values after six squarings and, after ten squarings, exact rational inertia checks of $(D-tX)-sH$ at the full recovered centers plus or minus $10^{-60}$. Those source-reported intervals surround the full recovered centers, not the shortened displays. The retained experiment illustrates the coefficient/specialization/root-squaring chain (Sections~\ref{sec:1.1}-\ref{sec:1.2}).
+
+Root recovery by consecutive coefficient ratios needs distinct moduli. Complex conjugate pairs of a real polynomial have equal moduli and are not separated by that argument. Also, squaring coefficient polynomials before specialization doubles their parameter degree at each step; the retained experiment specializes first and then squares numerically with renormalization.
+
+For equal Jacobi parameters only, parity gives
+\begin{equation}\label{eq:78}
+q_n(x)=x^{\varepsilon}G_{m_G}(x^2),\qquad n=2m_G+\varepsilon,\qquad\varepsilon\in\{0,1\}.
+\end{equation}
+The reduced polynomial $G_{m_G}$ has distinct positive roots, so it avoids the multiplicity produced by directly squaring opposite pairs. For general unequal Jacobi parameters this even/odd reduction is not available. Section~\ref{sec:5} therefore certifies nodes independently of Graeffe recovery. The classical coefficient-ratio limit and separation estimate are recorded in Appendix~\ref{sec:A}.

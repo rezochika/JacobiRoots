@@ -1,0 +1,43 @@
+% d01 -- original pages 1-2: title block, abstract, CCS concepts, keywords, Section 1 (with 1.1 and 1.2).
+\definecolor{d01meta}{HTML}{5B6A73}
+\thispagestyle{plain}
+\begin{flushleft}
+{\fontsize{34}{40}\selectfont\bfseries\color{jrteal}JacobiRoots:\par}
+\vspace{6pt}
+{\fontsize{21}{23}\selectfont\bfseries\color{jrdark}Certified Gauss--Jacobi Nodes and Weights\\
+for Rational Parameters\par}
+\vspace{14pt}
+{\sffamily\normalsize\color{jrdark}Tamaz Vashakmadze\ \ and\ \ Revaz Chikashua\par}
+\end{flushleft}
+\vspace{14pt}
+{\color{jrteal}\hrule height 0.8pt}
+\vspace{6pt}
+
+\begin{jrabstract}
+\small
+Certified Gauss--Jacobi nodes and weights provide reference values for numerical testing, tabulation and computer-assisted proofs. We present \JR, a C++ implementation for exact rational Jacobi parameters $\alpha, \beta > -1$. Numerical candidates are accepted through separate residual-inclusion, root-identification, weight-enclosure and decimal-rounding tests. Complete rules and selected node--weight pairs are supported; weights require normalization constants with binary exponents within $\pm 2^{24}$. A successful run establishes the node index, correct rounding to $d$ decimal places for nodes and $d$ significant digits for weights, and an error radius about each printed value. Unsuccessful statuses distinguish unresolved inclusion indexing, decimal decisions and weight certification. An independently implemented Arb checker confirmed the claims of 40 native runs on Windows and Linux, including complete rules through degree $10^4$, a selected pair at degree $10^7$, and, in a separate run, $10^4$ digits. All runs produced their expected outcomes, including six unsuccessful-certification cases. A 105-pair sweep exercises every normalization branch. Comparisons separate whole-process measurements from baseline-adjusted and in-process timings. Once process start-up is excluded, Arb's dedicated routine is faster for Legendre parameters, and \JR\ is competitive with an author-written generic FLINT route for complete rules at the tested rational parameters. For one selected node and weight, \JR\ was 2.2--3.7 times faster than an author-written Python route on Arb at degrees $10^4$--$10^7$ with $d \le 100$, but slower once start-up is excluded at degrees 100 and 50 with $d = 1000$ and $10^4$, respectively. The contribution is a specified acceptance procedure, reusable verification tooling and measured operating regimes, rather than a new recurrence or a universally faster solver.
+\end{jrabstract}
+
+{\footnotesize\color{d01meta}\textbf{CCS Concepts:} Mathematics of computing: Mathematical software; Interval arithmetic; Mathematical software performance.\par}
+
+{\footnotesize\color{d01meta}\textbf{Additional Key Words and Phrases:} Gauss--Jacobi quadrature, Jacobi polynomials, certified computation, a posteriori error bounds, correct rounding, arbitrary precision, Sturm sequences, reproducibility\par}
+
+\vspace{12pt}
+
+\section{Introduction}\label{sec:1}
+
+For $\alpha, \beta > -1$, the $n$-point Gauss--Jacobi rule integrates polynomials of degree at most $2n-1$ exactly against $(1-x)^\alpha(1+x)^\beta\,dx$ on $(-1,1)$. Its nodes are the zeros of $P_n^{(\alpha,\beta)}$ and its weights are positive \cite{r11,r22,r28}. The eigenvalue method of Golub and Welsch \cite{r16} and algorithms based on differential equations, Newton iteration, asymptotic expansions and phase functions compute these numbers efficiently in floating-point arithmetic \cite{r2,r3,r12,r13,r14,r15,r18}. Multiple-precision computation is also available \cite{r4}. Reference tables and computer-assisted proofs require additional information: an enclosure of each value, the identity of the enclosed node, and sometimes the exact rounding of its decimal representation.
+
+Certified quadrature has substantial precedents. Petras \cite{r24} gives guaranteed-precision Gauss--Legendre rules, Fousse \cite{r9} correctly rounded binary nodes and weights, and Johansson and Mezzarobba \cite{r20} rigorous arbitrary-precision routines in Arb \cite{r19,r29}. Storck \cite{r27} treats verified Gaussian rules, and Cadiot et al.\ \cite{r5} validate orthogonal-polynomial nodes and weights through eigenpairs. Generic certified results can also be assembled from exact polynomial root isolation, inclusion discs or verified eigenvalue methods \cite{r1,r21,r25}. Such components leave application code to specify parameter parsing, one requested index, weight normalization and decimal decisions.
+
+\JR\ \cite{r7} supplies a dedicated command-line interface for this task with rational Jacobi parameters. Candidate generation and precision selection are separated from acceptance: a Newton approximation is converted into exact dyadic data, then tested by integer and outward-rounded arithmetic. A successful run certifies the requested printed values; a run that finishes without completing its proof prints an explicit status identifying the remaining guarantee, while invalid or out-of-range requests and handled output or allocation failures return exit code 2. The recurrence, residual bound, inertia counts, Bruns bounds and quadrature identities are classical. The contribution is their specified implementation and independently checked composition, not a new identity or a capability that cannot be constructed with other libraries.
+
+\subsection{Contribution and evidence}\label{sec:1.1}
+
+The article develops four connected components. First, it defines an output contract that separates root inclusion, index, decimal rounding and error radii (Section~\ref{sec:2}). Second, it describes the complete acceptance procedure, including exact node ties and two weight paths: a product over all certified nodes, or an eigenvector-component bound using a proved spectral gap (Sections~\ref{sec:5}--\ref{sec:6}). Third, it supplies verification routes with different normalizations, formulas and arithmetic, including tests that deliberately corrupt outputs (Section~\ref{sec:8}). Fourth, it reports native workloads, normalization coverage and comparisons that identify both useful and expensive regimes (Sections~\ref{sec:9}--\ref{sec:10}).
+
+The 40 native runs have 20,383 printed node lines and 19,368 unnormalized weight lines. Their status-dependent claims were checked on Windows and Linux. The largest degree, $10^7$, and highest requested precision, $10^4$ digits, occur in different runs. Six cases intentionally or naturally leave certification unresolved; all 40 produce their expected outcomes. These experiments test the specified release, not all admissible rational inputs. Resource limits and failure behavior are part of the interface rather than exceptions to an unconditional success claim.
+
+\subsection{Origin and scope}\label{sec:1.2}
+
+The software grew out of R. Chikashua's 2009 master's thesis, supervised by Tamaz Vashakmadze \cite{r6}, which used a three-term determinant recurrence and high-precision Newton iteration for equal Jacobi parameters. A subsequent proceedings article concerned secular-equation coefficients evaluated through special functions \cite{r31}. The boundary-value discretizations and Galerkin-pencil material are documented separately \cite{r30}. The general-rational implementation, acceptance tests, certified weights and verification tooling described here are 2026 implementation work; the present paper is self-contained and does not reproduce the boundary-value experiments.

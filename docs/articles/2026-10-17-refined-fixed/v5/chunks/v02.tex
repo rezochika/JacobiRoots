@@ -1,0 +1,117 @@
+% Chunk v02: refined pages 4-7, Sections 2 and 3, equations (1)-(15), Proposition 1, Algorithm 1.
+\section{Polynomial identities, notation, and admissible spaces}\label{sec:2}
+All one-dimensional integrals without explicit limits are over $[-1,1]$. The tensor-product domain is $\Omega=(-1,1)^2$. The modal indices $i,j$ are one-based; the root index $k$ in Section~\ref{sec:5} is zero-based. We use $N$ for the boundary-value truncation order, $n$ for a polynomial order or matrix dimension as stated locally, $\alpha,\beta$ for the independent Jacobi parameters in Section~\ref{sec:5} (and $a$ when they coincide), $\lambda$ for a Gegenbauer parameter, and an unsubscripted $\theta$ for the numerical value of the formal parameter $t$. The symbol $L$ without subscript denotes the denominator-clearing multiplier; $\mathcal{N}(t)$ is a Sturm count, and $\eta=1/\|v\|_2$ is used in the selected-weight bound. Section~\ref{sec:4} uses $b^{(w)}$ for its weighted linear-form vector. Section~\ref{sec:7} uses $\eta_\theta$ and $\rho_c$ for parameter and coefficient error bounds. Graeffe coefficients carry the superscript $(G)$. The Legendre degree $m$ is local to \eqref{eq:1}, \eqref{eq:2}, the derivation of \eqref{eq:8}, \eqref{eq:76}, and Section~\ref{sec:9.6}; the parity factorization instead uses $m_G=\lfloor n/2\rfloor$.
+
+The Legendre normalization and recurrence are
+\begin{equation}\label{eq:1}
+\begin{aligned}
+P_0(x)&=1,\qquad P_1(x)=x,\\
+(m+1)P_{m+1}(x)&=(2m+1)xP_m(x)-mP_{m-1}(x).
+\end{aligned}
+\end{equation}
+The identities needed below are
+\begin{equation}\label{eq:2}
+\begin{aligned}
+\int_{-1}^{1}P_i(x)P_j(x)\,dx&=\frac{2\delta_{ij}}{2i+1},\\
+P_m(1)&=1,\qquad P_m(-1)=(-1)^m,\\
+P_{i+1}'(x)-P_{i-1}'(x)&=(2i+1)P_i(x).
+\end{aligned}
+\end{equation}
+These classical relations \cite{r5}, \cite{r33} are also used in the thesis \cite{r1}. For a homogeneous Dirichlet problem, orthogonality simplifies the variational form only after trial and test functions are shown to lie in the zero-trace energy space.
+
+For the polynomial functions used here, the left and right traces mean the endpoint evaluations $v(-1)$ and $v(1)$. We write $\mathcal{P}_j$ for the polynomials of degree at most $j$. The natural continuous weighted energy space and its trace range are specified in Section~\ref{sec:4.3}.
+
+For Gegenbauer polynomials, the weight and endpoint-normalized modes are
+\begin{equation}\label{eq:3}
+w_\lambda(x)=(1-x^2)^{\lambda-1/2},\qquad q_i^{(\lambda)}(x)=\frac{C_i^\lambda(x)}{C_i^\lambda(1)},\quad \lambda>-\tfrac12,\quad \lambda\neq0.
+\end{equation}
+The standard Gegenbauer normalization degenerates at $\lambda=0$; that value requires an explicitly specified limiting convention. Endpoint normalization gives $q_i^{(\lambda)}(1)=1$, but it does not imply that the integral of $q_i^{(\lambda)}$ over the interval is zero. This distinction determines the status of the weighted extension in Section~\ref{sec:4} \cite{r1}.
+
+\section{Legendre variational-discrete boundary-value methods}\label{sec:3}
+\subsection{A second-order ordinary differential equation}\label{sec:3.1}
+Consider the source problem
+\begin{equation}\label{eq:4}
+y''(x)+(c_1+c_2x)y(x)=f(x),\qquad y(-1)=y(1)=0.
+\end{equation}
+Define $\psi_i=P_{i+1}-P_{i-1}$ and write $y_N=\sum_{i=1}^{N}y_i\psi_i$. The two endpoint values of every $\psi_i$ vanish. By \eqref{eq:2}, integration by parts gives
+\begin{equation}\label{eq:5}
+\int_{-1}^{1}\psi_i''(x)\psi_j(x)\,dx=-2(2j+1)\delta_{ij}.
+\end{equation}
+Let $D_{jj}=2(2j+1)$, $H_{ji}=\int\psi_i\psi_j$, $X_{ji}=\int x\psi_i\psi_j$, and $g_j=\int f\psi_j$. The Galerkin equations are
+\begin{equation}\label{eq:6}
+(-D+c_1H+c_2X)\boldsymbol{y}=\boldsymbol{g}.
+\end{equation}
+The mass matrix has only the main and degree-two diagonals:
+\begin{equation}\label{eq:7}
+H_{j,j}=\frac{2}{2j-1}+\frac{2}{2j+3},\quad H_{j,j-2}=-\frac{2}{2j-1},\quad H_{j,j+2}=-\frac{2}{2j+3}.
+\end{equation}
+Coordinate multiplication produces the following nonzero entries in an interior row:
+\begin{equation}\label{eq:8}
+\begin{aligned}
+X_{j,j-3}&=-\frac{2(j-1)}{(2j-3)(2j-1)},\\
+X_{j,j-1}&=\frac{2(j+1)}{(2j+1)(2j+3)}-\frac{2j}{(2j-1)(2j+1)}+\frac{2(j-1)}{(2j-3)(2j-1)},\\
+X_{j,j+1}&=\frac{2(j+2)}{(2j+3)(2j+5)}-\frac{2(j+1)}{(2j+1)(2j+3)}+\frac{2j}{(2j-1)(2j+1)},\\
+X_{j,j+3}&=-\frac{2(j+2)}{(2j+3)(2j+5)}.
+\end{aligned}
+\end{equation}
+Entries with column indices outside $1,\dots,N$ are omitted. Formula \eqref{eq:8} follows by applying $xP_m=((m+1)P_{m+1}+mP_{m-1})/(2m+1)$ to the four products in $x\psi_i\psi_j$. The thesis gives these couplings explicitly \cite{r1}. The matrix $X$ is symmetric; $H$ preserves parity, while $X$ exchanges it. Thus an interior row of \eqref{eq:6} contains at most seven modal positions, and the even and odd equations separate when $c_2=0$.
+
+The construction establishes the matrix entries and weak-form sign; nonsingularity for arbitrary $c_1,c_2$, approximation rates, and load-quadrature accuracy require analysis of the particular boundary-value problem \cite{r1}.
+
+\subsection{Normalization and the Poisson operator}\label{sec:3.2}
+For the Poisson problem
+\begin{equation}\label{eq:9}
+\Delta u=f\text{ in }\Omega,\qquad u=0\text{ on }\partial\Omega,
+\end{equation}
+the weak equation is $-\int_\Omega\nabla u\cdot\nabla v=\int_\Omega fv$. Introduce the normalized basis
+{\abovedisplayskip=15.3pt plus 3pt\abovedisplayshortskip=\abovedisplayskip% layout only: lets (10) end p.5 as in the refined PDF
+\begin{equation}\label{eq:10}
+\phi_i(x)=\frac{P_{i+1}(x)-P_{i-1}(x)}{\sqrt{2(2i+1)}},\qquad \phi_i'(x)=\sqrt{\frac{2i+1}{2}}P_i(x).
+\end{equation}}
+
+\begin{proposition}[boundary-adapted Legendre algebra]\label{res:1}
+The functions in \eqref{eq:10} satisfy both endpoint conditions and $\int\phi_i'\phi_j'=\delta_{ij}$. Their mass matrix $M_{ij}=\int\phi_i\phi_j$ is symmetric and has the entries
+\begin{equation}\label{eq:11}
+\begin{aligned}
+M_{ii}&=\frac{2}{(2i-1)(2i+3)},\\
+M_{i,i+2}&=-\frac{1}{(2i+3)\sqrt{(2i+1)(2i+5)}},\\
+M_{i,i-2}&=-\frac{1}{(2i-1)\sqrt{(2i-3)(2i+1)}},
+\end{aligned}
+\end{equation}
+with all remaining entries zero and out-of-range terms omitted.
+\end{proposition}
+
+\begin{proof}
+The two Legendre degrees in \eqref{eq:10} have the same parity, so their endpoint values cancel. The derivative identity in \eqref{eq:2}, followed by orthogonality, proves the stiffness normalization. Expanding each factor of $\phi_i\phi_j$ into its two Legendre components leaves equal degrees only; they occur for $i=j$ or $|i-j|=2$. Substitution of the normalization factors gives \eqref{eq:11}.
+\end{proof}
+
+This is standard Legendre-Galerkin algebra \cite{r4} in the thesis's one-based convention \cite{r1}. Write
+\begin{equation}\label{eq:12}
+u_N(x,y)=\sum_{i,j=1}^{N}W_{ij}\phi_i(x)\phi_j(y),\qquad F_{ij}=\int_\Omega f\phi_i\phi_j.
+\end{equation}
+In \eqref{eq:12}, $u_N$ denotes the discrete solution. With column-major vectorization, so that the $x$-basis index varies fastest, the discrete equation is
+\begin{equation}\label{eq:13}
+\mathcal{K}_N\operatorname{vec}_F(W)=\operatorname{vec}_F(F),\qquad \mathcal{K}_N=-(M\otimes I_N+I_N\otimes M).
+\end{equation}
+The minus sign is fixed by \eqref{eq:9}, not by a subsequent storage convention. The operator preserves four parity blocks: odd-odd, odd-even, even-odd, and even-even. Since $\phi_i$ is even for odd one-based $i$, an even solution in both spatial coordinates occupies the odd-odd block in exact projection \cite{r1}.
+
+\begin{algo}{. Legendre Poisson discretization.}\label{alg:1}
+Choose $N$ and a quadrature rule; assemble $M$ from \eqref{eq:11} and the load $F$ from the same basis normalization; form or apply \eqref{eq:13}; solve for the coefficient array using column-major ordering; and reconstruct using \eqref{eq:12}. Report the algebraic residual separately from the approximation error and quadrature error. The source experiment uses tensor Gauss-Legendre quadrature and a dense binary64 solve at modest orders \cite{r1}.
+\end{algo}
+
+The dense Poisson solves of Section~\ref{sec:9.1} use no preconditioner; their conditioning follows from the assembled mass matrix. Since $M$ is positive definite and the eigenvalues of $-\mathcal{K}_N$ are $\lambda_i(M)+\lambda_j(M)$,
+\[
+\kappa_2(\mathcal{K}_N)=\kappa_2(M)=\frac{\lambda_{\max}(M)}{\lambda_{\min}(M)}.
+\]
+Table~\ref{tab:2} lists binary64 estimates of this condition number with the retained errors; they describe the finite representation, not an a priori stability guarantee for arbitrary truncations.
+
+\subsection{Matched manufactured problem}\label{sec:3.3}
+The retained Poisson experiment uses
+\begin{equation}\label{eq:14}
+u_{\mathrm{ex}}(x,y)=(x^2-1)(y^2-1)\cos x
+\end{equation}
+and the analytically matched forcing
+\begin{equation}\label{eq:15}
+f_{\mathrm{ex}}(x,y)=2(x^2-1)\cos x+(y^2-1)\bigl((3-x^2)\cos x-4x\sin x\bigr).
+\end{equation}
+Here $u_{\mathrm{ex}}$ is the exact solution. Both endpoint factors in \eqref{eq:14} enforce the boundary condition. Differentiation gives $[(x^2-1)\cos x]''=(3-x^2)\cos x-4x\sin x$, and hence $\Delta u_{\mathrm{ex}}=f_{\mathrm{ex}}$. The later calculations use this pair instead of combining a legacy forcing with an unrelated reference solution \cite{r1}.

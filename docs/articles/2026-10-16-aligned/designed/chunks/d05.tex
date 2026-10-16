@@ -1,0 +1,154 @@
+% d05: Section 5 "Certified nodes" (original pages 9-12)
+\section{Certified nodes}\label{sec:5}
+
+Acceptance separates three predicates: an exact rational interval contains a zero; it contains the zero with the requested index and no other; and it determines the requested decimal rounding. A small Newton correction proves none of these predicates by itself.
+
+\subsection{An exact dyadic residual enclosure}\label{sec:5.1}
+
+\begin{lemma}[Symmetric residual bound]\label{thm:5.1}
+Let $A$ be real symmetric, with eigenvalues $\lambda_1,\dots,\lambda_n$. For $c\in\mathbb{R}$ and nonzero $v\in\mathbb{R}^n$,
+\[
+\min_j|\lambda_j-c|\le\frac{\|Av-cv\|_2}{\|v\|_2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $v=\sum_j\gamma_ju_j$ in an orthonormal eigenbasis. Then
+\begin{equation}\label{eq:21}
+\|(A-cI)v\|_2^2=\sum_j\gamma_j^2(\lambda_j-c)^2\ge\min_j(\lambda_j-c)^2\sum_j\gamma_j^2,
+\end{equation}
+and divide by $\|v\|_2^2>0$.
+\end{proof}
+
+This classical bound \cite{r23,r32} requires no stability assumption on the procedure producing $v$. We apply it to the full $J_n$, also in symmetric mode.
+
+\paragraph{Center and vector.} For $S=2^B$, truncate the candidate $x$ toward zero:
+\begin{equation}\label{eq:22}
+M=\operatorname{trunc}(Sx),\qquad c=M/S.
+\end{equation}
+Starting from $p_{-1}=0$, $p_0=1$, evaluate
+\begin{equation}\label{eq:23}
+p_{i+1}=\frac{(c-a_i)p_i-b_ip_{i-1}}{b_{i+1}},\qquad 0\le i\le n-2,
+\end{equation}
+in MPFR at the candidate precision plus 64 bits, rounding to nearest. Set $V_i=\operatorname{trunc}(Sp_i)$ and $v_i=V_i/S$. Thus $V_0=S$, $v_0=1$, and $v\ne0$. After the integers are fixed, $c$ and $v$ are exact dyadics. Any rounding or instability in \eqref{eq:23} changes these integers and the resulting residual; it cannot invalidate a correctly evaluated residual bound.
+
+\paragraph{Coefficient enclosures.} Exact integer division encloses $Sa_i$ between its floor and ceiling. Write $b_i^2=f_i/g_i$ with $g_i>0$, and let $z_i=\lfloor S^2f_i/g_i\rfloor$. Then
+\begin{equation}\label{eq:24}
+\begin{aligned}
+\lfloor Sb_i\rfloor&=\isqrt(z_i),\\
+\lceil Sb_i\rceil&=\begin{cases}\isqrt(z_i), & g_i\mid S^2f_i\ \text{and}\ \isqrt(z_i)^2=z_i,\\ \isqrt(z_i)+1, & \text{otherwise,}\end{cases}
+\end{aligned}
+\end{equation}
+where $\isqrt(z)=\lfloor\sqrt{z}\rfloor$. The identity $\lfloor\sqrt{\lfloor y\rfloor}\rfloor=\lfloor\sqrt{y}\rfloor$ for $y\ge0$ proves the lower bound; the upper test determines whether $Sb_i$ is exactly an integer. No rounded square root enters these bounds.
+
+For $\epsilon=J_nv-cv$, the scaled residual row is
+\begin{equation}\label{eq:25}
+S^2\epsilon_i=(Sb_i)V_{i-1}+(Sa_i-M)V_i+(Sb_{i+1})V_{i+1},\quad 0\le i<n,
+\end{equation}
+with the off-matrix terms omitted. Interval products with the exact signed integers $V_i$ give integer bounds $E_i^-\le S^2\epsilon_i\le E_i^+$. Define
+\[
+E_i=\max(|E_i^-|,|E_i^+|),\qquad S_r=\sum_iE_i^2,\qquad S_v=\sum_iV_i^2=S^2\|v\|_2^2.
+\]
+The exact rational radius is
+\begin{equation}\label{eq:26}
+\frac{\|J_nv-cv\|_2}{\|v\|_2}\le\frac{\sqrt{S_r}}{S\sqrt{S_v}}\le\rho:=\frac{\isqrt(S_r)+1}{S\isqrt(S_v)}.
+\end{equation}
+The denominator is positive because $\isqrt(S_v)\ge S$. Increasing the numerator and decreasing the denominator proves the last inequality. Hence $[c-\rho,c+\rho]$ contains at least one zero. The radius is strictly positive, even for an exact candidate. The computation needs one pass over the rows and retains $S_v$ for the selected weight.
+
+\begin{remark}[Resolution of the certificate grid]\label{thm:5.2}
+Suppose no $Sb_i$ is an integer. Then the off-diagonal coefficient intervals have width one and
+\[
+E_i^+-E_i^-\ge|V_{i-1}|+|V_{i+1}|,\qquad S_r\ge\tfrac14S_v,
+\]
+where $V_{-1}=V_n=0$ and $n\ge2$. Equation~\eqref{eq:26} therefore gives $\rho>2^{-B-1}$. A complete rule cannot pass the disjointness test if an interior node's two neighbors are separated by less than $2^{-B}$ at that node's certificate scale: its enclosure, longer than $2^{-B}$, would have to fit strictly between those neighbors. In the natural failure of Table~\ref{tab:5}, $n=5$, $\alpha=10^{400}$ and $\beta=\alpha+1$. The zeros lie near zero within a spread of order $10^{-200}$, but the final scale is $B=617$, for which $2^{-B}\approx1.8\cdot10^{-186}$. The reported \texttt{NOT\_CERTIFIED} outcome is consistent with this resolution limit. More accurate candidates alone cannot repair that fixed-grid limitation.
+\end{remark}
+
+\subsection{Completeness of a rule}\label{sec:5.2}
+
+\begin{proposition}[Complete enclosure]\label{thm:5.3}
+Let $I_j=[c_j-\rho_j,c_j+\rho_j]$ be residual enclosures.
+\begin{enumerate}
+\item If $\alpha\ne\beta$ and $c_{j+1}+\rho_{j+1}<c_j-\rho_j$ for $0\le j<n-1$, then $I_j$ contains $\xi_j$ and no other zero.
+\item If $\alpha=\beta$, $m=\lfloor n/2\rfloor$, $c_{m-1}-\rho_{m-1}>0$, and the same inequalities hold for $0\le j<m-1$, then $I_j$ isolates $\xi_j$ for $0\le j<m$. Reflection isolates the negative zeros, with the additional exact zero for odd $n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In the first case the $n$ ordered disjoint intervals contain $n$ distinct eigenvalues of the $n\times n$ matrix. They exhaust its spectrum in decreasing order, proving every index and uniqueness. In the symmetric case, $\Sigma J_n\Sigma=-J_n$ for $\Sigma=\operatorname{diag}((-1)^i)$, so the spectrum is symmetric and contains zero for odd $n$. The positive intervals, their reflections, and the central point when needed are $n$ disjoint ordered sets each containing an eigenvalue. Apply the same counting argument.
+\end{proof}
+
+The code tests these inequalities on exact rationals. Both members of an overlapping pair, and every required positive enclosure not above zero, are marked for recomputation. A complete rule needs no pivot counts for its indices: the degree and disjointness establish them.
+
+\subsection{Identifying a selected node}\label{sec:5.3}
+
+Let $N(t)=\#\{j:\xi_j>t\}$. The pivots of $tI-J_n$ are
+\begin{equation}\label{eq:27}
+d_1=t-a_0,\qquad d_{i+1}=t-a_i-\frac{b_i^2}{d_i},\qquad 1\le i<n.
+\end{equation}
+Where the denominators are nonzero, $d_i=q_i(t)/q_{i-1}(t)$. If all pivots are nonzero, the $LDL^\top$ congruence and Sylvester's law of inertia show that their negative count is $N(t)$ \cite{r23,r32}.
+
+For rational $t$, the program converts $t,a_i,b_i^2$ outward and evaluates \eqref{eq:27} in interval arithmetic. A pivot interval containing zero leaves the count undetermined; no sign is assigned. Otherwise the interval signs establish the exact count. The initial count precision is $P=\max(e_\rho,0)+64+4\operatorname{bitlen}(n)$, where the difference of denominator and numerator bit lengths of $\rho$ supplies $e_\rho\approx\log_2(1/\rho)$.
+
+\begin{proposition}[Index of a selected node]\label{thm:5.4}
+Let $[c-\rho,c+\rho]$ be a residual enclosure and $0\le k<n$.
+\begin{enumerate}
+\item Suppose $t_{\mathrm{lo}}<c-\rho$ and $c+\rho\le t_{\mathrm{hi}}$. If $N(t_{\mathrm{lo}})=k+1$ and $N(t_{\mathrm{hi}})=k$, then $\xi_k$ is the only zero in $(t_{\mathrm{lo}},t_{\mathrm{hi}}]$ and belongs to the residual enclosure. The upper count may be omitted when $k=0$, and the lower count when $k=n-1$.
+\item For Legendre parameters, suppose inward bounds $L_k,U_k$ satisfy
+\[
+L_k\ge\cos\frac{(2k+2)\pi}{2n+1},\qquad U_k\le\cos\frac{(2k+1)\pi}{2n+1}.
+\]
+If $L_k<c-\rho$ and $c+\rho<U_k$, the residual enclosure isolates $\xi_k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The counts in (1) leave exactly $\xi_k$ in $(t_{\mathrm{lo}},t_{\mathrm{hi}}]$. The residual enclosure lies inside and contains a zero, which must be $\xi_k$. At an extreme index the one remaining count and residual inclusion suffice. For (2), Bruns' inequality places the $k$th Legendre zero in the corresponding open cosine bracket \cite[Theorem 6.21.2]{r28}. These $n$ brackets are pairwise disjoint. The residual enclosure lies inside the bracket for $k$, proving the assertion.
+\end{proof}
+
+The order of attempts is Bruns bounds for Legendre parameters, then the selected-weight gap counts when requested, then ordinary index counts at $c\pm2\rho$. If either ordinary count is undetermined, both are retried once at $c\pm3\rho$ with twice the precision; otherwise decided counts with the wrong indices fail immediately. Counts still undetermined after the retry also fail. Success is reported as \texttt{ISOLATED\_BY\_BRUNS} or \texttt{ISOLATED\_BY\_STURM}. Symmetric selected-node counts use the full matrix $J_n$.
+
+\subsection{Correct rounding and exact node ties}\label{sec:5.4}
+
+Let
+\[
+\ell=10^d\mathcal{R}_d(c-\rho),\qquad h=10^d\mathcal{R}_d(c+\rho),
+\]
+computed exactly from the rational endpoints.
+
+\begin{proposition}[Decimal decision]\label{thm:5.5}
+Suppose the enclosure contains $\xi_k$ and no other zero.
+\begin{enumerate}
+\item If $\ell=h$, then $\mathcal{R}_d(\xi_k)=10^{-d}\ell$.
+\item If $h=\ell+1$, put $t=(2\ell+1)/(2\cdot10^d)$. Then $t$ belongs to the enclosure and the rounded value is $10^{-d}(\ell+1)$ if $N(t)>k$, or if $q_n(t)=0$ and $\ell\ge0$; otherwise it is $10^{-d}\ell$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first statement follows from monotonicity. In the second, $t$ is the only rounding boundary between the endpoint images. If $N(t)>k$, then $\xi_k>t$; otherwise $\xi_k\le t$. Equality is equivalent to $q_n(t)=0$ because the enclosure contains only this zero. Since $t\ne0$, its sign determines the half-away-from-zero decision.
+\end{proof}
+
+A radius below $10^{-d}$ does not decide a value close to a midpoint. The program first attempts directed counts at $t$ with precisions $P,2P,4P,8P$. If these remain undetermined, it can use an integer sequence. Write $t=u/\zeta$ in lowest terms, $a_i=\widetilde{a}_i/e_i$, and $b_i^2=f_i/g_i$ with positive denominators and $g_0=1$. Then
+\begin{equation}\label{eq:28}
+\begin{aligned}
+Y_0&=1,\qquad Y_1=ue_0-\widetilde{a}_0\zeta,\\
+Y_i&=(ue_{i-1}-\widetilde{a}_{i-1}\zeta)g_{i-1}Y_{i-1}\\
+&\qquad-f_{i-1}\zeta^2e_{i-1}e_{i-2}g_{i-2}Y_{i-2},\qquad 2\le i\le n.
+\end{aligned}
+\end{equation}
+Induction gives $Y_i=q_i(t)\prod_{j=0}^{i-1}\zeta e_jg_j$, a positive multiple of $q_i(t)$. Sign changes, skipping exact zeros, therefore give $N(t)$; a zero intermediate value has neighbors of opposite signs, and strict interlacing deals with a zero final value. In particular, $Y_n=0$ decides an exact tie. The integer calculation is used only when its estimated size, $n$ times a per-step bound formed from the bit lengths of $u$, $\zeta$, $n$ and the parameter integers $\widehat{\alpha},\widehat{\beta},Q$, is within $2^{24}$ bits; otherwise the rounding remains undecided. For Legendre parameters and a midpoint near $1/2$, this admits $n\le15694$ at $d=100$ and $n\le1673$ at $d=1000$. If $h\ge\ell+2$, the enclosure must shrink before this single-boundary test applies.
+
+\subsection{Printed radii and retries}\label{sec:5.5}
+
+The printed node is $X=\mathcal{R}_d(\xi_k)$ when decided and $X=\mathcal{R}_d(c)$ otherwise. The exact radius $r=\rho+|X-c|$ is rounded upward for output. For a proved index, $|\xi_k-X|\le r$; for a weak status the interval contains some zero, without establishing its index. Correct rounding separately gives $|\xi_k-X|\le\frac12 10^{-d}$, while the printed radius may be larger.
+
+\begin{algo}{node certification and decimal decisions}\label{alg:2}
+\begin{enumerate}
+\item For every requested candidate, construct $c,v$ and the rational residual radius by \eqref{eq:22}--\eqref{eq:26}.
+\item Establish completeness by Proposition~\ref{thm:5.3}, or a selected index by Proposition~\ref{thm:5.4}, including the gap-count route when weights are requested.
+\item Test decimal rounding by Proposition~\ref{thm:5.5}; resolve one crossed midpoint by directed counts and, within the size limit, \eqref{eq:28}.
+\item Mark failed indices, overlapping or nonpositive enclosures, and undecided node digits. Unless \texttt{-B} is fixed, make at most three retries, raising the working precision by 64, 128 and 256 bits, to $T+64$, $T+192$ and $T+448$, setting $B$ to that precision plus 64, refining marked candidates, and retesting the set.
+\item Return the status and the printed-value radii. Weight-driven refinement additionally repeats these acceptance tests, with the certificate scales of Section~\ref{sec:6.5}.
+\end{enumerate}
+\end{algo}
+
+A retry continues Newton iteration from its existing candidate and does not repeat the binary64 bracket search. A candidate converging to the wrong neighbor may therefore remain unsuccessful; increased precision is not an unconditional recovery mechanism. Parameters extremely close to $-1$ can also exhaust the three retries (Section~\ref{sec:4.4}).

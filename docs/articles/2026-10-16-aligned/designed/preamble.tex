@@ -1,0 +1,100 @@
+% Shared preamble for the rebuilt "designed" draft ("JacobiRoots: Certified Gauss-Jacobi Nodes and Weights ...").
+% Engine: Tectonic (XeTeX). Fonts follow the original: newpx (TeX Gyre Pagella X + NewPX math), Helvetica
+% (Nimbus Sans) headings, Inconsolata (zi4) monospace.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[T1]{fontenc}
+% The original body is Pagella at 10.56pt on a ~13.9pt leading: keep the 11pt class leading, scale the fonts to 0.965.
+\usepackage[scaled=0.965]{newpxtext}
+\usepackage[scaled=0.965]{newpxmath}
+% Under XeTeX newpxmath points the operators font (digits, \mathrm, \log, \operatorname) at OT1/lmr; use Pagella instead.
+% (newpxtext sets the main font at \begin{document}, so the operators font is redeclared there too.)
+\AtBeginDocument{\DeclareSymbolFont{operators}{TU}{\rmdefault}{m}{n}\SetSymbolFont{operators}{bold}{TU}{\rmdefault}{b}{n}}
+% Under XeTeX newpxtext loads its text font through fontspec; set the sans (Helvetica clone) and mono fonts likewise.
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.92]
+\setmonofont{Inconsolatazi4}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.95]
+\usepackage[a4paper,left=25mm,right=25mm,top=27mm,bottom=27mm,headheight=14pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage{booktabs,longtable,array,multirow,tabularx,makecell}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage[most]{tcolorbox}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+
+\definecolor{jrteal}{HTML}{2B6077}   % headings, labels, links
+\definecolor{jrdark}{HTML}{1E3A47}   % heading text
+\definecolor{jrgray}{HTML}{5B6A73}   % running head/footer (measured from the original)
+\definecolor{jrtext}{HTML}{24323E}   % body text (measured from the original)
+\AtBeginDocument{\color{jrtext}}
+\definecolor{jrbox}{HTML}{F1F5F7}    % theorem/abstract background
+\definecolor{jrbar}{HTML}{C5D3DB}    % left bars, rules
+\definecolor{jrhead}{HTML}{E6EDF1}   % table header rows
+\definecolor{jrrow}{HTML}{F6F8F9}    % alternate table rows
+
+\usepackage[labelfont={sf,bf,color=jrteal},labelsep=period,justification=raggedright,singlelinecheck=false]{caption}
+\usepackage[colorlinks=true,linkcolor=jrteal,citecolor=jrteal,urlcolor=jrteal]{hyperref}
+
+% Headings: "3  Mathematical background" (sans bold, teal number, light rule); "2.1  Exact inputs ..."
+\titleformat{\section}{\sffamily\bfseries\Large\color{jrdark}}{\color{jrteal}\thesection}{0.6em}{}[\vspace{1pt}{\color{jrbar}\titlerule}]
+\titleformat{\subsection}{\sffamily\bfseries\large\color{jrdark}}{\color{jrteal}\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Running heads: JACOBIROOTS | section; footer: authors | page / total
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{jrteal}JACOBIROOTS}
+\fancyhead[R]{\sffamily\footnotesize\color{jrgray}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{jrgray}Vashakmadze $\cdot$ Chikashua}
+\fancyfoot[R]{\sffamily\footnotesize\color{jrgray}\thepage\ / \pageref*{LastPage}}
+\renewcommand{\headrule}{{\color{jrbar}\hrule height 0.4pt width\headwidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\footnotesize\color{jrgray}\thepage\ / \pageref*{LastPage}}\renewcommand{\headrule}{}}
+
+% Results numbered within sections with one shared counter: Definition 2.1, Lemma 5.1, Remark 5.2, Proposition 5.3 ...
+\newtheoremstyle{jrplain}{2pt}{2pt}{\itshape}{}{\sffamily\bfseries\color{jrteal}}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\newtheoremstyle{jrdef}{2pt}{2pt}{\upshape}{}{\sffamily\bfseries\color{jrteal}}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ {\mdseries(#3)}}}
+\theoremstyle{jrplain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{jrdef}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+\tcbset{jrresult/.style={enhanced,breakable,frame hidden,colback=jrbox,boxrule=0pt,arc=0pt,
+  borderline west={2.5pt}{0pt}{jrbar},left=4mm,right=4mm,top=2mm,bottom=2mm,before skip=8pt,after skip=8pt}}
+\tcolorboxenvironment{lemma}{jrresult}
+\tcolorboxenvironment{proposition}{jrresult}
+\tcolorboxenvironment{theorem}{jrresult}
+\tcolorboxenvironment{corollary}{jrresult}
+\tcolorboxenvironment{definition}{jrresult}
+% Remarks are not boxed in the original (Remark 5.2).
+\renewcommand{\qedsymbol}{$\square$}
+
+% Algorithms: \begin{algo}{complete-rule weights} \begin{enumerate} ... \end{enumerate} \end{algo}
+\newcounter{algo}
+\newenvironment{algo}[1]{\par\medskip\refstepcounter{algo}\noindent{\sffamily\bfseries\color{jrteal}Algorithm~\thealgo\ (#1).}\par\nopagebreak\smallskip}{\par\medskip}
+
+% Code/listing block with a left bar (verbatim content): \begin{codeblock} ... \end{codeblock}
+\newenvironment{codeblock}{\VerbatimEnvironment\begin{tcolorbox}[blanker,borderline west={0.6pt}{0pt}{jrbar},left=5mm,before skip=14pt,after skip=14pt]\begin{Verbatim}[fontsize=\small]}{\end{Verbatim}\end{tcolorbox}}
+
+% Abstract box: \begin{jrabstract} ... \end{jrabstract}
+\newenvironment{jrabstract}{\begin{tcolorbox}[enhanced,frame hidden,colback=jrbox,arc=0pt,left=5mm,right=5mm,top=3mm,bottom=3mm]{\sffamily\bfseries\small\color{jrteal}ABSTRACT}\par\smallskip}{\end{tcolorbox}}
+
+% Table helpers: \rowcolors{2}{jrrow}{white} for striped bodies; \rowcolor{jrhead} for header rows.
+\newcommand{\JR}{\textsc{JacobiRoots}}
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\spec}{\operatorname{spec}}
+\setlist{topsep=3pt,itemsep=1pt}
+\allowdisplaybreaks[2]
+% Paragraphs that cannot be set within tolerance get a little extra stretch instead of overfull lines.
+\emergencystretch=1em

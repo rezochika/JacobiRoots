@@ -1,0 +1,74 @@
+% Chunk d02: original pages 2-4, Section 2 (Problem statement and output contract).
+\section{Problem statement and output contract}\label{sec:2}
+
+Let $\alpha,\beta\in\mathbb{Q}$, $\alpha,\beta>-1$, put $s=\alpha+\beta$, and let $n\ge 2$. With $\omega(x)=(1-x)^{\alpha}(1+x)^{\beta}$, number the simple interior zeros in decreasing order,
+\begin{equation}\label{eq:1}
+1>\xi_0>\xi_1>\cdots>\xi_{n-1}>-1.
+\end{equation}
+Write $w_0,\dots,w_{n-1}>0$ for the weights of the exact Gauss--Jacobi rule. The index $k=0$ denotes the largest node. The program computes a complete rule or, with \texttt{-k}, one selected node and optionally its weight.
+
+\subsection{Exact inputs and decimal outputs}\label{sec:2.1}
+
+Integer, fraction and finite-decimal parameter strings are parsed as reduced rational numbers without binary rounding: \texttt{0.1} means $1/10$ exactly. A sign may precede the numerator and the denominator of a fraction (\texttt{1/-2} means $-1/2$), and a decimal may omit its integer or fractional part (\texttt{.5}, \texttt{2.}). Exponent notation, blanks, zero denominators and parameters at most $-1$ are rejected. The defaults are $\alpha=0$ and $\beta=\alpha$. Equality is tested on the rationals, so \texttt{-a 0.5 -b 1/2} selects symmetric mode. Other options and supported ranges are collected in Table~\ref{tab:2}.
+
+For $d\ge 1$, define
+\begin{equation}\label{eq:2}
+\mathcal{R}_d(x)=\sgn(x)\,\bigl\lfloor |x|10^{d}+\tfrac12\bigr\rfloor\,10^{-d},
+\end{equation}
+and, for $x>0$ with $e=\lfloor\log_{10}x\rfloor$,
+\begin{equation}\label{eq:3}
+\mathcal{R}^{\mathrm{sig}}_d(x)=\bigl\lfloor x10^{d-1-e}+\tfrac12\bigr\rfloor\,10^{e-d+1}.
+\end{equation}
+Thus nodes have $d$ decimal places and weights have $d$ significant digits, in both cases with halfway values rounded away from zero. Both maps are nondecreasing and $\mathcal{R}_d(-x)=-\mathcal{R}_d(x)$.
+
+A node line has the form \texttt{root[k] = X\ \ radius <= r}; a weight line has the form \texttt{weight[k] = W\ \ radius <= r}, with $W$ in scientific notation. Radii are rounded upward and printed with three significant digits.
+
+\begin{definition}[Certified line]\label{thm:2.1}
+A node line is certified if $X=\mathcal{R}_d(\xi_k)$ and $|X-\xi_k|\le r$. A weight line is certified if $W=\mathcal{R}^{\mathrm{sig}}_d(w_k)$ and $|W-w_k|\le r$.
+\end{definition}
+
+A successful status with exit code 0 certifies every printed line. The summary \texttt{max\_radius} bounds the largest printed node radius; \texttt{max\_weight\_relradius} bounds every relative error $|W-w_k|/w_k$. It need not bound the separately upward-rounded displayed radius divided by $w_k$. The contract concerns the exact nodes and weights, not the quadrature error for a supplied integrand. Nodes close to zero can have fewer than $d$ significant digits. Exact node ties are handled within an integer-size limit (Section~\ref{sec:5.4}); weights have no separate exact-tie resolver.
+
+\subsection{Example and symmetry}\label{sec:2.2}
+
+The run \texttt{JacobiRoots -n 2 -a 7/10 -b -1/2 -d 1 -w} prints
+\begin{codeblock}
+root[0] = 0.3  radius <= 5.01e-02
+weight[0] = 9e-01  radius <= 3.51e-02
+root[1] = -0.8  radius <= 2.15e-02
+weight[1] = 2e+00  radius <= 4.94e-01
+\end{codeblock}
+and then a summary line ending with the status \texttt{COMPLETE\_ENCLOSURE}. Here $q_2(x)=x^2+4x/7-23/112$, so $\xi_0=1/4$ and $\xi_1=-23/28$. The weights are $w_0=(17/66)\mu_0\approx 0.86497$ and $w_1=(49/66)\mu_0\approx 2.4932$. The exact tie $1/4$ rounds to $0.3$ at one decimal place; even an arbitrarily narrow internal enclosure needs a displayed-value radius at least $0.05$.
+
+For $\alpha=\beta$, parity gives $\xi_{n-1-k}=-\xi_k$ and $w_{n-1-k}=w_k$. Only the $m=\lfloor n/2\rfloor$ positive nodes are computed and printed. For odd $n$, the central node $\xi_m=0$ and its weight are additionally printed in complete-rule mode with \texttt{-w}; the central node has radius zero. In symmetric selected-node mode only $0\le k<m$ is selectable. Reflection supplies the negative-node lines with the same radii, since $\mathcal{R}_d$ is odd. For unequal parameters all nodes are printed and any $0\le k<n$ is selectable.
+
+\begin{table}[t]
+\caption{Run statuses. CE, IS and IB are successful. ``Certified'' refers to Definition~\ref{thm:2.1}; exit code 2 is not a certification status.}\label{tab:1}
+\arrayrulecolor{jrbar}%
+\renewcommand{\arraystretch}{1.15}%
+\rowcolors{2}{jrrow}{white}%
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{7.3cm} r@{}}
+\toprule
+\rowcolor{jrhead}Status & Mode & Established property & Exit\\
+\midrule
+\texttt{COMPLETE\_ENCLOSURE} (CE) & all & Completeness and indices; every requested printed node and weight is certified. & 0\\
+\texttt{ISOLATED\_BY\_STURM} (IS) & selected & Index proved by pivot counts, including the selected-weight gap route; requested lines certified. & 0\\
+\texttt{ISOLATED\_BY\_BRUNS} (IB) & selected & Legendre index proved by Bruns bounds; requested lines certified. & 0\\
+\texttt{DIGITS\_NOT\_CERTIFIED} (DNC) & both & Indices proved; numeric lines have valid radii, but at least one node's rounding is undecided. Other undecided lines are reported. & 1\\
+\texttt{WEIGHTS\_NOT\_CERTIFIED} (WNC) & both & All node lines certified; at least one weight has unresolved rounding or no enclosure. & 1\\
+\texttt{NOT\_CERTIFIED} (NC) & all & Every printed node interval contains some zero, but completeness, indices and rounding are not established; no weights. & 1\\
+\texttt{STURM\_FAILED} (SF) & selected & Counts do not prove the index; the interval contains some zero; no rounding or weight claim. & 1\\
+\texttt{BRUNS\_AND\_STURM\_FAILED} (BSF) & selected & Neither Legendre route proves the index; the same weaker inclusion claim. & 1\\
+Any of the above & any & Output error after the computation (\texttt{-o} file or standard output); the printed status still applies to the lines produced. & 2\\
+No status & any & Invalid input, unavailable output file, normalization-range refusal with \texttt{-w}, or memory exhaustion. & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statuses and weaker guarantees}\label{sec:2.3}
+
+Table~\ref{tab:1} specifies the eight statuses. Unproved completeness or index takes precedence over undecided node digits, which takes precedence over undecided weights. A failed test triggers bounded precision increases unless \texttt{-B} fixes the residual scale. The independent interval counts can still increase their own precision with \texttt{-B}.
+
+Under the partial statuses, a node with undecided digits is printed as $\mathcal{R}_d(c)$, where $c$ is its certificate center; an undecided weight with an enclosure is printed as the rounded enclosure midpoint. A weight without an enclosure is printed as \texttt{undecided}. Standard error names the first five undecided entries of each kind and counts the rest. No weights are computed if indices are unproved. The optional \texttt{-o} file is written only after a successful run; if writing it fails, the exit code is 2, a new file is removed and an existing one can be left incomplete. Its five additional digits have error radii but no separate correct-rounding claim.
+
+The proofs below establish the mathematical implications of the acceptance tests. Their realization depends on correct parsing, integer and interval operations, output logic, GMP, MPFR, the compiler and hardware. The program is not formally verified and exports no serialized residual\slash gap witness. Independent output checks complement, but do not replace, these mathematical and implementation obligations.

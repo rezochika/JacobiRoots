@@ -1,0 +1,98 @@
+% v07: refined pages 22-24, Sections 9.1-9.3 with Tables 2, 3, 4.
+\section{Numerical evidence and reproducibility}\label{sec:9}
+
+\subsection{Retained Poisson rerun}\label{sec:9.1}
+Table~\ref{tab:2} retains the v3 rerun for the matched solution and forcing \eqref{eq:14}-\eqref{eq:15}: 96-point Gauss-Legendre quadrature in each coordinate, a dense binary64 solve, and a $161\times161$ evaluation grid. Its recorded environment is Python 3.12.3 and NumPy 2.4.4.
+
+\par\noindent\begin{minipage}{\linewidth}\captionsetup{skip=8.1pt}% layout only: the original sets its tables in the text flow
+\captionof{table}{\textbf{Retained Poisson experiment.} DoF denotes degrees of freedom. The residual is the Euclidean coefficient-system residual. Condition numbers are binary64 estimates of the finite matrix, not continuum error bounds.}\label{tab:2}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.046\linewidth}
+>{\raggedright\arraybackslash}p{0.075\linewidth}
+>{\raggedright\arraybackslash}p{0.203\linewidth}
+>{\raggedright\arraybackslash}p{0.203\linewidth}
+>{\raggedright\arraybackslash}p{0.155\linewidth}
+>{\raggedright\arraybackslash}p{0.191\linewidth}@{}}
+\toprule
+$N$ & DoF & Maximum grid error & Quadrature $L^2$ error & Residual & $\kappa_2$ \\
+\midrule
+3 & 9 & $1.85978\times10^{-3}$ & $1.73014\times10^{-3}$ & $2.80\times10^{-17}$ & 10.347806 \\
+5 & 25 & $1.55318\times10^{-5}$ & $1.43325\times10^{-5}$ & $4.45\times10^{-16}$ & 35.559355 \\
+7 & 49 & $6.93146\times10^{-8}$ & $6.37140\times10^{-8}$ & $1.08\times10^{-19}$ & 89.049475 \\
+9 & 81 & $1.92274\times10^{-10}$ & $1.76466\times10^{-10}$ & $5.72\times10^{-17}$ & 187.706548 \\
+11 & 121 & $3.64153\times10^{-13}$ & $3.33567\times10^{-13}$ & $2.22\times10^{-16}$ & 352.308899 \\
+13 & 169 & $7.5\times10^{-15}$ & $7.0\times10^{-15}$ & $2.23\times10^{-16}$ & 607.524315 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\vspace{15.2pt}
+
+The v3 comparison changes the last maximum error to $2.3\times10^{-14}$ with 192-point quadrature. It records changes of approximately $5.7\times10^{-14}$ in the lowest load entry, $7\times10^{-14}$ in the corresponding solution coefficient, and $3\times10^{-14}$ in the reconstructed field across the retained orders. The source attributes the observed floor to finite-precision load assembly. The condition number describes coefficient-solve sensitivity, not a measured or certified grid-error bound.
+
+\subsection{Retained algebraic checks}\label{sec:9.2}
+The v3 exact checks, using SymPy \cite{r44}, compare the symmetric monic recurrence with finite-binomial Jacobi polynomials, verify the endpoint-correction matrices by integration, and compare denominator-cleared Galerkin pencils with a Berkowitz determinant. The weighted checks at $\lambda=3/2$ and $5/2$ are algebraic only, as specified by Lemma~\ref{res:3}.
+
+\par\noindent\begin{minipage}{\linewidth}\captionsetup{skip=8.1pt}% layout only: the original sets its tables in the text flow
+\captionof{table}{\textbf{Algebraic checks reported in v3.}}\label{tab:3}\vspace{2.1pt}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.513\linewidth}
+>{\raggedright\arraybackslash}p{0.108\linewidth}
+>{\raggedright\arraybackslash}p{0.328\linewidth}@{}}
+\toprule
+Check & Count & Recorded outcome \\
+\midrule
+Symmetric Jacobi polynomial identities & 40 & Exact agreement \\
+Corrected weighted stiffness entries & 108 & Exact agreement \\
+Corrected weighted mass-update entries & 108 & Exact agreement \\
+Galerkin pencil determinants & 6 & Exact agreement \\
+Additional pencil with negative $\det E$ & 1 & Exact agreement \\
+$N=6$ scalar and auxiliary parity checks & $7+6$ & Exact agreement \\
+Fixed-point operation checks & 3000 & Passed \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\vspace{15.2pt}
+
+The retained affine regression additionally reports 240 characteristic specializations, 420 Graeffe/matrix-square specializations, and 600 exact trace divisions over 60 generated families.
+
+\subsection{Independent reimplementation of the certificate formulas}\label{sec:9.3}
+\textbf{Independent mathematical checks.} An independent Python audit (Supplement S1) constructs $P_n^{(\alpha,\beta)}$ from its finite generalized-binomial expansion, rather than from \eqref{eq:30}. Its exact rational coefficients are compared with the monic determinant recurrence. Independent exact polynomial root isolation then supplies rational reference brackets of width at most $10^{-200}$, each confirmed by exact Sturm counts at both endpoints. Untrusted vectors are generated at 100 decimal digits and converted to $B=256$ dyadics; the integer residual formulation is evaluated independently. Each reference bracket is contained in its residual interval, and the intervals are disjoint and correctly ordered.
+
+The grid uses $n\in\{2,3,5,8\}$ and twelve parameter pairs:
+\begin{gather*}
+(0,0),\ (-1/2,-1/2),\ (1/2,1/2),\ (3,1),\ (0,6),\ (7/3,-1/4),\\
+(-99/100,1/2),\ (7/10,-1/2),\ (-1/2,7/10),\ (-3/4,-1/4),\ (1/3,-1/3),\ (20,0).
+\end{gather*}
+It includes equal and unequal parameters, both removable-limit parameter sums, reflection, proximity to the admissibility boundary, and an asymmetric larger parameter. Orders are small ($n\le8$); larger-degree evidence is reported in Section~\ref{sec:9.4}.
+
+For each node, normalized weights $w_j/\mu_0$ are independently enclosed by integrating its cardinal polynomial against exact normalized Jacobi moments. These narrow reference intervals are contained in the product and selected-eigenvector enclosures constructed from \eqref{eq:51} and \eqref{eq:58}. The normalized moments are computed by the beta-variable identity
+\[
+\frac{1}{\mu_0}\int_{-1}^{1}x^r\omega_{\alpha,\beta}(x)\,dx=\sum_{i=0}^{r}\binom{r}{i}2^i(-1)^{r-i}\frac{(\beta+1)_i}{(\alpha+\beta+2)_i}.
+\]
+All moments through degree $2n-1$ lie within the reconstructed interval rules. Normalization cancels here; Section~\ref{sec:9.4} independently tests the native log-gamma normalization using unnormalized weights.
+
+\par\noindent\begin{minipage}{\linewidth}\captionsetup{skip=8.1pt}% layout only: the original sets its tables in the text flow
+\captionof{table}{\textbf{Independent formulation checks.} The audit uses Python 3.14.0, SymPy 1.14.0 \cite{r44}, and mpmath 1.3.0 \cite{r45}. It is separate from the native executable.}\label{tab:4}\vspace{2.1pt}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.466\linewidth}
+>{\raggedright\arraybackslash}p{0.146\linewidth}
+>{\raggedright\arraybackslash}p{0.338\linewidth}@{}}
+\toprule
+Check & Completed count & Outcome \\
+\midrule
+Parameter-order cases / monic identities & 48 & Exact agreement \\
+Indexed dyadic residual root enclosures & 216 & Reference intervals contained \\
+Normalized product-weight enclosures & 216 & Cardinal-integral intervals contained \\
+Normalized selected-weight enclosures & 216 & Cardinal-integral intervals contained \\
+Node rounding at 30 decimal places & 216 & Endpoint decisions agree \\
+Normalized moments through $2n-1$ & 432 & Exact moments enclosed \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\vspace{15.2pt}
+
+The largest internal residual radius in this audit is approximately $3.07\times10^{-76}$. Exact rational examples also verify the midpoint decisions $1/4\mapsto0.3$ and $-1/4\mapsto-0.3$ at one decimal place. For $n=2$, $(\alpha,\beta)=(0,6)$, direct integration gives
+\[
+(\xi_0,\xi_1)=(13/15,1/3),\qquad(w_0,w_1)=(100/7,4),
+\]
+checking both the asymmetric node convention and the unnormalized Gaussian weights.
+
+The supplement also stores the exact rational witnesses from this audit. A separate standard-library checker replays the 216 residual bounds, 432 reference-endpoint counts, 216 node-rounding decisions, 216 bounds from each normalized-weight path, and all 432 moment inclusions. This replay uses neither SymPy nor mpmath. It reproduces every count, and neither the audit nor the replay reports a failure.
+
+In the repository's own test suite, unnormalized weights are compared with an exact or enclosed $\mu_0$ only for integer and half-integer parameters, the closed-form normalization path. The general log-gamma path is tested independently in Section~\ref{sec:9.4}.
+
+{\sloppy Supplement S1, supplied with this report as supplementary material, contains \texttt{audit\_formulation.py}, \texttt{replay\_formulation\_witnesses.py}, \texttt{formulation\_witnesses.json.gz}, and the checksum manifest \texttt{SHA256SUMS}. The predecessor symmetric-root results are in Appendix~B.\par}

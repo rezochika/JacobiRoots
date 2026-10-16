@@ -1,0 +1,93 @@
+% Shared preamble for the rebuilt v5 draft ("Orthogonal-Polynomial Methods ... Version 5").
+% Engine: Tectonic (XeTeX). Fonts follow the original: newtx (TeX Gyre Termes X + NewTX math), a mono font.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+% Under XeTeX newtxtext loads its text font through fontspec; the original uses Latin Modern Mono.
+\setmonofont{lmmono10-regular}[Extension=.otf]
+% Text block measured on the original (PDF big points): first baseline 76.3bp, deepest last baseline 782.5bp, head rule at
+% 40.6bp, folio baseline 812.4bp. The bottom margin is 0.8pt smaller than measured so that full pages break where the original does.
+\usepackage[a4paper,left=22mm,right=22mm,top=65.55pt,bottom=58.8pt,headheight=14pt,headsep=24.8pt,footskip=29.2pt]{geometry}
+\usepackage{booktabs,longtable,array,multirow,tabularx,makecell}
+\usepackage{pdflscape}
+\usepackage{afterpage}% layout only: the landscape Tables 5 and 6 start after the current page fills
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[skip=4pt plus 1pt]{parskip}% the original separates paragraphs by 4pt
+\usepackage{fancyhdr}
+\usepackage[labelfont=bf,labelsep=period,font=normalsize,justification=justified,singlelinecheck=false]{caption}
+\usepackage{titlesec}
+\usepackage{url}
+% The original hangs punctuation into the margin (character protrusion). XeTeX supports protrusion only, not font expansion.
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% Section headings: "1. Introduction and contribution", "5.4. A residual ..."
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.35em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.35em}{}
+\titlespacing*{\section}{0pt}{9.9pt}{3.4pt}
+\titlespacing*{\subsection}{0pt}{7.3pt}{2pt}
+
+% Running heads
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Vashakmadze and Chikashua}
+\fancyhead[R]{\footnotesize Orthogonal-polynomial methods}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Numbered results share one counter: Proposition 1, Proposition 2, Lemma 3, ..., Theorem 9.
+\newtheoremstyle{vfive}{0pt}{0pt}{\upshape}{}{\bfseries}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{vfive}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\makeatletter
+\renewenvironment{proof}[1][Proof]{\par\pushQED{\qed}\normalfont\topsep\z@\relax
+  \trivlist\item[\hskip\labelsep\bfseries#1\@addpunct{.}]\ignorespaces}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+\renewcommand{\qedsymbol}{$\square$}
+% The original prints the end-of-proof square right after the last word, not flush right.
+\renewcommand{\qed}{\leavevmode\unskip\nobreak\ \qedsymbol}
+
+% Algorithms: \begin{algo}{ (candidate generation).} text \end{algo}  gives bold "Algorithm 2 (candidate generation)."
+% The argument is the bold suffix printed right after "Algorithm N", including its final period.
+\newcounter{algo}
+\newenvironment{algo}[1]{\par\refstepcounter{algo}\noindent\textbf{Algorithm~\thealgo#1}\ \ignorespaces}{\par}
+
+% Convenience
+\newcommand{\JR}{JacobiRoots}
+\hyphenation{JacobiRoots}% the original never hyphenates the program name
+\newcommand{\isqrt}{\operatorname{isqrt}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\spec}{\operatorname{spec}}
+\setlist{nosep,topsep=0pt}% the original separates a list from the text by the paragraph skip only
+\allowdisplaybreaks[2]
+% Array and table rows: the original's matrix rows and \small table rows are 1.12 baselines apart.
+\renewcommand{\arraystretch}{1.12}
+% Display spacing (measured on the original): about 7pt more space above displayed equations than the 11pt article
+% default, and no reduced "short" skips after a short preceding line. The refined PDF shrinks the space around displays
+% on full pages (p. 9 by about 1.4pt per display), so both skips may shrink by 2pt.
+\makeatletter
+\g@addto@macro\normalsize{%
+  \abovedisplayskip 17.3\p@ \@plus3\p@ \@minus2\p@
+  \abovedisplayshortskip \abovedisplayskip
+  \belowdisplayskip 10.6\p@ \@plus3\p@ \@minus2\p@
+  \belowdisplayshortskip \belowdisplayskip}
+\makeatother
+% Tall displays: the original leaves about 2pt less space above a display whose height forces \lineskip than TeX's
+% default does. The reduced \lineskip applies only to the glue above the display; aligned rows keep the default.
+\makeatletter
+\AtBeginDocument{%
+  \everydisplay\expandafter{\the\everydisplay\lineskip=-1.3\p@\relax}%
+  \let\vfive@spread@equation\spread@equation
+  \def\spread@equation{\lineskip\normallineskip\vfive@spread@equation}}
+\makeatother
+% The original allows a page break just before a displayed equation (pp. 11-12 and 12-13 break there).
+\predisplaypenalty=0
