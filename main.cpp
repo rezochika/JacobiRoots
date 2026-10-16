@@ -53,7 +53,7 @@
 //       --worker, exact values over pipes).  -k, -j 1 and small runs stay serial.  Every printed value, radius,
 //       status and file is the same for every -j and backend; only newton= and certificate= differ.
 // Exit status: 0 certified, 1 not certified, 2 invalid arguments, -w weights out of range (mu_0 or, in all-roots mode,
-// K' = 4^(n-1) K beyond 2^(+-2^24)), output error or out of memory.
+// K' = 4^(n-1) K beyond 2^(+-2^24)), output error, out of memory or a -j worker that cannot be started or fails.
 
 #if defined(_WIN32) && !defined(_WIN32_WINNT)
 #define _WIN32_WINNT 0x0A00              // expose the SDK's creation-time job-list attribute (Windows 10+)

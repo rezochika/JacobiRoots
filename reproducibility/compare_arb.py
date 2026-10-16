@@ -2017,7 +2017,7 @@ def render_markdown(report):
                 'all) and left out of the medians unless no run of that side reached the threshold' % (
                     thr, ncpu, (thr or 0) * (ncpu or 0) / 100, st.get('load_max_wait')))
     lines += ['**Method.** Both sides deliver every node correctly rounded to D decimal places and every weight to D '
-              'significant digits (half away from zero), certified. *JacobiRoots*: whole process with `-w -q` (`-q` '
+              'significant digits (half away from zero), certified. *JacobiRoots*: whole process with `-w -j 1 -q` (`-q` '
               'prints only the summary line but computes every rounded value). *Arb compute*: in a fresh worker '
               'process, the library calls of all precision attempts (route L: `arb.legendre_p_root(n, k, '
               'weight=True)`; route G: exact polynomial construction, FLINT `arb_fmpz_poly_real_roots` on the full '

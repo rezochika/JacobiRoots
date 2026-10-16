@@ -17,7 +17,10 @@ JSON under "table".
 
 Peak memory: on Windows, psapi GetProcessMemoryInfo on the process handle after the process has exited
 (PeakWorkingSetSize is shown in the table; PeakPagefileUsage, the peak private commit, is also recorded); on POSIX,
-ru_maxrss from os.wait4. Only the process started is measured, not its children. JacobiRoots starts none, but a
+ru_maxrss from os.wait4. Only the process started is measured, not its children. JacobiRoots starts none in serial
+runs (-k, -j 1, small runs) or with the -j thread backend, but its -j process backend (all-roots runs above the
+work threshold when the linked MPFR is not thread-safe, as in the repository's normal Windows MinGW build) starts
+--worker processes, whose memory this figure does not add. A
 Windows venv python.exe is a launcher that starts the base interpreter, so --self-test-memory uses the base one.
 
 Usage, from the worktree root (python-flint is needed for the checks only):

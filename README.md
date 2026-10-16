@@ -66,8 +66,8 @@ n=2 a=0 b=6 digits=10 bits=71 B=135 roots=2 max_newton_steps=2 max_radius<=3.34e
 ```
 
 Exit status: 0 certified; 1 not certified (statuses `DIGITS_NOT_CERTIFIED`, `WEIGHTS_NOT_CERTIFIED`, `NOT_CERTIFIED`,
-`STURM_FAILED`, `BRUNS_AND_STURM_FAILED`); 2 invalid arguments, parameters outside the supported range, output error
-or out of memory. The meaning of each status is documented in the header comment of [main.cpp](main.cpp).
+`STURM_FAILED`, `BRUNS_AND_STURM_FAILED`); 2 invalid arguments, parameters outside the supported range, output error,
+out of memory or a `-j` worker that cannot be started or fails. The meaning of each status is documented in the header comment of [main.cpp](main.cpp).
 
 ## Verification and reproducibility
 

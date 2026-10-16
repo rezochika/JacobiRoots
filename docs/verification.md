@@ -37,8 +37,9 @@ and a rational multiple of sqrt(2) for one of each. The rule's moments are check
 Its optional `ArbComparison` test compares Gauss–Legendre weights digit for digit with Arb's
 certified weights; it runs only when python-flint is installed (`pip install python-flint`) and
 is skipped otherwise. Its four golden
-records (`tests/golden/weights_*.txt`) are written by `tests/make_golden.py` with the others but are
-checked only by `tests/test_weights.py`.
+records (`tests/golden/weights_*.txt`) are written by `tests/make_golden.py` with the others; they are
+checked by `tests/test_weights.py` and, as anchored `-j 1` references, by `tests/test_parallel.py`, but not by
+the symmetric baseline comparison.
 
 Goldens ignore elapsed time. The invalid-order diagnostic contains `<N_MAX>`:
 only the correct native C `long` limit is normalized to that marker. This
@@ -274,6 +275,10 @@ first run and uses later runs for the comparison, enforcing the 10% symmetric
 regression budget when a baseline is supplied. Without `--baseline-exe`, it
 records current timings and cannot establish a regression comparison. Run it
 without other CPU-heavy work. `--exe PATH` selects the current binary.
+The runner passes no `-j`, so the current binary uses its default worker count and
+`symmetric_all` runs in parallel on a multi-core host, while the pre-feature
+baseline is serial. For a serial-to-serial comparison, set the test-only
+`JACOBI_PARALLEL=serial` for the runner (the baseline ignores it).
 
 Use pre-feature commit `f898d1e` as the baseline, built with the same compiler,
 Release flags and GMP/MPFR libraries as the current program. A separate checkout
@@ -332,9 +337,20 @@ The Linux reproduction of tag v1.0.0 by the GitHub Actions workflow
 ([`results/2026-10-07-linux/`](../reproducibility/results/2026-10-07-linux/README.md); a different executable,
 SHA-256 `5e72c5ac…`) passed CTest, and its verifier report has the same counts.
 
+## Saved results of the parallel backends (`-j`)
+
+These reports under `docs/verification/` belong to the later `-j` builds of 2026-10-08, not to the release build
+above or to the pre-weights build below.
+
+| Saved report (`-j` builds) | Result |
+| --- | --- |
+| [Adversarial, worker processes](verification/2026-10-07-parallel-process-adversarial.json) | Fresh 2026-10-08 final atomic-source Windows audit: forced processes at default `-j`; 248 root runs, 708 root checks, 62 reflections, 112 weight runs; zero failures |
+| [Adversarial, threads](verification/2026-10-07-parallel-thread-adversarial.json) | Fresh 2026-10-08 final atomic-source TLS Windows audit: forced threads at default `-j`; same counts, zero failures |
+| [Parallel execution and verification](verification/2026-10-08-parallel-roots-execution.md) | Original Windows/local Linux results, protocol/function map, calibration, build/test commands, accepted limits, all 28 historical decisions and completed grid (32 measured/4 capped cases) |
+
 ## Earlier snapshot (before the weights)
 
-Reports under `docs/verification/` retain the 2026-10-06 Windows audit of an earlier build (executable SHA-256
+The 2026-10-06 reports under `docs/verification/` retain the Windows audit of an earlier build (executable SHA-256
 `9314c2d2c6a65a393417bc1cd69ebb0d2345dd29ce286eda6baac2c7808a798c`), made before `-w` existed: its regression
 suite had 41 tests, and its verifier report has no weight checks. They are kept as a historical record and as the
 only saved runs of the symmetric comparison and the benchmark. The original Linux execution reported sanitizer
@@ -347,9 +363,6 @@ distinct from the saved audit coverage.
 | [Independent numerics](verification/2026-10-06-windows-adversarial.json) | 248 runs, 708 roots, 62 reflection checks, no failures; actual rows and summaries retained |
 | [Symmetric comparisons](verification/2026-10-06-windows-symmetric.json) | All 18 current/pre-feature output records match |
 | [Benchmarks](verification/2026-10-06-windows-benchmark.json) | Two runs per case: symmetric all 5.160 s (-1.55%), general all 3.085 s, symmetric single 2.755 s (-2.49%) |
-| [Adversarial, worker processes](verification/2026-10-07-parallel-process-adversarial.json) | Fresh 2026-10-08 final atomic-source Windows audit: forced processes at default `-j`; 248 root runs, 708 root checks, 62 reflections, 112 weight runs; zero failures |
-| [Adversarial, threads](verification/2026-10-07-parallel-thread-adversarial.json) | Fresh 2026-10-08 final atomic-source TLS Windows audit: forced threads at default `-j`; same counts, zero failures |
-| [Parallel execution and verification](verification/2026-10-08-parallel-roots-execution.md) | Original Windows/local Linux results, protocol/function map, calibration, build/test commands, accepted limits, all 28 historical decisions and completed grid (32 measured/4 capped cases) |
 
 Small timing differences are noisy. If a comparison approaches the 10% limit,
 repeat with `--runs 4` before interpreting it as a regression.
